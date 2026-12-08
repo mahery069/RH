@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Affectation des managers')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <h1 class="h3 mb-3">Managers des employés</h1>
+    <p class="text-muted mb-4">Un manager doit être un employé actif avec un compte actif portant le rôle MANAGER.</p>
+
+    <section class="rh-panneau">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Employé</th>
+                        <th>Manager actuel</th>
+                        <th>Affecter un manager</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="employe : ${employes}">
+                        <td th:text="${employe.matricule + ' — ' + employe.prenom + ' ' + employe.nom}"></td>
+                        <td th:text="${employe.managerEmployeId == null ? 'RH directement' : employe.managerEmployeId}"></td>
+                        <td>
+                            <form method="post" th:action="@{/conges/equipe/{id}/manager(id=${employe.id})}" class="d-flex gap-2">
+                                <select name="managerId" class="form-select" required>
+                                    <option value="">Choisir un manager actif</option>
+                                    <option th:each="manager : ${employes}" th:if="${manager.id != employe.id}"
+                                            th:value="${manager.id}"
+                                            th:selected="${manager.id == employe.managerEmployeId}"
+                                            th:text="${manager.matricule + ' — ' + manager.prenom + ' ' + manager.nom}"></option>
+                                </select>
+                                <button class="btn btn-sm btn-primary" type="submit">Enregistrer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${employes.empty}">
+                        <td colspan="3" class="text-muted text-center py-4">Aucun employé actif.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

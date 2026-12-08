@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body>
+<main class="rh-connexion" id="contenu">
+    <!-- Visuel de connexion -->
+    <div class="rh-connexion__visuel">
+        <div class="rh-marque rh-connexion__marque" aria-label="Gestion RH">
+            <span class="rh-marque__signe" aria-hidden="true">RH</span>
+            Gestion RH
+        </div>
+        <div class="rh-connexion__accroche">
+            <h2>Du besoin de recrutement à l’intégration, un seul outil.</h2>
+            <p>Demandes, offres, candidatures, embauches et contrats, suivis étape par étape.</p>
+            <ul class="rh-connexion__points" aria-label="Modules de gestion">
+                <li>Demandes</li>
+                <li>Candidatures</li>
+                <li>Contrats</li>
+                <li>Intégration</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="rh-connexion__formulaire">
+        <div class="rh-connexion__boite">
+            <h1>Connexion</h1>
+            <p class="text-muted mb-4">Accès réservé au personnel de l’entreprise.</p>
+
+            <div class="alert alert-danger" role="alert" th:if="${param.error}">
+                <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+                <span>Identifiant ou mot de passe incorrect, ou compte désactivé.</span>
+            </div>
+            <div class="alert alert-success" role="status" th:if="${param.logout}">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                <span>Vous êtes déconnecté.</span>
+            </div>
+
+            <form method="post" th:action="@{/login}">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Identifiant</label>
+                    <input class="form-control" id="username" name="username"
+                           autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Mot de passe</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="password" name="password"
+                               autocomplete="current-password" required>
+                        <button class="btn btn-outline-secondary" type="button" id="toggle-password"
+                                aria-label="Afficher le mot de passe" aria-controls="password" aria-pressed="false">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn btn-cta w-100" type="submit">
+                    <span>Se connecter</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+
+            <div class="rh-connexion__separateur"><span>ou</span></div>
+            <p class="small mt-4 mb-0">
+                Vous cherchez un emploi ? <a th:href="@{/carrieres}">Consulter nos offres</a>
+            </p>
+        </div>
+    </div>
+</main>
+<script>
+    (function () {
+        var champ = document.getElementById('password');
+        var bouton = document.getElementById('toggle-password');
+        var icone = bouton.querySelector('i');
+
+        bouton.addEventListener('click', function () {
+            var visible = champ.type === 'text';
+            champ.type = visible ? 'password' : 'text';
+            icone.className = visible ? 'bi bi-eye' : 'bi bi-eye-slash';
+            bouton.setAttribute('aria-pressed', String(!visible));
+            bouton.setAttribute('aria-label',
+                visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
+        });
+    })();
+</script>
+</body>
+</html>

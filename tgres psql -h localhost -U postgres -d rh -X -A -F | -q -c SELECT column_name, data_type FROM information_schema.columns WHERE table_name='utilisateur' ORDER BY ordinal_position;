@@ -1,0 +1,33 @@
+Table "public.utilisateur"
+Column|Type|Collation|Nullable|Default
+id|bigint||not null|nextval('utilisateur_id_seq'::regclass)
+login|character varying(60)||not null|
+mot_de_passe_hash|character varying(100)||not null|
+id_role|bigint||not null|
+actif|boolean||not null|true
+id_employe|bigint|||
+id_candidat|bigint|||
+created_at|timestamp without time zone||not null|now()
+updated_at|timestamp without time zone||not null|now()
+Indexes:
+    "utilisateur_pkey" PRIMARY KEY, btree (id)
+    "utilisateur_login_key" UNIQUE CONSTRAINT, btree (login)
+Foreign-key constraints:
+    "fk_utilisateur_employe" FOREIGN KEY (id_employe) REFERENCES employe(id)
+    "utilisateur_id_role_fkey" FOREIGN KEY (id_role) REFERENCES role(id)
+Referenced by:
+    TABLE "absence" CONSTRAINT "absence_declare_par_fkey" FOREIGN KEY (declare_par) REFERENCES utilisateur(id)
+    TABLE "acces_dossier_log" CONSTRAINT "acces_dossier_log_id_utilisateur_fkey" FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+    TABLE "anomalie_pointage" CONSTRAINT "anomalie_pointage_id_traitant_fkey" FOREIGN KEY (id_traitant) REFERENCES utilisateur(id)
+    TABLE "appel_ia" CONSTRAINT "appel_ia_id_utilisateur_fkey" FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+    TABLE "briefing_manager" CONSTRAINT "briefing_manager_id_manager_fkey" FOREIGN KEY (id_manager) REFERENCES utilisateur(id)
+    TABLE "cloture_temps" CONSTRAINT "cloture_temps_id_cloture_par_fkey" FOREIGN KEY (id_cloture_par) REFERENCES utilisateur(id)
+    TABLE "conversation_ia" CONSTRAINT "conversation_ia_id_utilisateur_fkey" FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+    TABLE "document_employe" CONSTRAINT "document_employe_id_verificateur_fkey" FOREIGN KEY (id_verificateur) REFERENCES utilisateur(id)
+    TABLE "document_genere" CONSTRAINT "document_genere_genere_par_fkey" FOREIGN KEY (genere_par) REFERENCES utilisateur(id)
+    TABLE "document" CONSTRAINT "document_id_televerse_par_fkey" FOREIGN KEY (id_televerse_par) REFERENCES utilisateur(id)
+    TABLE "journal_mouvement" CONSTRAINT "journal_mouvement_id_utilisateur_fkey" FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+    TABLE "notification" CONSTRAINT "notification_id_destinataire_fkey" FOREIGN KEY (id_destinataire) REFERENCES utilisateur(id)
+    TABLE "onboarding_tache" CONSTRAINT "onboarding_tache_id_responsable_fkey" FOREIGN KEY (id_responsable) REFERENCES utilisateur(id)
+    TABLE "pointage" CONSTRAINT "pointage_id_saisi_par_fkey" FOREIGN KEY (id_saisi_par) REFERENCES utilisateur(id)
+    TABLE "validation_conge" CONSTRAINT "validation_conge_id_validateur_fkey" FOREIGN KEY (id_validateur) REFERENCES utilisateur(id)

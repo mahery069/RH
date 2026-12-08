@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Propositions d’embauche')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page"
+      th:with="filtreActif=${filter.statut != null or filter.idOffre != null or (filter.candidat != null and filter.candidat != '')
+                             or filter.dateDebut != null or filter.dateFin != null}">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1>Propositions d’embauche</h1>
+            <p class="rh-entete__sous-titre">De la candidature retenue à la création de l’employé.</p>
+        </div>
+        <div class="rh-entete__actions" th:if="${roleCourant == 'RH'}">
+            <a class="btn btn-outline-secondary" th:href="@{/conditions-embauche}">
+                <i class="bi bi-list-check" aria-hidden="true"></i>Conditions d’embauche
+            </a>
+        </div>
+    </header>
+
+    <!-- À traiter en priorité -->
+    <section class="rh-panneau" th:if="${roleCourant == 'RH' and !aTraiter.isEmpty()}" aria-labelledby="titre-a-traiter">
+        <div class="rh-panneau__entete">
+            <h2 id="titre-a-traiter">Candidats retenus sans proposition</h2>
+            <span class="rh-taches__nombre rh-taches__nombre--actif" th:text="${aTraiter.size()}">2</span>
+        </div>
+        <ul class="rh-taches">
+            <li th:each="c : ${aTraiter}">
+                <a th:href="@{/propositions/new(candidature=${c.idCandidature})}">
+                    <i class="bi bi-person-check text-muted" aria-hidden="true"></i>
+                    <span>
+                        <strong class="d-block" th:text="${c.nomComplet()}">Rado Andria</strong>
+                        <span class="text-muted small" th:text="${c.email}">rado@example.mg</span>
+                    </span>
+                    <span class="ms-auto text-nowrap fw-semibold rh-lien-action">Préparer une proposition</span>
+                    <i class="bi bi-chevron-right ms-0" aria-hidden="true"></i>
+                </a>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Indicateurs -->
+    <section class="rh-section" aria-labelledby="titre-kpi">
+        <h2 id="titre-kpi" class="visually-hidden">Indicateurs d’embauche</h2>
+        <div class="rh-kpis">
+            <div class="rh-kpi">
+                <span class="rh-kpi__libelle">Propositions envoyées</span>
+                <span class="rh-kpi__valeur" data-compteur th:text="${kpi.propositionsEnvoyees}">0</span>
+            </div>
+            <div class="rh-kpi">
+                <span class="rh-kpi__libelle">Taux d’acceptation</span>
+                <span class="rh-kpi__valeur">
+                    <th:block th:text="${kpi.tauxAcceptation != null ? #numbers.formatDecimal(kpi.tauxAcceptation, 1, 1, 'COMMA') : '–'}">–</th:block><span
+                        class="rh-kpi__unite" th:if="${kpi.tauxAcceptation != null}">%</span>
+                </span>
+            </div>
+            <div class="rh-kpi">
+                <span class="rh-kpi__libelle">Délai moyen de réponse</span>
+                <span class="rh-kpi__valeur">
+                    <th:block th:text="${kpi.delaiMoyenReponseJours != null ? #numbers.formatDecimal(kpi.delaiMoyenReponseJours, 1, 1, 'COMMA') : '–'}">–</th:block><span
+                        class="rh-kpi__unite" th:if="${kpi.delaiMoyenReponseJours != null}">j</span>
+                </span>
+            </div>
+            <div class="rh-kpi" th:classappend="${kpi.propositionsExpirees > 0} ? 'rh-kpi--alerte'">
+                <span class="rh-kpi__libelle">Expirées sans réponse</span>
+                <span class="rh-kpi__valeur" th:text="${kpi.propositionsExpirees}">0</span>
+            </div>
+            <div class="rh-kpi">
+                <span class="rh-kpi__libelle">Employés actifs</span>
+                <span class="rh-kpi__valeur" data-compteur th:text="${kpi.employesActifs}">0</span>
+            </div>
+        </div>
+        <p class="small text-muted mt-2 mb-0" th:unless="${#maps.isEmpty(kpi.embauchesParMois)}">
+            Embauches par mois :
+            <th:block th:each="e, it : ${kpi.embauchesParMois}">
+                <span class="text-nowrap"><span th:text="${e.key}">2026-10</span> : <strong th:text="${e.value}">2</strong></span><th:block th:unless="${it.last}">, </th:block>
+            </th:block>
+        </p>
+    </section>
+
+    <form class="rh-panneau rh-filtres rh-section" method="get" th:action="@{/propositions}" role="search" aria-label="Filtrer les propositions">
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="f-statut">Statut</label>
+                <select class="form-select" id="f-statut" name="statut">
+                    <option value="">Tous</option>
+                    <option th:each="s : ${statuts}" th:value="${s}" th:text="${#messages.msgOrNull('statut.' + s) ?: s}" th:selected="${s == filter.statut}"></option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="f-offre">N° d’offre</label>
+                <input class="form-control" type="number" min="1" id="f-offre" name="idOffre" th:value="${filter.idOffre}">
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="f-candidat">Candidat</label>
+                <input class="form-control" type="search" id="f-candidat" name="candidat" th:value="${filter.candidat}">
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="f-debut">Créée du</label>
+                <input class="form-control" type="date" id="f-debut" name="dateDebut" th:value="${filter.dateDebut}">
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="f-fin">Au</label>
+                <input class="form-control" type="date" id="f-fin" name="dateFin" th:value="${filter.dateFin}">
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i>Filtrer</button>
+                <a class="btn btn-link" th:if="${filtreActif}" th:href="@{/propositions}">Effacer les filtres</a>
+            </div>
+        </div>
+    </form>
+
+    <section class="rh-panneau" aria-label="Liste des propositions">
+        <div class="rh-tableau" th:unless="${page.empty}">
+            <table class="table table-hover align-middle">
+                <caption class="visually-hidden">Propositions d’embauche</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Candidat</th>
+                    <th scope="col">Poste</th>
+                    <th scope="col" class="rh-num">Salaire mensuel</th>
+                    <th scope="col">Contrat</th>
+                    <th scope="col">Début</th>
+                    <th scope="col">Réponse attendue le</th>
+                    <th scope="col">Statut</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${page.content}">
+                    <td><a class="rh-lien-ligne" th:href="@{/propositions/{id}(id=${p.id})}" th:text="${p.reference}">PE-0001</a></td>
+                    <td th:text="${p.nomCandidat}">Rado Andria</td>
+                    <td th:text="${p.poste.intitule}">Développeur Java</td>
+                    <td class="rh-num" th:text="${#numbers.formatDecimal(p.salairePropose, 1, 'WHITESPACE', 0, 'COMMA')} + ' Ar'">2 500 000 Ar</td>
+                    <td th:text="${#messages.msgOrNull('contrat.' + p.typeContrat) ?: p.typeContrat}">CDI</td>
+                    <td th:text="${#temporals.format(p.dateDebutPrevue, 'dd/MM/yyyy')}">01/12/2026</td>
+                    <td th:text="${#temporals.format(p.dateLimiteReponse, 'dd/MM/yyyy')}">10/11/2026</td>
+                    <td><span th:replace="~{fragments/composants :: statut(${p.statut})}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="rh-vide" th:if="${page.empty}">
+            <i class="bi bi-envelope-paper" aria-hidden="true"></i>
+            <p class="mb-0" th:text="${filtreActif} ? 'Aucune proposition ne correspond à ces filtres.' : 'Aucune proposition pour l’instant. Elles se préparent depuis une candidature retenue.'">Aucune proposition.</p>
+        </div>
+        <div class="rh-pied-liste" th:if="${page.totalPages > 1}">
+            <span th:text="'Page ' + ${page.number + 1} + ' sur ' + ${page.totalPages}">Page 1 sur 2</span>
+            <nav aria-label="Pagination">
+                <ul class="pagination">
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:classappend="${i == page.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}" th:attr="aria-current=${i == page.number ? 'page' : null}"
+                           th:href="@{/propositions(page=${i},size=${page.size},statut=${filter.statut},idOffre=${filter.idOffre},candidat=${filter.candidat},dateDebut=${filter.dateDebut},dateFin=${filter.dateFin})}">1</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </section>
+</main>
+</body>
+</html>

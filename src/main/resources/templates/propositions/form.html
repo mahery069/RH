@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head(${id == null} ? 'Nouvelle proposition' : 'Modifier la proposition')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/propositions}">Propositions</a></li>
+            <li aria-current="page" th:text="${id == null} ? 'Nouvelle proposition' : 'Modifier'">Nouvelle proposition</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1 th:text="${id == null} ? 'Nouvelle proposition d’embauche' : 'Modifier la proposition'">Nouvelle proposition d’embauche</h1>
+            <p class="rh-entete__sous-titre" th:text="'Pour ' + ${candidature.nomComplet()} + ' (' + ${candidature.email} + ')'">Pour Rado Andria</p>
+        </div>
+    </header>
+
+    <!-- Repères budgétaires -->
+    <section class="rh-panneau mb-4" aria-labelledby="titre-reperes">
+        <div class="rh-panneau__entete"><h2 id="titre-reperes">Repères</h2></div>
+        <div class="rh-panneau__corps">
+            <dl class="rh-fiche">
+                <dt>Demande</dt>
+                <dd><a th:href="@{/demandes/{id}(id=${demande.id})}" th:text="${demande.reference}">DR-0009</a></dd>
+                <dt>Poste</dt>
+                <dd th:text="${demande.poste.code} + ' – ' + ${demande.poste.intitule}">POS-0001 – Développeur Java</dd>
+                <dt>Budget validé</dt>
+                <dd>
+                    <strong th:text="${#numbers.formatDecimal(demande.budgetPropose, 1, 'WHITESPACE', 0, 'COMMA')} + ' Ar par mois'">2 500 000 Ar</strong>
+                    <span class="d-block small text-muted">Un salaire supérieur bloquera l’envoi.</span>
+                </dd>
+                <th:block th:if="${demande.poste.salaireMin != null}">
+                    <dt>Fourchette du poste</dt>
+                    <dd th:text="${#numbers.formatDecimal(demande.poste.salaireMin, 1, 'WHITESPACE', 0, 'COMMA')} + ' – '
+                                 + ${demande.poste.salaireMax != null ? #numbers.formatDecimal(demande.poste.salaireMax, 1, 'WHITESPACE', 0, 'COMMA') : '?'} + ' Ar'">1 500 000 – 3 000 000 Ar</dd>
+                </th:block>
+            </dl>
+        </div>
+    </section>
+
+    <form class="rh-panneau rh-panneau__corps" method="post" th:object="${form}" novalidate
+          th:action="${id != null} ? @{/propositions/{id}(id=${id})} : @{/propositions}">
+        <div th:replace="~{fragments/composants :: resumeErreurs}"></div>
+        <input type="hidden" th:field="*{idCandidature}">
+        <input type="hidden" name="precedente" th:if="${precedente != null}" th:value="${precedente}">
+
+        <fieldset class="rh-fieldset">
+            <legend>Rémunération et contrat</legend>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label rh-requis" for="salairePropose">Salaire mensuel proposé</label>
+                    <div class="input-group has-validation">
+                        <input type="number" step="any" min="0" inputmode="decimal" class="form-control" th:field="*{salairePropose}" th:errorclass="is-invalid" required>
+                        <span class="input-group-text">Ar</span>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('salairePropose')}" th:errors="*{salairePropose}"></div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label rh-requis" for="typeContrat">Type de contrat</label>
+                    <select class="form-select" th:field="*{typeContrat}" required>
+                        <option th:each="t : ${typesContrat}" th:value="${t}" th:text="${#messages.msgOrNull('contrat.' + t) ?: t}">CDI</option>
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="rh-fieldset">
+            <legend>Conditions de travail</legend>
+            <div class="mb-3">
+                <label class="form-label rh-requis" for="horaires">Horaires</label>
+                <input class="form-control" th:field="*{horaires}" th:errorclass="is-invalid" placeholder="Ex. du lundi au vendredi, 8h – 17h" required>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('horaires')}" th:errors="*{horaires}"></div>
+            </div>
+            <div>
+                <label class="form-label rh-requis" for="lieuTravail">Lieu de travail</label>
+                <input class="form-control" th:field="*{lieuTravail}" th:errorclass="is-invalid" required>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('lieuTravail')}" th:errors="*{lieuTravail}"></div>
+            </div>
+        </fieldset>
+
+        <fieldset class="rh-fieldset">
+            <legend>Calendrier</legend>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label rh-requis" for="dateDebutPrevue">Date de début prévue</label>
+                    <input type="date" class="form-control" th:field="*{dateDebutPrevue}" th:errorclass="is-invalid" required>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('dateDebutPrevue')}" th:errors="*{dateDebutPrevue}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label rh-requis" for="dateLimiteReponse">Réponse attendue avant le</label>
+                    <input type="date" class="form-control" th:field="*{dateLimiteReponse}" th:errorclass="is-invalid" required>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('dateLimiteReponse')}" th:errors="*{dateLimiteReponse}"></div>
+                </div>
+            </div>
+            <p class="form-text mt-2 mb-0" th:if="${id == null}">Les conditions d’embauche actives seront jointes à la proposition.</p>
+        </fieldset>
+
+        <div class="rh-actions-form">
+            <button class="btn btn-primary" type="submit">Enregistrer le brouillon</button>
+            <a class="btn btn-link" th:href="${id != null} ? @{/propositions/{id}(id=${id})} : @{/propositions}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

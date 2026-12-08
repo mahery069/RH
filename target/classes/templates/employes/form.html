@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Modifier le dossier ' + ${employe.matricule})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/employes}">Employés</a></li>
+            <li><a th:href="@{/employes/{id}(id=${employe.id})}" th:text="${employe.matricule}">EMP-0001</a></li>
+            <li aria-current="page">Modifier</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1>Modifier le dossier</h1>
+            <p class="rh-entete__sous-titre">Le matricule et la date d’embauche ne sont pas modifiables.</p>
+        </div>
+    </header>
+
+    <form class="rh-panneau rh-panneau__corps" method="post" th:object="${form}" novalidate th:action="@{/employes/{id}(id=${employe.id})}">
+        <div th:replace="~{fragments/composants :: resumeErreurs}"></div>
+
+        <fieldset class="rh-fieldset">
+            <legend>Identité</legend>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label rh-requis" for="nom">Nom</label>
+                    <input class="form-control" th:field="*{nom}" th:errorclass="is-invalid" autocomplete="family-name" required>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="prenom">Prénom</label>
+                    <input class="form-control" th:field="*{prenom}" autocomplete="given-name">
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="dateNaissance">Date de naissance</label>
+                    <input type="date" class="form-control" th:field="*{dateNaissance}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('dateNaissance')}" th:errors="*{dateNaissance}"></div>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="rh-fieldset">
+            <legend>Coordonnées</legend>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="email">E-mail</label>
+                    <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" autocomplete="email">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="telephone">Téléphone</label>
+                    <input type="tel" class="form-control" th:field="*{telephone}" autocomplete="tel">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="adresse">Adresse</label>
+                    <input class="form-control" th:field="*{adresse}" autocomplete="street-address">
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="rh-actions-form">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-link" th:href="@{/employes/{id}(id=${employe.id})}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

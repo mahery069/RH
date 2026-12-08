@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Candidats')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div th:replace="~{fragments/composants :: entetePage('Candidats', 'Recrutement')}">
+            <p class="rh-entete__surtitre">Recrutement</p><h1>Candidats</h1>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-primary" th:href="@{/candidats/new}">Nouveau candidat</a>
+        </div>
+    </header>
+
+    <section class="rh-panneau" aria-label="Liste des candidats">
+    <div class="rh-tableau" th:unless="${candidats.empty}">
+    <table class="table table-hover align-middle">
+        <caption class="visually-hidden">Candidats</caption>
+        <thead>
+        <tr>
+            <th>Référence</th><th>Nom</th><th>Prénom</th><th>Poste</th><th>Statut</th><th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${candidats}">
+            <td th:text="${c.reference}"></td>
+            <td th:text="${c.nom}"></td>
+            <td th:text="${c.prenom}"></td>
+            <td th:text="${c.poste != null ? c.poste.intitule : '-'}"></td>
+            <td><span class="badge" th:classappend="${c.statut.name() == 'ACCEPTE' ? 'bg-success' : c.statut.name() == 'REFUSE' ? 'bg-danger' : c.statut.name() == 'EN_ATTENTE_VALIDATION_RH' ? 'bg-warning text-dark' : 'bg-secondary'}" th:text="${c.statut}"></span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/candidats/{id}(id=${c.id})}">Voir</a></td>
+        </tr>
+        <tr th:if="${candidats.empty}"><td colspan="6" class="text-center text-muted">Aucun candidat</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <div class="rh-vide" th:if="${candidats.empty}">
+        <i class="bi bi-people" aria-hidden="true"></i>
+        <p>Aucun candidat pour le moment.</p>
+        <a class="btn btn-primary" th:href="@{/candidats/new}">Créer un candidat</a>
+    </div>
+    <div class="rh-pied-liste">
+        <span th:text="${#lists.size(candidats)} + (${#lists.size(candidats) > 1} ? ' résultats' : ' résultat')">0 résultat</span>
+    </div>
+    </section>
+</main>
+</body>
+</html>

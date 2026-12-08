@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Action impossible')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <section class="rh-panneau rh-vide">
+        <i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
+        <h1 class="h2 mb-2">Action impossible</h1>
+        <p th:text="${erreur}">Message d’erreur</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-outline-secondary" href="javascript:history.back()">Revenir à la page précédente</a>
+            <a class="btn btn-primary" th:href="@{/demandes}">Aller aux demandes</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

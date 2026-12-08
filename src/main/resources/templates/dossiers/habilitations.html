@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Habilitations des dossiers')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3">Habilitations des dossiers</h1>
+    <p class="text-muted">Les droits d'accès par rubrique sont modifiables par ADMIN. Le rôle ADMIN reste sans accès aux données métier.</p>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Rôle</th><th>Rubrique</th><th>Niveau actuel</th><th>Modifier</th></tr></thead>
+            <tbody>
+            <tr th:each="habilitation : ${habilitations}">
+                <td th:text="${habilitation.role}"></td>
+                <td th:text="${habilitation.rubrique}"></td>
+                <td th:text="${habilitation.niveau}"></td>
+                <td>
+                    <form method="post" th:action="@{/admin/habilitations}" class="d-flex gap-2">
+                        <input type="hidden" name="role" th:value="${habilitation.role}">
+                        <input type="hidden" name="rubrique" th:value="${habilitation.rubrique}">
+                        <select class="form-select form-select-sm" name="niveau">
+                            <option th:each="niveau : ${niveaux}" th:value="${niveau}" th:selected="${niveau == habilitation.niveau}"
+                                    th:text="${niveau}"></option>
+                        </select>
+                        <button class="btn btn-sm btn-primary">Enregistrer</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${habilitations.empty}"><td colspan="4" class="text-muted">Aucune habilitation enregistrée.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

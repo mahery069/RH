@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fiche salarié')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h1 class="h3" th:text="${employe.prenom + ' ' + employe.nom}"></h1>
+            <p class="text-muted mb-0" th:text="${employe.matricule + ' · ' + employe.statut}"></p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/dossiers}">Retour aux dossiers</a>
+    </div>
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/dossiers/{id}/voyage(id=${employe.id})}">Voyage dans le temps</a>
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/dossiers/{id}/carriere(id=${employe.id})}">Carrière</a>
+        <a class="btn btn-sm btn-outline-primary" th:if="${fiche.documentsVisibles}"
+           th:href="@{/employes/{id}/documents(id=${employe.id})}">Documents administratifs</a>
+        <a class="btn btn-sm btn-outline-secondary" th:if="${roleCourant == 'RH' or admin == true}"
+           th:href="@{/dossiers/{id}/audit(id=${employe.id})}">Audit</a>
+    </div>
+    <div class="row g-4">
+        <section class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Identité et situation</h2>
+                    <dl class="row">
+                        <dt class="col-sm-5">Matricule</dt><dd class="col-sm-7" th:text="${employe.matricule}"></dd>
+                        <dt class="col-sm-5">Nom complet</dt><dd class="col-sm-7" th:text="${employe.prenom + ' ' + employe.nom}"></dd>
+                        <dt class="col-sm-5">Statut</dt><dd class="col-sm-7" th:text="${employe.statut}"></dd>
+                        <dt class="col-sm-5">Date d'embauche</dt><dd class="col-sm-7" th:text="${employe.dateEmbauche ?: '—'}"></dd>
+                    </dl>
+                    <div th:if="${fiche.coordonneesVisibles}">
+                        <h3 class="h6">Coordonnées personnelles</h3>
+                        <dl class="row">
+                            <dt class="col-sm-5">Téléphone</dt><dd class="col-sm-7" th:text="${info == null ? '—' : (info.telephone ?: '—')}"></dd>
+                            <dt class="col-sm-5">E-mail personnel</dt><dd class="col-sm-7" th:text="${info == null ? '—' : (info.emailPerso ?: '—')}"></dd>
+                            <dt class="col-sm-5">Adresse</dt><dd class="col-sm-7" th:text="${info == null ? '—' : (info.adresse ?: '—')}"></dd>
+                            <dt class="col-sm-5">Ville</dt><dd class="col-sm-7" th:text="${info == null ? '—' : (info.ville ?: '—')}"></dd>
+                            <dt class="col-sm-5">Situation familiale</dt><dd class="col-sm-7" th:text="${info == null ? '—' : (info.situationFamiliale ?: '—')}"></dd>
+                            <dt class="col-sm-5">Enfants</dt><dd class="col-sm-7" th:text="${info == null ? '—' : (info.nombreEnfants == null ? '—' : info.nombreEnfants)}"></dd>
+                            <dt class="col-sm-5">Nationalité</dt><dd class="col-sm-7" th:text="${info == null ? '—' : (info.nationalite ?: '—')}"></dd>
+                            <dt class="col-sm-5">Numéro de pièce d'identité</dt><dd class="col-sm-7" th:text="${info == null ? '—' : (info.numeroPieceIdentite ?: '—')}"></dd>
+                        </dl>
+                    </div>
+                    <p th:unless="${fiche.coordonneesVisibles}" class="text-muted">Les coordonnées personnelles ne sont pas accessibles à votre rôle.</p>
+                    <details th:if="${fiche.coordonneesModifiables}">
+                        <summary class="btn btn-sm btn-outline-primary">Modifier mes coordonnées</summary>
+                        <form class="row g-2 mt-2" method="post" th:action="@{/dossiers/{id}/coordonnees(id=${employe.id})}">
+                            <div class="col-md-6"><label class="form-label">Téléphone</label>
+                                <input class="form-control" name="telephone" maxlength="20" th:value="${info?.telephone}"></div>
+                            <div class="col-md-6"><label class="form-label">E-mail personnel</label>
+                                <input class="form-control" name="emailPerso" type="email" maxlength="150" th:value="${info?.emailPerso}"></div>
+                            <div class="col-md-6"><label class="form-label">Situation familiale</label>
+                                <input class="form-control" name="situationFamiliale" maxlength="50" th:value="${info?.situationFamiliale}"></div>
+                            <div class="col-md-6"><label class="form-label">Nombre d'enfants</label>
+                                <input class="form-control" name="nombreEnfants" type="number" min="0" th:value="${info?.nombreEnfants}"></div>
+                            <div class="col-md-6"><label class="form-label">Nationalité</label>
+                                <input class="form-control" name="nationalite" maxlength="100" th:value="${info?.nationalite}"></div>
+                            <div class="col-md-6"><label class="form-label">Numéro de pièce d'identité</label>
+                                <input class="form-control" name="numeroPieceIdentite" maxlength="50" th:value="${info?.numeroPieceIdentite}"></div>
+                            <div class="col-md-6"><label class="form-label">Ville</label>
+                                <input class="form-control" name="ville" maxlength="100" th:value="${info?.ville}"></div>
+                            <div class="col-12"><label class="form-label">Adresse</label>
+                                <textarea class="form-control" name="adresse" maxlength="4000" th:text="${info?.adresse}"></textarea></div>
+                            <div class="col-12"><button class="btn btn-primary">Enregistrer</button></div>
+                        </form>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="col-lg-6" th:if="${fiche.coordonneesVisibles}">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Contacts d'urgence</h2>
+                    <ul class="list-group mb-3">
+                        <li class="list-group-item d-flex justify-content-between align-items-start" th:each="contact : ${contacts}">
+                            <span th:text="${contact.nom + ' · ' + contact.lienParente + ' · ' + contact.telephone}"></span>
+                            <form method="post" th:if="${fiche.coordonneesModifiables}"
+                                  th:action="@{/dossiers/{id}/contacts/{contactId}/supprimer(id=${employe.id},contactId=${contact.id})}">
+                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        </li>
+                        <li class="list-group-item text-muted" th:if="${contacts.empty}">Aucun contact enregistré.</li>
+                    </ul>
+                    <form class="row g-2" method="post" th:if="${fiche.coordonneesModifiables}"
+                          th:action="@{/dossiers/{id}/contacts(id=${employe.id})}">
+                        <div class="col-md-4"><label class="form-label">Nom</label><input class="form-control" name="nom" maxlength="100" required></div>
+                        <div class="col-md-3"><label class="form-label">Lien</label><input class="form-control" name="lienParente" maxlength="50" required></div>
+                        <div class="col-md-3"><label class="form-label">Téléphone</label><input class="form-control" name="telephone" maxlength="20" required></div>
+                        <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-primary">Ajouter</button></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="col-12" th:if="${fiche.contratsVisibles}">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Contrats et salaire</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead><tr><th>Numéro</th><th>Type</th><th>Début</th><th>Fin</th><th>Salaire de base</th><th>Statut</th></tr></thead>
+                            <tbody>
+                            <tr th:each="contrat : ${contrats}">
+                                <td th:text="${contrat.numero}"></td><td th:text="${contrat.typeContrat.libelle}"></td>
+                                <td th:text="${contrat.dateDebut}"></td><td th:text="${contrat.dateFin ?: '—'}"></td>
+                                <td th:text="${contrat.salaireBase ?: '—'}"></td><td th:text="${contrat.statut}"></td>
+                            </tr>
+                            <tr th:if="${contrats.empty}"><td colspan="6" class="text-muted">Aucun contrat accessible.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="col-12" th:if="${fiche.tempsVisible}">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5">Carrière et affectations</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead><tr><th>Poste</th><th>Département</th><th>Début</th><th>Fin</th></tr></thead>
+                            <tbody>
+                            <tr th:each="affectation : ${affectations}">
+                                <td th:text="${affectation.poste.intitule}"></td>
+                                <td th:text="${affectation.poste.departement.nom}"></td>
+                                <td th:text="${affectation.dateDebut}"></td>
+                                <td th:text="${affectation.dateFin ?: 'En cours'}"></td>
+                            </tr>
+                            <tr th:if="${affectations.empty}"><td colspan="4" class="text-muted">Aucune affectation enregistrée.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

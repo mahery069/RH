@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nouveau candidat')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div th:replace="~{fragments/composants :: entetePage('Nouveau candidat', 'Recrutement')}">
+            <p class="rh-entete__surtitre">Recrutement</p><h1>Nouveau candidat</h1>
+        </div>
+    </header>
+
+    <form class="rh-panneau rh-panneau__corps" method="post">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Nom</label>
+                <input type="text" class="form-control" name="nom" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Prénom</label>
+                <input type="text" class="form-control" name="prenom" required>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" name="email">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Téléphone</label>
+                <input type="text" class="form-control" name="telephone">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">CV</label>
+            <textarea class="form-control" name="cv" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Lettre de motivation</label>
+            <textarea class="form-control" name="lettreMotivation" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Poste</label>
+            <select class="form-select" name="posteId" required>
+                <option value="">Sélectionner un poste</option>
+                <option th:each="p : ${postes}" th:value="${p.id}" th:text="${p.intitule}"></option>
+            </select>
+        </div>
+        <div class="rh-actions-collantes">
+            <a class="btn btn-outline-primary" th:href="@{/candidats}">Annuler</a>
+            <button type="submit" class="btn btn-primary">Créer</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

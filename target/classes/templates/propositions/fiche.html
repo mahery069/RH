@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Proposition ' + ${p.reference})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--fiche"
+      th:with="s=${p.statut.name()}, estRh=${roleCourant == 'RH'}">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/propositions}">Propositions</a></li>
+            <li aria-current="page" th:text="${p.reference}">PE-0001</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <div class="rh-entete__titre">
+                <h1 th:text="${p.nomCandidat}">Rado Andria</h1>
+                <span th:replace="~{fragments/composants :: statutGrand(${p.statut})}"></span>
+            </div>
+            <p class="rh-entete__sous-titre" th:text="'Proposition ' + ${p.reference} + ' – ' + ${p.poste.intitule}">Proposition PE-0001 – Développeur Java</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-outline-secondary" th:if="${roleCourant == 'RH' or roleCourant == 'DIRECTION' or roleCourant == 'ADMIN'}"
+               th:href="@{/journal(entite='PROPOSITION',idEntite=${p.id})}">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>Historique
+            </a>
+            <th:block th:if="${estRh and s == 'BROUILLON'}">
+                <form method="post" th:action="@{/propositions/{id}/supprimer(id=${p.id})}" class="me-sm-3">
+                    <button class="btn btn-outline-danger" type="submit" data-confirmer="Supprimer ce brouillon ?">Supprimer</button>
+                </form>
+                <a class="btn btn-outline-secondary" th:href="@{/propositions/{id}/edit(id=${p.id})}">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>Modifier
+                </a>
+                <form method="post" th:action="@{/propositions/{id}/envoyer(id=${p.id})}">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-send" aria-hidden="true"></i>Envoyer au candidat</button>
+                </form>
+            </th:block>
+        </div>
+    </header>
+
+    <!-- Avancement de la proposition -->
+    <section class="rh-panneau" aria-labelledby="titre-avancement">
+        <div class="rh-panneau__entete"><h2 id="titre-avancement">Avancement</h2></div>
+        <ol class="circuit circuit--4" aria-label="Avancement de la proposition">
+            <li th:replace="~{fragments/composants :: etape(1, 'Préparation',
+                  ${s == 'BROUILLON' ? 'courant' : 'fait'}, ${s == 'BROUILLON' ? 'Brouillon à compléter' : 'Brouillon validé'})}"></li>
+            <li th:replace="~{fragments/composants :: etape(2, 'Envoi',
+                  ${s == 'BROUILLON' ? 'avenir' : 'fait'},
+                  ${p.dateEnvoi != null ? 'Le ' + #temporals.format(p.dateEnvoi, 'dd/MM/yyyy') : (s == 'BROUILLON' ? 'À venir' : 'Envoyée')})}"></li>
+            <li th:replace="~{fragments/composants :: etape(3, 'Réponse du candidat',
+                  ${s == 'ENVOYEE' ? 'courant' : (s == 'ACCEPTEE' ? 'fait' : (s == 'REFUSEE' or s == 'EXPIREE' ? 'echec' : 'avenir'))},
+                  ${s == 'ENVOYEE' ? 'Attendue avant le ' + #temporals.format(p.dateLimiteReponse, 'dd/MM/yyyy')
+                    : (s == 'ACCEPTEE' ? 'Acceptée' + (p.dateReponse != null ? ' le ' + #temporals.format(p.dateReponse, 'dd/MM/yyyy') : '')
+                    : (s == 'REFUSEE' ? 'Refusée' + (p.dateReponse != null ? ' le ' + #temporals.format(p.dateReponse, 'dd/MM/yyyy') : '')
+                    : (s == 'EXPIREE' ? 'Délai dépassé' : 'À venir')))})}"></li>
+            <li th:replace="~{fragments/composants :: etape(4, 'Embauche',
+                  ${s == 'ACCEPTEE' ? 'fait' : 'avenir'},
+                  ${s == 'ACCEPTEE' ? (p.employe != null ? 'Matricule ' + p.employe.matricule : 'Employé créé') : (p.statut.isEchec() ? 'Sans suite' : 'À venir')})}"></li>
+        </ol>
+    </section>
+
+    <!-- Proposition sans suite : passer au suivant -->
+    <div class="alert alert-info rh-section align-items-center" role="status" th:if="${estRh and p.statut.isEchec()}">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <span class="me-auto">La proposition n’a pas abouti. Vous pouvez la faire au candidat suivant de la liste d’attente.</span>
+        <form method="post" th:action="@{/propositions/{id}/suivant(id=${p.id})}">
+            <button class="btn btn-primary btn-sm" type="submit">Proposer au candidat suivant</button>
+        </form>
+    </div>
+
+    <div class="row g-4 mt-0 rh-section">
+        <div class="col-lg-6">
+            <section class="rh-panneau h-100" aria-labelledby="titre-offre">
+                <div class="rh-panneau__entete"><h2 id="titre-offre">Offre faite au candidat</h2></div>
+                <div class="rh-panneau__corps">
+                    <dl class="rh-fiche">
+                        <dt>Poste</dt>
+                        <dd th:text="${p.poste.code} + ' – ' + ${p.poste.intitule}">POS-0001 – Développeur Java</dd>
+                        <dt>Salaire mensuel</dt>
+                        <dd class="fw-semibold" th:text="${#numbers.formatDecimal(p.salairePropose, 1, 'WHITESPACE', 0, 'COMMA')} + ' Ar'">2 500 000 Ar</dd>
+                        <dt>Contrat</dt>
+                        <dd th:text="${#messages.msgOrNull('contrat.' + p.typeContrat) ?: p.typeContrat}">CDI</dd>
+                        <dt>Horaires</dt>
+                        <dd th:text="${p.horaires}">8h – 17h</dd>
+                        <dt>Lieu de travail</dt>
+                        <dd th:text="${p.lieuTravail}">Antananarivo</dd>
+                        <dt>Début prévu</dt>
+                        <dd th:text="${#temporals.format(p.dateDebutPrevue, 'dd/MM/yyyy')}">01/12/2026</dd>
+                        <dt>Réponse attendue le</dt>
+                        <dd th:text="${#temporals.format(p.dateLimiteReponse, 'dd/MM/yyyy')}">10/11/2026</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-6">
+            <section class="rh-panneau h-100" aria-labelledby="titre-contexte">
+                <div class="rh-panneau__entete"><h2 id="titre-contexte">Contexte</h2></div>
+                <div class="rh-panneau__corps">
+                    <dl class="rh-fiche">
+                        <dt>Demande</dt>
+                        <dd>
+                            <a th:href="@{/demandes/{id}(id=${p.demande.id})}" th:text="${p.demande.reference}">DR-0009</a>
+                            <span class="d-block text-muted small" th:if="${p.demande.budgetPropose != null}"
+                                  th:text="'Budget validé : ' + ${#numbers.formatDecimal(p.demande.budgetPropose, 1, 'WHITESPACE', 0, 'COMMA')} + ' Ar'">Budget</span>
+                        </dd>
+                        <dt>Candidature</dt>
+                        <dd><a th:href="@{/candidatures/{id}(id=${p.idCandidature})}" th:text="'n° ' + ${p.idCandidature}">n° 3</a></dd>
+                        <th:block th:if="${p.idOffre != null}">
+                            <dt>Offre</dt>
+                            <dd><a th:href="@{/offres/{id}(id=${p.idOffre})}" th:text="'n° ' + ${p.idOffre}">n° 1</a></dd>
+                        </th:block>
+                        <th:block th:if="${p.precedente != null}">
+                            <dt>Fait suite à</dt>
+                            <dd><a th:href="@{/propositions/{id}(id=${p.precedente.id})}" th:text="${p.precedente.reference}">PE-0001</a></dd>
+                        </th:block>
+                        <th:block th:if="${p.employe != null}">
+                            <dt>Employé</dt>
+                            <dd><a th:href="@{/employes/{id}(id=${p.employe.id})}" th:text="${p.employe.matricule}">EMP-0001</a></dd>
+                        </th:block>
+                        <th:block th:if="${p.motifRefus != null}">
+                            <dt>Motif du refus</dt>
+                            <dd class="rh-texte-libre" th:text="${p.motifRefus}">Motif</dd>
+                        </th:block>
+                        <th:block th:if="${p.motifDerogation != null}">
+                            <dt>Dérogation RH</dt>
+                            <dd class="rh-texte-libre" th:text="${p.motifDerogation}">Motif</dd>
+                        </th:block>
+                    </dl>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Conditions d'embauche -->
+    <section class="rh-panneau rh-section" aria-labelledby="titre-conditions">
+        <div class="rh-panneau__entete"><h2 id="titre-conditions">Conditions d’embauche</h2></div>
+        <form method="post" th:action="@{/propositions/{id}/conditions(id=${p.id})}">
+            <div class="rh-tableau" th:unless="${p.reponses.isEmpty()}">
+                <table class="table align-middle">
+                    <caption class="visually-hidden">Réponses du candidat aux conditions</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Condition</th>
+                        <th scope="col">Réponse du candidat</th>
+                        <th scope="col">Le</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${p.reponses}" th:classappend="${r.bloquante} ? 'rh-ligne-bloquante'">
+                        <td>
+                            <span th:text="${r.libelle}">Accepter la période d’essai</span>
+                            <span class="d-block small text-muted" th:if="${r.obligatoire}">Obligatoire</span>
+                            <span class="statut statut--echec mt-1" th:if="${r.bloquante}">
+                                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Bloquante
+                            </span>
+                        </td>
+                        <td>
+                            <fieldset th:if="${estRh and s == 'ENVOYEE'}" class="rh-fieldset">
+                                <legend class="visually-hidden" th:text="${r.libelle}">Condition</legend>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" th:name="'r_' + ${r.id}" value="true"
+                                           th:id="'oui_' + ${r.id}" th:checked="${r.reponse == true}">
+                                    <label class="form-check-label" th:for="'oui_' + ${r.id}">Oui</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" th:name="'r_' + ${r.id}" value="false"
+                                           th:id="'non_' + ${r.id}" th:checked="${r.reponse == false}">
+                                    <label class="form-check-label" th:for="'non_' + ${r.id}">Non</label>
+                                </div>
+                            </fieldset>
+                            <span th:unless="${estRh and s == 'ENVOYEE'}"
+                                  th:text="${r.reponse == null ? 'Sans réponse' : (r.reponse ? 'Oui' : 'Non')}">Oui</span>
+                        </td>
+                        <td th:text="${r.dateReponse != null ? #temporals.format(r.dateReponse, 'dd/MM/yyyy') : '–'}">–</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="rh-panneau__corps text-muted mb-0" th:if="${p.reponses.isEmpty()}">Aucune condition jointe à cette proposition.</p>
+            <div class="rh-pied-liste" th:if="${estRh and s == 'ENVOYEE' and !p.reponses.isEmpty()}">
+                <span>Saisissez les réponses données par le candidat.</span>
+                <button class="btn btn-outline-secondary" type="submit">Enregistrer les réponses</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Dérogation RH - s'affiche si conditions bloquantes -->
+    <div class="alert alert-warning rh-section" th:if="${estRh and s == 'ENVOYEE' and bloquante}" role="alert">
+        <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Dérogation RH requise</h5>
+        <p class="mb-0">Le candidat a répondu "Non" à une ou plusieurs conditions obligatoires.</p>
+        <hr>
+        <p class="mb-2 small">Si vous souhaitez accepter malgré le refus, vous devez fournir un motif de dérogation RH.</p>
+    </div>
+
+    <!-- Réponse finale du candidat -->
+    <section class="rh-panneau rh-section" th:if="${estRh and s == 'ENVOYEE'}" aria-labelledby="titre-reponse">
+        <div class="rh-panneau__entete"><h2 id="titre-reponse">Réponse du candidat</h2></div>
+        <div class="rh-panneau__corps">
+            <div class="alert alert-info" role="status" th:if="${sansReponse}">
+                <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                <span>Toutes les conditions doivent avoir une réponse avant l’acceptation.</span>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <form method="post" th:action="@{/propositions/{id}/accepter(id=${p.id})}">
+                        <h3 class="h6">Le candidat accepte</h3>
+                        <p class="small text-muted">Crée l’employé, son matricule, son contrat et son affectation.</p>
+                        <div class="mb-3" th:if="${bloquante}">
+                            <label class="form-label rh-requis" for="motifDerogation">Motif de la dérogation</label>
+                            <textarea class="form-control" id="motifDerogation" name="motifDerogation" rows="2" required
+                                      aria-describedby="derogation-aide"></textarea>
+                            <div class="form-text" id="derogation-aide">Le candidat a répondu non à une condition obligatoire : la RH doit motiver sa décision.</div>
+                        </div>
+                        <button class="btn btn-success" type="submit"
+                                data-confirmer="Créer l’employé, son matricule, son contrat et son affectation ?">
+                            <i class="bi bi-person-plus" aria-hidden="true"></i>Accepter et créer l’employé
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <form method="post" th:action="@{/propositions/{id}/refuser(id=${p.id})}">
+                        <h3 class="h6">Le candidat refuse</h3>
+                        <label class="form-label rh-requis" for="motif">Motif du refus</label>
+                        <textarea class="form-control mb-3" id="motif" name="motif" rows="2" required></textarea>
+                        <button class="btn btn-outline-danger" type="submit">Enregistrer le refus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

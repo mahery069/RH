@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head(${id == null} ? 'Nouvelle condition' : 'Modifier la condition')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/propositions}">Propositions</a></li>
+            <li><a th:href="@{/conditions-embauche}">Conditions</a></li>
+            <li aria-current="page" th:text="${id == null} ? 'Nouvelle' : 'Modifier'">Nouvelle</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <h1 th:text="${id == null} ? 'Nouvelle condition' : 'Modifier la condition'">Nouvelle condition</h1>
+    </header>
+
+    <form class="rh-panneau rh-panneau__corps" method="post" th:object="${form}" novalidate
+          th:action="${id != null} ? @{/conditions-embauche/{id}(id=${id})} : @{/conditions-embauche}">
+        <div th:replace="~{fragments/composants :: resumeErreurs}"></div>
+
+        <div class="mb-3" th:if="${id == null}">
+            <label class="form-label rh-requis" for="code">Code</label>
+            <input class="form-control" th:field="*{code}" th:errorclass="is-invalid" required
+                   autocapitalize="characters" aria-describedby="code-aide">
+            <div class="form-text" id="code-aide">Identifiant technique, par exemple DISPO_DATE. Il ne pourra plus être modifié.</div>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+        </div>
+        <th:block th:if="${id != null}">
+            <input type="hidden" th:field="*{code}">
+            <div class="mb-3">
+                <label class="form-label" for="code-affiche">Code</label>
+                <input class="form-control" id="code-affiche" th:value="*{code}" readonly>
+            </div>
+        </th:block>
+        <div class="mb-3">
+            <label class="form-label rh-requis" for="libelle">Libellé</label>
+            <input class="form-control" th:field="*{libelle}" th:errorclass="is-invalid" required
+                   aria-describedby="libelle-aide">
+            <div class="form-text" id="libelle-aide">Formulé comme une question à laquelle le candidat répond oui ou non.</div>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('libelle')}" th:errors="*{libelle}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="ordre">Ordre d’affichage</label>
+            <input type="number" min="0" class="form-control rh-champ-court" th:field="*{ordre}">
+        </div>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" th:field="*{obligatoire}" id="obl" aria-describedby="obl-aide">
+            <label class="form-check-label" for="obl">Condition obligatoire</label>
+            <div class="form-text" id="obl-aide">Une réponse « non » bloque l’embauche, sauf dérogation motivée de la RH.</div>
+        </div>
+
+        <div class="rh-actions-form">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-link" th:href="@{/conditions-embauche}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

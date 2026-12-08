@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Nouvelle demande de congé')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    
+    <h1 class="h3 mb-4">Nouvelle demande de congé</h1>
+    
+    <section class="rh-panneau mb-4">
+        <div class="rh-panneau__corps">
+            <form method="post" th:action="@{/conges/demandes}" id="leave-form">
+                <div class="mb-3"><label class="form-label">Type</label>
+                    <select class="form-select" name="typeId" id="typeId" required>
+                        <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.libelle}"></option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col mb-3"><label class="form-label">Début</label><input class="form-control" type="date" name="debut" id="debut" th:value="${debut}" required></div>
+                    <div class="col mb-3"><label class="form-label">Fin</label><input class="form-control" type="date" name="fin" id="fin" th:value="${fin}" required></div>
+                </div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" name="demiDebut" value="true" id="demiDebut"><label for="demiDebut">Demi-journée au début</label></div>
+                <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="demiFin" value="true" id="demiFin"><label for="demiFin">Demi-journée à la fin</label></div>
+                <div class="mb-3">
+                    <label class="form-label">Remplaçant (optionnel - pour approbation automatique)</label>
+                    <select class="form-select" name="remplacantId" id="remplacantId">
+                        <option value="">-- Sélectionner un remplaçant --</option>
+                    </select>
+                    <small class="form-text text-muted">Sélectionnez un remplaçant disponible pour faciliter l'approbation automatique</small>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="soumissionDirecteRh" id="soumissionDirecteRh" value="true">
+                    <label class="form-check-label" for="soumissionDirecteRh">
+                        Soumettre directement à la RH
+                    </label>
+                    <small class="form-text text-muted d-block">
+                        Si activé et avec un remplaçant disponible, la demande sera approuvée automatiquement si le solde est suffisant
+                    </small>
+                </div>
+                <div class="mb-3"><label class="form-label">Motif</label><textarea class="form-control" name="motif" required maxlength="2000"></textarea></div>
+                <div class="rh-actions-form">
+                    <button type="submit" class="btn btn-primary">Soumettre</button>
+                    <a class="btn btn-secondary" th:href="@{/conges/demandes}">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </section>
+    
+    <section class="rh-panneau">
+        <div class="rh-panneau__entete"><h2>Simulation des jours</h2></div>
+        <div class="rh-panneau__corps">
+            <p id="simulation-result" aria-live="polite">Choisissez une période.</p>
+            <p id="suggestion-result" aria-live="polite"></p>
+            <div class="row g-2 align-items-end mt-2">
+                <div class="col-auto">
+                    <label class="form-label" for="suggestionJours">Durée souhaitée (jours ouvrés)</label>
+                    <input id="suggestionJours" class="form-control" type="number" min="1" max="30" value="2">
+                </div>
+                <div class="col-auto">
+                    <button id="trouver-periode" type="button" class="btn btn-outline-primary">
+                        Trouve-moi la meilleure période
+                    </button>
+                </div>
+            </div>
+            <div id="suggestions" class="d-flex flex-wrap gap-2 mt-2"></div>
+        </div>
+    </section>
+</main>
+<script>
+    const form = document.getElementById('leave-form');
+    const result = document.getElementById('simulation-result');
+    async function simuler() {
+        const type = document.getElementById('typeId').value;
+        const debut = document.getElementById('debut').value;
+        const fin = document.getElementById('fin').value;
+        if (!type || !debut || !fin) return;
+        try {
+            const params = new URLSearchParams({type, debut, fin,
+                demiDebut: document.getElementById('demiDebut').checked,
+                demiFin: document.getElementById('demiFin').checked});
+            const response = await fetch('/conges/api/simulation?' + params);
+            if (!response.ok) throw new Error('Simulation indisponible');
+            const data = await response.json();
+            result.textContent = `${data.nbJours} jour(s), solde après demande : ${data.soldeApres}, présence minimale de l'équipe : ${data.tauxPresenceMin} %. ${data.motifs.join(' ')}`;
+        } catch (error) {
+            result.textContent = error.message;
+        }
+    }
+    async function chargerRemplacants() {
+        const debut = document.getElementById('debut').value;
+        const fin = document.getElementById('fin').value;
+        const select = document.getElementById('remplacantId');
+        if (!debut || !fin) {
+            select.innerHTML = '<option value="">-- Sélectionner un remplaçant --</option>';
+            return;
+        }
+        try {
+            const params = new URLSearchParams({debut, fin});
+            const response = await fetch('/conges/api/remplacants?' + params);
+            if (!response.ok) throw new Error('Remplaçants indisponibles');
+            const remplacants = await response.json();
+            select.innerHTML = '<option value="">-- Sélectionner un remplaçant --</option>';
+            if (remplacants.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'Aucun remplaçant disponible';
+                option.disabled = true;
+                select.appendChild(option);
+            } else {
+                remplacants.forEach(r => {
+                    const option = document.createElement('option');
+                    option.value = r.id;
+                    option.textContent = `${r.nom} ${r.prenom} (${r.matricule})`;
+                    select.appendChild(option);
+                });
+            }
+        } catch (error) {
+            select.innerHTML = '<option value="">Erreur de chargement</option>';
+        }
+    }
+    document.getElementById('trouver-periode').addEventListener('click', async () => {
+        const suggestions = document.getElementById('suggestions');
+        const message = document.getElementById('suggestion-result');
+        suggestions.replaceChildren();
+        message.textContent = 'Recherche des meilleures périodes…';
+        try {
+            const params = new URLSearchParams({
+                typeId: document.getElementById('typeId').value,
+                nbJours: document.getElementById('suggestionJours').value,
+                apres: document.getElementById('debut').value || new Date().toISOString().slice(0, 10)
+            });
+            const response = await fetch('/conges/api/suggestions?' + params);
+            if (!response.ok) throw new Error('Suggestions indisponibles');
+            const periodes = await response.json();
+            if (periodes.length === 0) {
+                message.textContent = 'Aucune période compatible avec le solde et la présence de l\'équipe.';
+                return;
+            }
+            message.textContent = 'Choisissez une proposition pour la vérifier dans la simulation :';
+            periodes.forEach((periode, index) => {
+                const bouton = document.createElement('button');
+                bouton.type = 'button';
+                bouton.className = 'btn btn-sm btn-outline-secondary';
+                bouton.textContent = `${periode.debut} au ${periode.fin} — ${periode.message}`;
+                bouton.addEventListener('click', () => {
+                    document.getElementById('debut').value = periode.debut;
+                    document.getElementById('fin').value = periode.fin;
+                    simuler();
+                    chargerRemplacants();
+                });
+                suggestions.append(bouton);
+            });
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    });
+    document.getElementById('debut').addEventListener('change', chargerRemplacants);
+    document.getElementById('fin').addEventListener('change', chargerRemplacants);
+    form.addEventListener('change', simuler);
+</script>
+</body>
+</html>

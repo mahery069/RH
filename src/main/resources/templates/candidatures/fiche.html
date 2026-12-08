@@ -1,0 +1,233 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Candidature de ' + ${candidature.candidat != null ? candidature.candidat.prenom + ' ' + candidature.candidat.nom : ''})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--fiche"
+      th:with="s=${candidature.statut.name()},
+               nbEnt=${#lists.size(entretiens)},
+               nbEval=${#lists.size(evaluations)},
+               finale=${#strings.contains('|ACCEPTEE|REFUSEE|ECARTEE|CLOTUREE|', '|' + s + '|')},
+               finEchec=${s == 'ECARTEE' or s == 'REFUSEE'},
+               peutAgir=${(roleCourant == 'RH' or roleCourant == 'ADMIN') and !finale}">
+
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/candidatures}">Candidatures</a></li>
+            <li th:if="${candidature.offre != null}">
+                <a th:href="@{/candidatures(idOffre=${candidature.offre.id})}" th:text="${candidature.offre.reference}">OFF-0001</a>
+            </li>
+            <li aria-current="page" th:text="${candidature.candidat != null ? candidature.candidat.prenom + ' ' + candidature.candidat.nom : 'Candidature'}">Candidat</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div class="rh-entete__titre">
+            <div th:replace="~{fragments/composants :: personne(${candidature.candidat}, true)}"></div>
+            <span th:replace="~{fragments/composants :: statutGrand(${candidature.statut})}"></span>
+        </div>
+        <div class="rh-entete__actions">
+            <a th:if="${candidature.idCvDocument != null}" class="btn btn-outline-secondary"
+               th:href="@{/documents/{id}(id=${candidature.idCvDocument})}">
+                <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i>Télécharger le CV
+            </a>
+        </div>
+    </header>
+
+    <!-- Parcours du candidat : même composant que le circuit des demandes -->
+    <section class="rh-panneau" aria-labelledby="titre-parcours">
+        <div class="rh-panneau__entete"><h2 id="titre-parcours">Parcours</h2></div>
+        <ol class="circuit" aria-label="Parcours du candidat">
+            <li th:replace="~{fragments/composants :: etape(1, 'Candidature',
+                  'fait', 'Reçue le ' + ${#temporals.format(candidature.dateCandidature, 'dd/MM/yyyy')})}"></li>
+
+            <li th:replace="~{fragments/composants :: etape(2, 'Présélection',
+                  ${s == 'EN_ATTENTE' ? (nbEnt > 0 ? 'fait' : 'courant') : (finEchec and nbEnt == 0 ? 'echec' : 'fait')},
+                  ${s == 'EN_ATTENTE' and nbEnt == 0 ? 'Dossier à examiner' : (finEchec and nbEnt == 0 ? 'Dossier non retenu' : 'Dossier retenu')})}"></li>
+
+            <li th:replace="~{fragments/composants :: etape(3, 'Entretien',
+                  ${nbEval > 0 ? 'fait' : (nbEnt > 0 or s == 'PRESELECTIONNEE' ? 'courant' : 'avenir')},
+                  ${nbEval > 0 ? nbEval + (nbEval > 1 ? ' évaluations' : ' évaluation')
+                    : (nbEnt > 0 ? 'Prévu le ' + #temporals.format(entretiens[nbEnt - 1].dateEntretien, 'dd/MM/yyyy')
+                    : (s == 'PRESELECTIONNEE' ? 'À planifier' : (finEchec ? 'Sans suite' : 'À venir')))})}"></li>
+
+            <li th:replace="~{fragments/composants :: etape(4, 'Décision',
+                  ${#strings.contains('|RETENUE|PROPOSITION_ENVOYEE|ACCEPTEE|', '|' + s + '|') ? 'fait'
+                    : (s == 'LISTE_ATTENTE' ? 'renvoye'
+                    : (finEchec and nbEnt > 0 ? 'echec'
+                    : (nbEval > 0 and !finale ? 'courant' : 'avenir')))},
+                  ${#strings.contains('|RETENUE|PROPOSITION_ENVOYEE|ACCEPTEE|', '|' + s + '|') ? 'Candidat retenu'
+                    : (s == 'LISTE_ATTENTE' ? 'Liste d’attente'
+                    : (finEchec and nbEnt > 0 ? 'Candidature refusée'
+                    : (nbEval > 0 and !finale ? 'À prendre' : (finEchec ? 'Sans suite' : 'Après évaluation'))))})}"></li>
+
+            <li th:replace="~{fragments/composants :: etape(5, 'Embauche',
+                  ${s == 'ACCEPTEE' ? 'fait' : (s == 'PROPOSITION_ENVOYEE' or s == 'RETENUE' ? 'courant' : 'avenir')},
+                  ${s == 'ACCEPTEE' ? 'Proposition acceptée' : (s == 'PROPOSITION_ENVOYEE' ? 'Proposition envoyée'
+                    : (s == 'RETENUE' ? 'Proposition à préparer' : (finale ? 'Sans suite' : 'À venir')))})}"></li>
+        </ol>
+    </section>
+
+    <!-- Décision : seules les transitions autorisées par le service sont proposées -->
+    <section class="rh-panneau" th:if="${peutAgir}" aria-labelledby="titre-decision">
+        <div class="rh-panneau__entete"><h2 id="titre-decision">Votre décision</h2></div>
+        <form class="rh-panneau__corps" method="post" th:action="@{/candidatures/{id}/decision(id=${candidature.id})}">
+            <label class="form-label" for="motif">Motif</label>
+            <textarea class="form-control" id="motif" name="motif" rows="2" aria-describedby="motif-aide"></textarea>
+            <div class="form-text" id="motif-aide">
+                Obligatoire pour refuser ou écarter. Écarter : le dossier ne correspond pas, sans entretien. Refuser : après évaluation.
+            </div>
+            <div class="rh-actions-form rh-decisions">
+                <button th:if="${s == 'EN_ATTENTE'}" class="btn btn-primary" type="submit" name="action" value="PRESELECTIONNER">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>Présélectionner
+                </button>
+                <button th:if="${#strings.contains('|EN_ATTENTE|PRESELECTIONNEE|LISTE_ATTENTE|', '|' + s + '|')}"
+                        class="btn btn-success" type="submit" name="action" value="RETENU"
+                        th:disabled="${nbEval == 0}" th:attr="aria-describedby=${nbEval == 0 ? 'retenir-aide' : null}">
+                    <i class="bi bi-person-check" aria-hidden="true"></i>Retenir
+                </button>
+                <button th:if="${s == 'EN_ATTENTE' or s == 'PRESELECTIONNEE'}"
+                        class="btn btn-outline-secondary" type="submit" name="action" value="LISTE_ATTENTE">
+                    <i class="bi bi-pause-circle" aria-hidden="true"></i>Liste d’attente
+                </button>
+                <div class="rh-decisions__negatives">
+                    <button th:if="${#strings.contains('|EN_ATTENTE|PRESELECTIONNEE|LISTE_ATTENTE|', '|' + s + '|')}"
+                            class="btn btn-outline-danger" type="submit" name="action" value="ECARTER"
+                            data-confirmer="Écarter cette candidature ? Le candidat ne sera pas reçu en entretien.">
+                        Écarter
+                    </button>
+                    <button th:if="${#strings.contains('|EN_ATTENTE|PRESELECTIONNEE|LISTE_ATTENTE|RETENUE|', '|' + s + '|')}"
+                            class="btn btn-outline-danger" type="submit" name="action" value="REFUSE"
+                            data-confirmer="Refuser définitivement cette candidature ?">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>Refuser
+                    </button>
+                </div>
+            </div>
+            <p class="form-text mb-0 mt-2" id="retenir-aide" th:if="${nbEval == 0 and #strings.contains('|EN_ATTENTE|PRESELECTIONNEE|LISTE_ATTENTE|', '|' + s + '|')}">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                Pour retenir le candidat, enregistrez d’abord au moins une évaluation d’entretien.
+            </p>
+        </form>
+    </section>
+
+    <div class="row g-4 mt-0 rh-section">
+        <div class="col-lg-7">
+            <section class="rh-panneau h-100" aria-labelledby="titre-entretiens">
+                <div class="rh-panneau__entete">
+                    <h2 id="titre-entretiens">Entretiens et évaluations</h2>
+                    <span class="rh-note" th:if="${nbEval > 0}"
+                          th:with="moy=${#aggregates.avg(evaluations.![note])}">
+                        Moyenne <span th:text="${#numbers.formatDecimal(moy, 1, 1, 'COMMA')}">14,5</span><small>/20</small>
+                    </span>
+                </div>
+                <div class="rh-panneau__corps">
+                    <p class="text-muted" th:if="${nbEnt == 0}">Aucun entretien planifié.</p>
+
+                    <ol class="rh-chrono mb-4" th:unless="${nbEnt == 0}">
+                        <li class="rh-chrono__item" th:each="ent : ${entretiens}">
+                            <div class="rh-chrono__tete">
+                                <strong th:text="'Entretien du ' + ${#temporals.format(ent.dateEntretien, 'dd/MM/yyyy')}">Entretien du 28/10/2026</strong>
+                                <span th:replace="~{fragments/composants :: statut(${ent.statut})}"></span>
+                            </div>
+                            <div class="rh-chrono__meta" th:text="${ent.lieu != null and ent.lieu != '' ? ent.lieu : 'Lieu non précisé'}">Salle B</div>
+
+                            <ul class="list-unstyled mt-2 mb-0">
+                                <li class="d-flex flex-wrap gap-2 align-items-baseline py-1"
+                                    th:each="ev : ${evaluations}" th:if="${ev.entretien != null and ev.entretien.id == ent.id}">
+                                    <span class="rh-note"><span th:text="${#numbers.formatDecimal(ev.note, 1, 1, 'COMMA')}">15,0</span><small>/20</small></span>
+                                    <span th:text="${ev.evaluateur != null ? ev.evaluateur.prenom + ' ' + ev.evaluateur.nom : 'Évaluateur inconnu'}">Évaluateur</span>
+                                    <span class="text-muted w-100 small" th:if="${ev.commentaire != null and ev.commentaire != ''}" th:text="${ev.commentaire}">Commentaire</span>
+                                </li>
+                            </ul>
+
+                            <details class="mt-2" th:if="${peutAgir}">
+                                <summary class="small">Ajouter une évaluation</summary>
+                                <form class="row g-2 mt-1" method="post" th:action="@{/candidatures/{id}/noter(id=${candidature.id})}">
+                                    <input type="hidden" name="idEntretien" th:value="${ent.id}">
+                                    <div class="col-sm-6">
+                                        <label class="form-label rh-requis" th:for="'eval-' + ${ent.id}">Évaluateur</label>
+                                        <select class="form-select" th:id="'eval-' + ${ent.id}" name="idEvaluateur" required>
+                                            <option value="">Choisir</option>
+                                            <option th:each="e : ${evaluateurs}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label rh-requis" th:for="'note-' + ${ent.id}">Note sur 20</label>
+                                        <input type="number" step="0.5" min="0" max="20" inputmode="decimal" class="form-control" th:id="'note-' + ${ent.id}" name="note" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" th:for="'com-' + ${ent.id}">Commentaire</label>
+                                        <input type="text" class="form-control" th:id="'com-' + ${ent.id}" name="commentaire">
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-sm btn-primary" type="submit">Enregistrer l’évaluation</button>
+                                    </div>
+                                </form>
+                            </details>
+                        </li>
+                    </ol>
+
+                    <form th:if="${peutAgir}" class="border-top pt-3" method="post"
+                          th:action="@{/candidatures/{id}/planifier-entretien(id=${candidature.id})}">
+                        <h3 class="h6 mb-3">Planifier un entretien</h3>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-sm-4">
+                                <label class="form-label rh-requis" for="dateEntretien">Date</label>
+                                <input type="date" class="form-control" id="dateEntretien" name="dateEntretien" required
+                                       th:min="${#temporals.format(T(java.time.LocalDate).now(), 'yyyy-MM-dd')}">
+                            </div>
+                            <div class="col-sm-5">
+                                <label class="form-label rh-requis" for="lieu">Lieu</label>
+                                <input type="text" class="form-control" id="lieu" name="lieu" required>
+                            </div>
+                            <div class="col-sm-3">
+                                <button class="btn btn-outline-primary w-100" type="submit">
+                                    <i class="bi bi-calendar-plus" aria-hidden="true"></i>Planifier
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="rh-panneau h-100" aria-labelledby="titre-infos">
+                <div class="rh-panneau__entete"><h2 id="titre-infos">Dossier</h2></div>
+                <div class="rh-panneau__corps">
+                    <dl class="rh-fiche">
+                        <dt>Offre</dt>
+                        <dd>
+                            <a th:if="${candidature.offre != null}" th:href="@{/offres/{id}(id=${candidature.offre.id})}"
+                               th:text="${candidature.offre.intitule}">Développeur Java</a>
+                            <span th:unless="${candidature.offre != null}">–</span>
+                        </dd>
+                        <dt>Reçue le</dt>
+                        <dd th:text="${#temporals.format(candidature.dateCandidature, 'dd/MM/yyyy à HH:mm')}">20/10/2026 à 10:12</dd>
+                        <th:block th:if="${candidature.candidat != null}">
+                            <dt>E-mail</dt>
+                            <dd><a th:href="'mailto:' + ${candidature.candidat.email}" th:text="${candidature.candidat.email}">a@b.mg</a></dd>
+                            <th:block th:if="${candidature.candidat.telephone != null and candidature.candidat.telephone != ''}">
+                                <dt>Téléphone</dt>
+                                <dd><a th:href="'tel:' + ${candidature.candidat.telephone}" th:text="${candidature.candidat.telephone}">034 00 000 00</a></dd>
+                            </th:block>
+                        </th:block>
+                        <dt>CV</dt>
+                        <dd>
+                            <a th:if="${candidature.idCvDocument != null}" th:href="@{/documents/{id}(id=${candidature.idCvDocument})}">Télécharger</a>
+                            <span th:unless="${candidature.idCvDocument != null}" class="text-muted">Non fourni</span>
+                        </dd>
+                        <th:block th:if="${candidature.motif != null and candidature.motif != ''}">
+                            <dt>Motif de la décision</dt>
+                            <dd class="rh-texte-libre" th:text="${candidature.motif}">Motif</dd>
+                        </th:block>
+                    </dl>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

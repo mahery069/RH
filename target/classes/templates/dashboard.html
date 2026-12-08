@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-dashboard">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div th:replace="~{fragments/composants :: entetePage('Tableau de bord', ${'Situation au ' + #dates.format(#dates.createNow(), 'dd/MM/yyyy')})}">
+            <p class="rh-entete__surtitre">Situation du jour</p>
+            <h1>Tableau de bord</h1>
+            <span class="rh-entete__filet" aria-hidden="true"></span>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-outline-light" th:href="@{/validations}">
+                <i class="bi bi-check2-square" aria-hidden="true"></i>Mes validations
+            </a>
+        </div>
+    </header>
+
+    <section class="rh-section" aria-labelledby="titre-indicateurs">
+        <h2 id="titre-indicateurs" class="visually-hidden">Indicateurs</h2>
+        <div class="rh-kpis">
+            <div class="rh-kpi">
+                <span class="rh-kpi__libelle">Demandes en attente</span>
+                <span class="rh-kpi__valeur" data-compteur th:text="${totalDemandesEnAttente}">6</span>
+            </div>
+            <div class="rh-kpi">
+                <span class="rh-kpi__libelle">Délai moyen de validation</span>
+                <span class="rh-kpi__valeur">
+                    <th:block th:text="${dashboard.delaiMoyenValidationJours() != null ? #numbers.formatDecimal(dashboard.delaiMoyenValidationJours(), 1, 1, 'COMMA') : '–'}">2,5</th:block><span
+                        class="rh-kpi__unite" th:if="${dashboard.delaiMoyenValidationJours() != null}">j</span>
+                </span>
+            </div>
+            <div class="rh-kpi">
+                <span class="rh-kpi__libelle">Offres ouvertes</span>
+                <span class="rh-kpi__valeur" data-compteur th:text="${dashboard.offresOuvertes()}">1</span>
+            </div>
+            <div class="rh-kpi">
+                <span class="rh-kpi__libelle">Taux candidature → embauche</span>
+                <span class="rh-kpi__valeur">
+                    <th:block th:text="${dashboard.tauxCandidatureVersEmbauche() != null ? #numbers.formatDecimal(dashboard.tauxCandidatureVersEmbauche(), 1, 1, 'COMMA') : '–'}">12,5</th:block><span
+                        class="rh-kpi__unite" th:if="${dashboard.tauxCandidatureVersEmbauche() != null}">%</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <div class="rh-grille rh-dashboard__grille">
+        <div class="rh-col-8 rh-dashboard__colonne">
+            <section class="rh-panneau" aria-labelledby="titre-traiter">
+                <div class="rh-panneau__entete"><h2 id="titre-traiter">À traiter</h2></div>
+                <ul class="rh-taches">
+                    <li th:each="entry : ${dashboard.demandesEnAttenteParEtape()}">
+                        <a th:href="@{/demandes(statut=${entry.key})}">
+                            <span class="rh-taches__nombre" th:classappend="${entry.value > 0} ? 'rh-taches__nombre--actif'" th:text="${entry.value}">2</span>
+                            <span th:text="'Demandes au statut « ' + (${#messages.msgOrNull('statut.' + entry.key)} ?: ${entry.key}) + ' »'">Demandes soumises</span>
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="rh-panneau" aria-labelledby="titre-etapes">
+                <div class="rh-panneau__entete"><h2 id="titre-etapes">Demandes par étape du circuit</h2></div>
+                <ul class="rh-repartition">
+                    <li th:each="entry : ${dashboard.demandesEnAttenteParEtape()}">
+                        <span th:replace="~{fragments/composants :: statut(${entry.key})}"></span>
+                        <span class="rh-repartition__nombre" th:classappend="${entry.value == 0} ? 'rh-repartition__nombre--zero'" th:text="${entry.value}">0</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="rh-panneau" aria-labelledby="titre-candidatures">
+                <div class="rh-panneau__entete">
+                    <h2 id="titre-candidatures">Candidatures par statut</h2>
+                    <a class="small" th:href="@{/candidatures}">Toutes les candidatures</a>
+                </div>
+                <ul class="rh-repartition">
+                    <li th:each="entry : ${dashboard.candidaturesParStatut()}">
+                        <span th:replace="~{fragments/composants :: statut(${entry.key})}"></span>
+                        <span class="rh-repartition__nombre" th:classappend="${entry.value == 0} ? 'rh-repartition__nombre--zero'" th:text="${entry.value}">0</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="rh-panneau rh-dashboard__journal" aria-labelledby="titre-journal">
+                <div class="rh-panneau__entete">
+                    <h2 id="titre-journal">Journal d’activité</h2>
+                    <a th:href="@{/journal}">Ouvrir le journal <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="rh-panneau__corps">
+                    <p class="mb-0">Retrouvez les dernières actions et décisions enregistrées dans le journal RH.</p>
+                </div>
+            </section>
+        </div>
+
+        <aside class="rh-col-4 rh-dashboard__colonne" aria-label="À suivre">
+            <section class="rh-panneau" aria-labelledby="titre-contrats-expirants">
+                <div class="rh-panneau__entete">
+                    <h2 id="titre-contrats-expirants">Contrats qui expirent</h2>
+                    <a class="rh-dashboard__nombre" th:href="@{/contrats}" th:text="${dashboard.contratsExpirantBientot()}">0</a>
+                </div>
+                <div class="rh-panneau__corps">
+                    <p class="mb-0">Échéances prévues dans les 30 prochains jours.</p>
+                </div>
+            </section>
+
+            <section class="rh-panneau" aria-labelledby="titre-integrations">
+                <div class="rh-panneau__entete">
+                    <h2 id="titre-integrations">Intégrations en cours</h2>
+                    <a class="rh-dashboard__nombre" th:href="@{/onboardings}" th:text="${dashboard.onboardingsEnCours()}">0</a>
+                </div>
+                <div class="rh-panneau__corps">
+                    <a th:href="@{/onboardings}">Suivre les parcours d’intégration <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </section>
+
+            <figure class="rh-dashboard__photo">
+                <picture>
+                    <source type="image/webp" th:srcset="@{/css/img/photos/tableau-de-bord.webp}">
+                    <img th:src="@{/css/img/photos/tableau-de-bord.jpg}" src="../static/css/img/photos/tableau-de-bord.jpg"
+                         width="1600" height="1068" alt="Une collaboratrice travaille sur son ordinateur portable, téléphone en main">
+                </picture>
+                <figcaption class="rh-dashboard__accroche">Faire grandir les talents, accompagner chaque parcours.</figcaption>
+                <small class="rh-credit">Photo : Shixart1985, <a href="https://creativecommons.org/licenses/by/2.0/deed.fr" rel="license noopener" target="_blank">CC BY 2.0</a></small>
+            </figure>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${modele != null ? 'Modifier modèle' : 'Nouveau modèle'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <h1 class="h3 mb-3" th:text="${modele != null ? 'Modifier modèle' : 'Nouveau modèle'}"></h1>
+
+    <form method="post" th:action="${modele != null ? '/modeles-onboarding/' + modele.id : '/modeles-onboarding'}">
+        <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" name="nom" th:value="${modele != null ? modele.nom : nom}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" name="description" rows="3" th:text="${modele != null ? modele.description : description}"></textarea>
+        </div>
+        <div class="mb-3" th:if="${modele != null}">
+            <label class="form-label">Statut</label>
+            <select class="form-select" name="actif">
+                <option value="true" th:selected="${modele.actif}">Actif</option>
+                <option value="false" th:selected="${!modele.actif}">Inactif</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <a class="btn btn-secondary" th:href="@{/modeles-onboarding}">Annuler</a>
+    </form>
+</div>
+</body>
+</html>

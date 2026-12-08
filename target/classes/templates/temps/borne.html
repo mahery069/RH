@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Borne de pointage')}"></head>
+<body>
+<main class="container py-5 text-center">
+    <h1 class="h3">Borne de pointage</h1>
+    <p>Scannez ce QR code depuis votre téléphone. Il est renouvelé automatiquement.</p>
+    <img class="img-fluid border rounded p-2" width="320" height="320"
+         th:src="@{/temps/api/jeton/qr}" alt="QR code temporaire de pointage">
+    <p id="dernier-pointage" class="fw-semibold mt-3" aria-live="polite"></p>
+    <p class="small text-muted mt-3">Le QR code expire en 45 secondes et ne peut être utilisé qu'une fois.</p>
+    <script th:inline="javascript">
+        const flux = new EventSource('[[@{/temps/borne/flux}]]');
+        flux.addEventListener('pointage', event => {
+            const pointage = JSON.parse(event.data);
+            document.getElementById('dernier-pointage').textContent =
+                pointage.matricule + ' — ' + pointage.resultat;
+        });
+        flux.onerror = () => {
+            document.getElementById('dernier-pointage').textContent = 'Flux en direct momentanément indisponible.';
+        };
+    </script>
+    <script>
+        setTimeout(() => location.reload(), 30000);
+    </script>
+</main>
+</body>
+</html>

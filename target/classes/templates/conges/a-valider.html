@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Demandes de congé à valider')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <h1 class="h3 mb-4">Demandes à valider</h1>
+
+    <section class="rh-panneau">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Employé</th>
+                        <th>Type</th>
+                        <th>Période</th>
+                        <th>Jours</th>
+                        <th>Motif</th>
+                        <th>Décision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="d : ${demandes}">
+                        <td th:text="${d.employe.matricule + ' - ' + d.employe.nom}"></td>
+                        <td th:text="${d.typeConge.libelle}"></td>
+                        <td th:text="${d.dateDebut + ' au ' + d.dateFin}"></td>
+                        <td th:text="${d.nbJours}"></td>
+                        <td th:text="${d.motif}"></td>
+                        <td>
+                            <form method="post" th:action="@{/conges/demandes/{id}/decision(id=${d.id})}">
+                                <input class="form-control mb-1" name="commentaire" placeholder="Commentaire obligatoire en cas de refus">
+                                <button class="btn btn-sm btn-success" name="approuver" value="true"
+                                        th:text="${roleCourant == 'MANAGER' ? 'Valider pour la RH' : 'Approuver'}"></button>
+                                <button class="btn btn-sm btn-danger" name="approuver" value="false">Refuser</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${demandes.empty}">
+                        <td colspan="6" class="text-muted text-center py-4">Aucune demande en attente.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

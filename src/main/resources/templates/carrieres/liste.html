@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Offres d’emploi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <!-- Bandeau avec photo réelle -->
+    <section class="rh-hero" aria-labelledby="titre-carrieres">
+        <div class="rh-hero__texte">
+            <span class="rh-hero__surtitre">Carrières</span>
+            <h1 id="titre-carrieres">Rejoignez nos équipes</h1>
+            <span class="rh-hero__filet" aria-hidden="true"></span>
+            <p th:text="${#lists.isEmpty(offres)} ? 'Aucun poste ouvert en ce moment. Revenez bientôt.' : ${#lists.size(offres)} + (${#lists.size(offres) > 1} ? ' postes ouverts.' : ' poste ouvert.') + ' Postulez en ligne en quelques minutes avec votre CV.'">3 postes ouverts.</p>
+            <a class="btn btn-cta" href="#offres" th:unless="${#lists.isEmpty(offres)}">
+                Voir les offres <i class="bi bi-arrow-down" aria-hidden="true"></i>
+            </a>
+        </div>
+        <figure class="rh-hero__photo">
+            <picture>
+                <source type="image/webp" th:srcset="@{/css/img/photos/carrieres.webp}">
+                <img th:src="@{/css/img/photos/carrieres.jpg}" src="../../static/css/img/photos/carrieres.jpg"
+                     width="1600" height="1067" fetchpriority="high"
+                     alt="Une candidate souriante en entretien face à une recruteuse">
+            </picture>
+        </figure>
+        <span class="rh-vague" aria-hidden="true"></span>
+        <small class="rh-credit">Photo : amtec_photos, <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.fr" rel="license noopener" target="_blank">CC BY-SA 2.0</a></small>
+    </section>
+
+    <h2 class="h4 mb-3" id="offres">Postes ouverts</h2>
+
+    <div class="rh-offres" th:unless="${#lists.isEmpty(offres)}">
+        <article class="rh-offre" th:each="offre : ${offres}">
+            <h2><a th:href="@{/carrieres/{id}(id=${offre.id})}" th:text="${offre.intitule}">Développeur Java</a></h2>
+            <div class="rh-offre__meta">
+                <span th:if="${offre.lieu != null and offre.lieu != ''}">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i> <span th:text="${offre.lieu}">Antananarivo</span>
+                </span>
+                <span th:if="${offre.dateCloture != null}">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    <span th:text="'Jusqu’au ' + ${#temporals.format(offre.dateCloture, 'dd/MM/yyyy')}">Jusqu’au 30/11/2026</span>
+                </span>
+                <span th:text="'Réf. ' + ${offre.reference}">Réf. OFF-0001</span>
+            </div>
+            <p class="rh-offre__extrait"
+               th:text="${offre.description != null and offre.description != '' ? offre.description : 'Description détaillée sur la page de l’offre.'}">Description</p>
+            <span class="rh-offre__lien-cta mt-auto" aria-hidden="true">Voir l’offre et postuler <i class="bi bi-arrow-right"></i></span>
+        </article>
+    </div>
+
+    <section class="rh-panneau rh-vide" th:if="${#lists.isEmpty(offres)}">
+        <i class="bi bi-megaphone" aria-hidden="true"></i>
+        <p class="mb-0">Aucune offre n’est publiée pour le moment. Revenez bientôt.</p>
+    </section>
+</main>
+</body>
+</html>

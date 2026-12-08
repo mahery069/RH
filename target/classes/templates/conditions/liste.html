@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Conditions d’embauche')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--fiche">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/propositions}">Propositions</a></li>
+            <li aria-current="page">Conditions d’embauche</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1>Conditions d’embauche</h1>
+            <p class="rh-entete__sous-titre">Les conditions actives sont jointes à chaque nouvelle proposition. Les modifier ne change pas les propositions déjà créées.</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-primary" th:href="@{/conditions-embauche/new}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvelle condition
+            </a>
+        </div>
+    </header>
+
+    <section class="rh-panneau" aria-label="Liste des conditions">
+        <div class="rh-tableau" th:unless="${conditions.isEmpty()}">
+            <table class="table table-hover align-middle">
+                <caption class="visually-hidden">Conditions d’embauche</caption>
+                <thead>
+                <tr>
+                    <th scope="col" class="rh-num">Ordre</th>
+                    <th scope="col">Condition</th>
+                    <th scope="col">Obligatoire</th>
+                    <th scope="col">État</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${conditions}" th:classappend="${!c.actif} ? 'text-muted'">
+                    <td class="rh-num" th:text="${c.ordre}">1</td>
+                    <td>
+                        <span class="d-block" th:text="${c.libelle}">Disponible à la date prévue</span>
+                        <code class="rh-code" th:text="${c.code}">DISPO_DATE</code>
+                    </td>
+                    <td>
+                        <span th:if="${c.obligatoire}" class="fw-semibold"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> Oui</span>
+                        <span th:unless="${c.obligatoire}">Non</span>
+                    </td>
+                    <td><span th:replace="~{fragments/composants :: statut(${c.actif ? 'ACTIF' : 'INACTIF'})}"></span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/conditions-embauche/{id}/edit(id=${c.id})}"
+                           th:attr="aria-label='Modifier ' + ${c.libelle}">Modifier</a>
+                        <form class="d-inline" method="post" th:action="@{/conditions-embauche/{id}/actif(id=${c.id})}">
+                            <input type="hidden" name="actif" th:value="${!c.actif}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                    th:attr="aria-label=(${c.actif} ? 'Désactiver ' : 'Activer ') + ${c.libelle}"
+                                    th:text="${c.actif} ? 'Désactiver' : 'Activer'">Désactiver</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="rh-vide" th:if="${conditions.isEmpty()}">
+            <i class="bi bi-list-check" aria-hidden="true"></i>
+            <p>Aucune condition définie. Les propositions seront envoyées sans condition.</p>
+            <a class="btn btn-primary" th:href="@{/conditions-embauche/new}">Créer une condition</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

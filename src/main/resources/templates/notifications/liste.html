@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1>Notifications</h1>
+            <p class="rh-entete__sous-titre"
+               th:text="${nbNotifications > 0} ? ${nbNotifications} + (${nbNotifications > 1} ? ' non lues' : ' non lue') : 'Tout est lu.'">3 non lues</p>
+        </div>
+        <div class="rh-entete__actions" th:if="${nbNotifications > 0}">
+            <form method="post" th:action="@{/notifications/toutes-lues}">
+                <button class="btn btn-outline-secondary" type="submit">
+                    <i class="bi bi-check2-all" aria-hidden="true"></i>Tout marquer comme lu
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <section class="rh-panneau" aria-label="Liste des notifications">
+        <ul class="rh-notifs" th:unless="${page.empty}">
+            <li class="rh-notif" th:each="n : ${page.content}" th:classappend="${!n.lue} ? 'rh-notif--non-lue'">
+                <form class="rh-notif__form" th:if="${!n.lue}" method="post" th:action="@{/notifications/{id}/lue(id=${n.id})}">
+                    <input type="hidden" name="next" th:if="${n.lien != null}" th:value="${n.lien}">
+                    <button class="rh-notif__action" type="submit">
+                        <span class="rh-notif__texte">
+                            <span class="visually-hidden">Non lue :</span>
+                            <span th:text="${n.message}">Demande à valider : DR-0001</span>
+                            <span class="rh-notif__date" th:text="${#temporals.format(n.dateCreation, 'dd/MM/yyyy à HH:mm')}">22/10/2026 à 09:12</span>
+                        </span>
+                        <span class="rh-notif__cta" th:if="${n.lien != null}">Ouvrir</span>
+                    </button>
+                </form>
+                <a class="rh-notif__action" th:if="${n.lue and n.lien != null}" th:href="@{${n.lien}}">
+                    <span class="rh-notif__texte">
+                        <span th:text="${n.message}">Demande à valider : DR-0001</span>
+                        <span class="rh-notif__date" th:text="${#temporals.format(n.dateCreation, 'dd/MM/yyyy à HH:mm')}">22/10/2026 à 09:12</span>
+                    </span>
+                    <span class="rh-notif__cta">Ouvrir</span>
+                </a>
+                <div class="rh-notif__action" th:if="${n.lue and n.lien == null}">
+                    <span class="rh-notif__texte">
+                        <span th:text="${n.message}">Message</span>
+                        <span class="rh-notif__date" th:text="${#temporals.format(n.dateCreation, 'dd/MM/yyyy à HH:mm')}">22/10/2026 à 09:12</span>
+                    </span>
+                </div>
+            </li>
+        </ul>
+        <div class="rh-vide" th:if="${page.empty}">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <p class="mb-0">Aucune notification. Vous serez prévenu ici quand une demande attend votre action.</p>
+        </div>
+        <div class="rh-pied-liste" th:if="${page.totalPages > 1}">
+            <span th:text="'Page ' + ${page.number + 1} + ' sur ' + ${page.totalPages}">Page 1 sur 2</span>
+            <nav aria-label="Pagination">
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                        <a class="page-link" aria-label="Page précédente" th:href="@{/notifications(page=${page.number - 1})}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                    </li>
+                    <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                        <a class="page-link" aria-label="Page suivante" th:href="@{/notifications(page=${page.number + 1})}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </section>
+</main>
+</body>
+</html>

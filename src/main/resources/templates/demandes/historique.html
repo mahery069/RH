@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Historique ' + ${demande.reference})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/demandes}">Demandes</a></li>
+            <li><a th:href="@{/demandes/{id}(id=${demande.id})}" th:text="${demande.reference}">DR-0001</a></li>
+            <li aria-current="page">Historique</li>
+        </ol>
+    </nav>
+
+    <header class="rh-entete">
+        <div class="rh-entete__titre">
+            <h1 th:text="'Historique de ' + ${demande.reference}">Historique de DR-0001</h1>
+            <span th:replace="~{fragments/composants :: statutGrand(${demande.statut})}"></span>
+        </div>
+    </header>
+
+    <section class="rh-panneau">
+        <div class="rh-panneau__corps">
+            <th:block th:unless="${#lists.isEmpty(validations)}">
+                <ol th:replace="~{fragments/composants :: chronologieValidations(${validations})}"></ol>
+            </th:block>
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(validations)}">
+                Aucune décision pour l’instant. Le circuit démarre à la soumission.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

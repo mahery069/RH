@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Appareils de pointage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3">Appareils en attente d’approbation</h1>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Employé</th><th>Appareil</th><th>Plateforme</th><th>Enregistré le</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="appareil : ${appareils}">
+                <td th:text="${appareil.employe.matricule}"></td>
+                <td th:text="${appareil.nomAppareil ?: 'Appareil mobile'}"></td>
+                <td th:text="${appareil.plateforme}"></td>
+                <td th:text="${appareil.dateEnregistrement}"></td>
+                <td>
+                    <form method="post" th:action="@{/temps/appareils/{id}/valider(id=${appareil.id})}">
+                        <button class="btn btn-sm btn-primary" type="submit">Approuver</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${appareils.empty}"><td colspan="5" class="text-muted">Aucun appareil en attente.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

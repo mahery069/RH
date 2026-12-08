@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Audit du dossier')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3">Audit des accès — dossier <span th:text="${employeId}"></span></h1>
+    <p><a th:href="@{/dossiers/{id}(id=${employeId})}">Retour au dossier</a></p>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Date et heure</th><th>Utilisateur</th><th>Rubrique</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="log : ${journaux}">
+                <td th:text="${log.dateHeure}"></td><td th:text="${log.utilisateur.login}"></td>
+                <td th:text="${log.rubrique}"></td><td th:text="${log.action}"></td>
+            </tr>
+            <tr th:if="${journaux.empty}"><td colspan="4" class="text-muted">Aucun accès audité.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

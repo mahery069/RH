@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Exceptions de planning')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3">Exceptions de planning</h1>
+    <p class="text-muted">Une exception remplace le régime du jour pour un employé. Les dates passées sont protégées pour préserver les calculs déjà établis.</p>
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">Ajouter une exception</h2>
+            <form method="post" th:action="@{/temps/planning}" class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="employeId">Employé</label>
+                    <select class="form-select" id="employeId" name="employeId" required>
+                        <option value="">Choisir un employé</option>
+                        <option th:each="employe : ${employes}" th:value="${employe.id}"
+                                th:text="${employe.prenom + ' ' + employe.nom + ' (' + employe.matricule + ')'}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2"><label class="form-label" for="date">Date</label>
+                    <input class="form-control" id="date" name="date" type="date" th:min="${dateMin}" required></div>
+                <div class="col-md-2"><label class="form-label" for="type">Type</label>
+                    <select class="form-select" id="type" name="type" required>
+                        <option th:each="type : ${typesException}" th:value="${type}" th:text="${type}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2"><label class="form-label" for="heureDebut">Début (travail spécial)</label>
+                    <input class="form-control" id="heureDebut" name="heureDebut" type="time"></div>
+                <div class="col-md-2"><label class="form-label" for="heureFin">Fin (travail spécial)</label>
+                    <input class="form-control" id="heureFin" name="heureFin" type="time"></div>
+                <div class="col-md-10"><label class="form-label" for="motif">Motif</label>
+                    <input class="form-control" id="motif" name="motif" maxlength="200"></div>
+                <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Ajouter</button></div>
+            </form>
+        </div>
+    </section>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Employé</th><th>Date</th><th>Type</th><th>Horaires</th><th>Motif</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="exception : ${exceptions}">
+                <td th:text="${exception.employe.prenom + ' ' + exception.employe.nom}"></td>
+                <td th:text="${exception.date}"></td>
+                <td th:text="${exception.type}"></td>
+                <td th:text="${exception.heureDebut == null ? '—' : exception.heureDebut + '–' + exception.heureFin}"></td>
+                <td th:text="${exception.motif == null ? '—' : exception.motif}"></td>
+                <td>
+                    <details>
+                        <summary class="btn btn-sm btn-outline-primary">Modifier</summary>
+                        <form class="row g-2 mt-1" method="post" th:action="@{/temps/planning/{id}(id=${exception.id})}">
+                            <div class="col-12"><label class="form-label">Employé</label>
+                                <select class="form-select form-select-sm" name="employeId" required>
+                                    <option th:each="employe : ${employes}" th:value="${employe.id}"
+                                            th:selected="${employe.id == exception.employe.id}"
+                                            th:text="${employe.prenom + ' ' + employe.nom}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12"><label class="form-label">Date</label>
+                                <input class="form-control form-control-sm" name="date" type="date"
+                                       th:value="${exception.date}" th:min="${dateMin}" required></div>
+                            <div class="col-12"><label class="form-label">Type</label>
+                                <select class="form-select form-select-sm" name="type" required>
+                                    <option th:each="type : ${typesException}" th:value="${type}"
+                                            th:selected="${type == exception.type}" th:text="${type}"></option>
+                                </select>
+                            </div>
+                            <div class="col-6"><label class="form-label">Début</label>
+                                <input class="form-control form-control-sm" name="heureDebut" type="time"
+                                       th:value="${exception.heureDebut}"></div>
+                            <div class="col-6"><label class="form-label">Fin</label>
+                                <input class="form-control form-control-sm" name="heureFin" type="time"
+                                       th:value="${exception.heureFin}"></div>
+                            <div class="col-12"><label class="form-label">Motif</label>
+                                <input class="form-control form-control-sm" name="motif" maxlength="200"
+                                       th:value="${exception.motif}"></div>
+                            <div class="col-12"><button class="btn btn-sm btn-primary">Enregistrer</button></div>
+                        </form>
+                    </details>
+                    <form method="post" th:action="@{/temps/planning/{id}/supprimer(id=${exception.id})}">
+                        <button class="btn btn-sm btn-outline-danger mt-1" th:disabled="${exception.date.isBefore(T(java.time.LocalDate).now())}">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${exceptions.empty}"><td colspan="6" class="text-muted">Aucune exception de planning.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

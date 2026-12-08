@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Mon solde de congés')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <h1 class="h3 mb-4">Mon solde de congés</h1>
+
+    <section class="rh-panneau">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Année</th>
+                        <th>Type</th>
+                        <th>Disponible</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${soldes}">
+                        <td th:text="${s.annee}"></td>
+                        <td th:text="${s.typeConge.libelle}"></td>
+                        <td th:text="${s.soldeActuel}"></td>
+                    </tr>
+                    <tr th:if="${soldes.empty}">
+                        <td colspan="3" class="text-muted text-center py-4">Aucun solde disponible.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

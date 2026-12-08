@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Demandes de recrutement')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page"
+      th:with="filtreActif=${(filter.reference != null and filter.reference != '') or filter.statut != null
+                             or filter.type != null or filter.departementId != null
+                             or filter.dateDebut != null or filter.dateFin != null}">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1>Demandes de recrutement</h1>
+            <p class="rh-entete__sous-titre"
+               th:text="${page.totalElements} + (${page.totalElements > 1} ? ' demandes' : ' demande') + (${filtreActif} ? ' correspondant aux filtres' : '')">12 demandes</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-primary" th:href="@{/demandes/new}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvelle demande
+            </a>
+        </div>
+    </header>
+
+    <form class="rh-panneau rh-filtres" method="get" th:action="@{/demandes}" role="search" aria-label="Filtrer les demandes">
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-3 col-xxl-2">
+                <label class="form-label" for="f-reference">Référence</label>
+                <input class="form-control" id="f-reference" name="reference" th:value="${filter.reference}" placeholder="DR-…">
+            </div>
+            <div class="col-sm-6 col-lg-3 col-xxl-2">
+                <label class="form-label" for="f-statut">Statut</label>
+                <select class="form-select" id="f-statut" name="statut">
+                    <option value="">Tous</option>
+                    <option th:each="s : ${statuts}" th:value="${s}"
+                            th:text="${#messages.msgOrNull('statut.' + s) ?: s}"
+                            th:selected="${s == filter.statut}"></option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3 col-xxl-2">
+                <label class="form-label" for="f-type">Type</label>
+                <select class="form-select" id="f-type" name="type">
+                    <option value="">Tous</option>
+                    <option th:each="t : ${types}" th:value="${t}"
+                            th:text="${#messages.msgOrNull('type.' + t) ?: t}"
+                            th:selected="${t == filter.type}"></option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3 col-xxl-2">
+                <label class="form-label" for="f-departement">Département</label>
+                <select class="form-select" id="f-departement" name="departementId">
+                    <option value="">Tous</option>
+                    <option th:each="d : ${departements}" th:value="${d.id}" th:text="${d.nom}"
+                            th:selected="${d.id == filter.departementId}"></option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3 col-xxl-2">
+                <label class="form-label" for="f-debut">Souhaitée à partir du</label>
+                <input type="date" class="form-control" id="f-debut" name="dateDebut" th:value="${filter.dateDebut}">
+            </div>
+            <div class="col-sm-6 col-lg-3 col-xxl-2">
+                <label class="form-label" for="f-fin">Jusqu’au</label>
+                <input type="date" class="form-control" id="f-fin" name="dateFin" th:value="${filter.dateFin}">
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-outline-secondary" type="submit">
+                    <i class="bi bi-funnel" aria-hidden="true"></i>Filtrer
+                </button>
+                <a class="btn btn-link" th:if="${filtreActif}" th:href="@{/demandes}">Effacer les filtres</a>
+            </div>
+        </div>
+    </form>
+
+    <section class="rh-panneau" aria-label="Liste des demandes">
+        <div class="rh-tableau" th:unless="${page.empty}">
+            <table class="table table-hover align-middle">
+                <caption class="visually-hidden">Demandes de recrutement</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Poste</th>
+                    <th scope="col">Département</th>
+                    <th scope="col" class="rh-num">Effectif</th>
+                    <th scope="col" class="rh-num">Budget mensuel</th>
+                    <th scope="col">Souhaitée le</th>
+                    <th scope="col">Statut</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${page.content}">
+                    <td><a class="rh-lien-ligne" th:href="@{/demandes/{id}(id=${d.id})}" th:text="${d.reference}">DR-0001</a></td>
+                    <td th:text="${#messages.msgOrNull('type.' + d.type) ?: d.type}">Création de poste</td>
+                    <td th:text="${d.poste.intitule}">Développeur Java</td>
+                    <td th:text="${d.departement.nom}">Informatique</td>
+                    <td class="rh-num" th:text="${d.effectifDemande}">2</td>
+                    <td class="rh-num"
+                        th:text="${d.budgetPropose != null ? #numbers.formatDecimal(d.budgetPropose, 1, 'WHITESPACE', 0, 'COMMA') + ' Ar' : '–'}">2 500 000 Ar</td>
+                    <td class="rh-num text-start"
+                        th:text="${d.dateSouhaitee != null ? #temporals.format(d.dateSouhaitee, 'dd/MM/yyyy') : '–'}">01/12/2026</td>
+                    <td><span th:replace="~{fragments/composants :: statut(${d.statut})}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="rh-vide" th:if="${page.empty}">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+            <th:block th:if="${filtreActif}">
+                <p>Aucune demande ne correspond à ces filtres.</p>
+                <a class="btn btn-outline-secondary" th:href="@{/demandes}">Effacer les filtres</a>
+            </th:block>
+            <th:block th:unless="${filtreActif}">
+                <p>Aucune demande de recrutement pour l’instant.</p>
+                <a class="btn btn-primary" th:href="@{/demandes/new}">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>Créer une demande
+                </a>
+            </th:block>
+        </div>
+
+        <div class="rh-pied-liste" th:if="${page.totalPages > 1}">
+            <span th:text="'Page ' + ${page.number + 1} + ' sur ' + ${page.totalPages}">Page 1 sur 3</span>
+            <nav aria-label="Pagination">
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                        <a class="page-link" aria-label="Page précédente"
+                           th:href="@{/demandes(page=${page.number - 1},size=${page.size},reference=${filter.reference},statut=${filter.statut},type=${filter.type},departementId=${filter.departementId},dateDebut=${filter.dateDebut},dateFin=${filter.dateFin})}">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                        th:classappend="${i == page.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}"
+                           th:attr="aria-current=${i == page.number ? 'page' : null}"
+                           th:href="@{/demandes(page=${i},size=${page.size},reference=${filter.reference},statut=${filter.statut},type=${filter.type},departementId=${filter.departementId},dateDebut=${filter.dateDebut},dateFin=${filter.dateFin})}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                        <a class="page-link" aria-label="Page suivante"
+                           th:href="@{/demandes(page=${page.number + 1},size=${page.size},reference=${filter.reference},statut=${filter.statut},type=${filter.type},departementId=${filter.departementId},dateDebut=${filter.dateDebut},dateFin=${filter.dateFin})}">
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sites de travail')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3">Sites de travail</h1>
+    <p class="text-muted">Les coordonnées servent uniquement au calcul de distance lors d’un pointage ; la position de l’employé n’est pas conservée.</p>
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">Créer un site</h2>
+            <form method="post" th:action="@{/temps/sites}" class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="nom">Nom</label>
+                    <input class="form-control" id="nom" name="nom" maxlength="100" required></div>
+                <div class="col-md-3"><label class="form-label" for="latitude">Latitude</label>
+                    <input class="form-control" id="latitude" name="latitude" type="number" min="-90" max="90" step="0.00000001" required></div>
+                <div class="col-md-3"><label class="form-label" for="longitude">Longitude</label>
+                    <input class="form-control" id="longitude" name="longitude" type="number" min="-180" max="180" step="0.00000001" required></div>
+                <div class="col-md-2"><label class="form-label" for="rayonMetres">Rayon (m)</label>
+                    <input class="form-control" id="rayonMetres" name="rayonMetres" type="number" min="10" max="50000" value="100" required></div>
+                <div class="col-12"><button class="btn btn-primary">Créer le site</button></div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">Affecter un site à un employé</h2>
+            <form method="post" th:action="@{/temps/sites/affecter}" class="row g-3">
+                <div class="col-md-5"><label class="form-label" for="employeId">Employé</label>
+                    <select class="form-select" id="employeId" name="employeId" required>
+                        <option value="">Choisir un employé</option>
+                        <option th:each="employe : ${employes}" th:value="${employe.id}"
+                                th:text="${employe.prenom + ' ' + employe.nom + ' (' + employe.matricule + ')'}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="form-label" for="siteId">Site actif</label>
+                    <select class="form-select" id="siteId" name="siteId" required>
+                        <option value="">Choisir un site</option>
+                        <option th:each="site : ${sitesActifs}" th:value="${site.id}" th:text="${site.nom}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3"><label class="form-label" for="dateDebut">Date de début</label>
+                    <input class="form-control" id="dateDebut" name="dateDebut" type="date" th:value="${dateAffectation}" required>
+                </div>
+                <div class="col-12"><button class="btn btn-outline-primary">Affecter</button></div>
+            </form>
+        </div>
+    </section>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Site</th><th>Coordonnées</th><th>Rayon</th><th>Actif</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="site : ${sites}">
+                <td><form th:id="|site-${site.id}|" method="post"
+                          th:action="@{/temps/sites/{id}(id=${site.id})}"></form>
+                    <input class="form-control form-control-sm" th:attr="form=|site-${site.id}|"
+                           name="nom" maxlength="100" th:value="${site.nom}" required></td>
+                <td class="d-flex gap-1">
+                    <input class="form-control form-control-sm" th:attr="form=|site-${site.id}|"
+                           name="latitude" type="number" min="-90" max="90"
+                           step="0.00000001" th:value="${site.latitude}" required>
+                    <input class="form-control form-control-sm" th:attr="form=|site-${site.id}|"
+                           name="longitude" type="number" min="-180" max="180"
+                           step="0.00000001" th:value="${site.longitude}" required></td>
+                <td><input class="form-control form-control-sm" th:attr="form=|site-${site.id}|"
+                           name="rayonMetres" type="number" min="10" max="50000"
+                           th:value="${site.rayonMetres}" required></td>
+                <td th:text="${site.actif ? 'Oui' : 'Non'}"></td>
+                <td><form method="post" th:action="@{/temps/sites/{id}/statut(id=${site.id})}">
+                    <button class="btn btn-sm btn-outline-primary mb-1" type="submit"
+                            th:attr="form=|site-${site.id}|">Enregistrer les modifications</button>
+                    <button class="btn btn-sm" th:classappend="${site.actif ? 'btn-outline-danger' : 'btn-outline-success'}"
+                            name="actif" th:value="${!site.actif}"
+                            th:text="${site.actif ? 'Désactiver' : 'Activer'}"></button>
+                </form></td>
+            </tr>
+            <tr th:if="${sites.empty}"><td colspan="5" class="text-muted">Aucun site de travail.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5 mt-4">Historique des affectations</h2>
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead><tr><th>Employé</th><th>Site</th><th>Du</th><th>Au</th></tr></thead>
+            <tbody>
+            <tr th:each="affectation : ${affectations}">
+                <td th:text="${affectation.employe.prenom + ' ' + affectation.employe.nom}"></td>
+                <td th:text="${affectation.site.nom}"></td>
+                <td th:text="${affectation.dateDebut}"></td>
+                <td th:text="${affectation.dateFin == null ? 'En cours' : affectation.dateFin}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

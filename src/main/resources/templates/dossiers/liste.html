@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dossiers salariés')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3">Dossiers salariés</h1>
+    <form method="get" th:action="@{/dossiers}" class="row g-2 mb-4">
+        <div class="col-md-6"><label class="form-label" for="q">Nom, prénom ou matricule</label>
+            <input id="q" class="form-control" name="q" th:value="${q}"></div>
+        <div class="col-md-3"><label class="form-label" for="statut">Statut</label>
+            <select id="statut" class="form-select" name="statut">
+                <option value="">Tous les statuts</option>
+                <option th:each="option : ${statuts}" th:value="${option}" th:text="${option}"
+                        th:selected="${statut == option.name()}"></option>
+            </select>
+        </div>
+        <div class="col-md-3"><label class="form-label" for="departementId">Département actuel</label>
+            <select id="departementId" class="form-select" name="departementId">
+                <option value="">Tous les départements</option>
+                <option th:each="departement : ${departements}" th:value="${departement.id}"
+                        th:text="${departement.nom}" th:selected="${departementId == departement.id}"></option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary">Filtrer</button></div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Matricule</th><th>Salarié</th><th>Statut</th><th>Complétude</th><th>Date d'embauche</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="ligne : ${employes.content}">
+                <td th:text="${ligne.employe.matricule}"></td>
+                <td th:text="${ligne.employe.prenom + ' ' + ligne.employe.nom}"></td>
+                <td th:text="${ligne.employe.statut}"></td>
+                <td><span th:text="${ligne.completude + '%'}"></span>
+                    <div class="progress" role="progressbar" th:aria-valuenow="${ligne.completude}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" th:style="|width: ${ligne.completude}%|"></div>
+                    </div>
+                </td>
+                <td th:text="${ligne.employe.dateEmbauche == null ? '—' : ligne.employe.dateEmbauche}"></td>
+                <td><a class="btn btn-sm btn-outline-primary" th:href="@{/dossiers/{id}(id=${ligne.employe.id})}">Ouvrir</a></td>
+            </tr>
+            <tr th:if="${employes.empty}"><td colspan="6" class="text-muted">Aucun dossier visible avec ces critères.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <nav th:if="${employes.totalPages > 1}" aria-label="Pagination">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${employes.first ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/dossiers(q=${q},statut=${statut},departementId=${departementId},page=${employes.number - 1})}">Précédent</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link" th:text="${employes.number + 1 + ' / ' + employes.totalPages}"></span></li>
+            <li class="page-item" th:classappend="${employes.last ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/dossiers(q=${q},statut=${statut},departementId=${departementId},page=${employes.number + 1})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+</body>
+</html>

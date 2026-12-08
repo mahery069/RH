@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Planning de presence')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <h1 class="h3 mb-4">Planning de congés</h1>
+
+    <section class="rh-panneau mb-4">
+        <div class="rh-panneau__entete">
+            <h2>Filtrer par mois</h2>
+        </div>
+        <div class="rh-panneau__corps">
+            <form method="get" th:action="@{/conges/planning}" class="row g-2 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label" for="mois">Mois</label>
+                    <input id="mois" type="month" name="mois" class="form-control" th:value="${periode}">
+                </div>
+                <div class="col-auto"><button class="btn btn-primary">Afficher</button></div>
+            </form>
+        </div>
+    </section>
+    
+    <section class="rh-panneau mb-4">
+        <div class="rh-panneau__entete">
+            <h2>Statistiques du planning</h2>
+        </div>
+        <div class="rh-panneau__corps">
+            <p class="mb-0">
+                <strong>Demandes approuvees :</strong> <span th:text="${planningAuto != null ? planningAuto['demandesApprouvees'] : 0}">0</span> | 
+                <strong>Demandes en attente :</strong> <span th:text="${planningAuto != null ? planningAuto['demandesEnAttente'] : 0}">0</span>
+            </p>
+        </div>
+    </section>
+    
+    <section class="rh-panneau mb-4" th:if="${planningAuto != null && planningAuto['planningParEmploye'] != null}">
+        <div class="rh-panneau__entete">
+            <h2>Demandes de congé par employé</h2>
+        </div>
+        <div class="rh-panneau__corps">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Employé</th>
+                            <th>Type</th>
+                            <th>Début</th>
+                            <th>Fin</th>
+                            <th>Jours</th>
+                            <th>Statut</th>
+                            <th>Remplaçant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="employeEntry : ${planningAuto['planningParEmploye']}">
+                            <td th:each="demande : ${employeEntry.value}" 
+                                th:text="${demande['employe']}" 
+                                th:rowspan="${employeEntry.value.size()}"></td>
+                            <td th:each="demande : ${employeEntry.value}" th:text="${demande['type']}"></td>
+                            <td th:each="demande : ${employeEntry.value}" th:text="${#temporals.format(demande['debut'], 'dd/MM/yyyy')}"></td>
+                            <td th:each="demande : ${employeEntry.value}" th:text="${#temporals.format(demande['fin'], 'dd/MM/yyyy')}"></td>
+                            <td th:each="demande : ${employeEntry.value}" th:text="${demande['nbJours']}"></td>
+                            <td th:each="demande : ${employeEntry.value}">
+                                <span class="badge"
+                                      th:classappend="${demande['statut'] == 'APPROUVEE' ? 'bg-success' : demande['statut'] == 'VALIDEE_MANAGER' ? 'bg-warning' : 'bg-secondary'}"
+                                      th:text="${demande['statut']}"></span>
+                            </td>
+                            <td th:each="demande : ${employeEntry.value}">
+                                <a th:href="@{/conges/demandes/{id}(id=${demande['id']})}" class="btn btn-sm btn-outline-primary">Détail</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${planningAuto['planningParEmploye'].isEmpty()}">
+                            <td colspan="7" class="text-muted text-center py-4">Aucune demande pour cette période.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    
+    <section class="rh-panneau">
+        <div class="rh-panneau__entete">
+            <h2>Taux de presence de l'equipe</h2>
+        </div>
+        <div class="rh-panneau__corps">
+            <p class="text-muted mb-3">Les taux ne revelent pas les motifs d'absence.</p>
+            <div class="d-flex flex-wrap gap-2" role="list">
+                <div th:each="jour : ${presence}"
+                     class="border rounded p-2 text-center"
+                     th:classappend="${jour.tauxPresence >= 80 ? 'bg-success-subtle' : jour.tauxPresence >= 60 ? 'bg-warning-subtle' : 'bg-danger-subtle'}"
+                     th:title="${jour.date + ': ' + jour.tauxPresence + '% de presence'}"
+                     style="min-width: 5.5rem" role="listitem">
+                    <div th:text="${#temporals.format(jour.date, 'EEE d')}"></div>
+                    <strong th:text="${jour.tauxPresence + '%'}"></strong>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

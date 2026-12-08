@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Anomalies de pointage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3">Anomalies ouvertes</h1>
+    <table class="table table-striped">
+        <thead><tr><th>Employé</th><th>Date</th><th>Type</th><th>Détail</th><th>Décision</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${anomalies}">
+            <td th:text="${a.employe.matricule + ' - ' + a.employe.nom}"></td>
+            <td th:text="${a.date}"></td><td th:text="${a.type}"></td><td th:text="${a.commentaire}"></td>
+            <td>
+                <form method="post" th:action="@{/temps/anomalies/{id}(id=${a.id})}">
+                    <input type="text" name="commentaire" placeholder="Commentaire obligatoire" required class="form-control mb-1">
+                    <label th:if="${a.type.name() == 'AUTO_CLOTURE_SORTIE_OUBLIEE'}" class="form-label">
+                        Heure de sortie corrigée (laisser vide pour confirmer l'heure proposée)
+                    </label>
+                    <input th:if="${a.type.name() == 'AUTO_CLOTURE_SORTIE_OUBLIEE'}" type="time"
+                           name="heureSortie" class="form-control mb-1">
+                    <button class="btn btn-sm btn-success" name="corriger" value="true">Corriger</button>
+                    <button th:unless="${a.type.name() == 'AUTO_CLOTURE_SORTIE_OUBLIEE'}"
+                            class="btn btn-sm btn-outline-secondary" name="corriger" value="false">Ignorer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${anomalies.empty}"><td colspan="5" class="text-muted">Aucune anomalie ouverte.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

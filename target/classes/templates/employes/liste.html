@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Employés')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page"
+      th:with="filtreActif=${(filter.matricule != null and filter.matricule != '') or (filter.nom != null and filter.nom != '')
+                             or filter.statut != null or filter.departementId != null or filter.embaucheDu != null or filter.embaucheAu != null}">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1>Employés</h1>
+            <p class="rh-entete__sous-titre"
+               th:text="${page.totalElements} + (${page.totalElements > 1} ? ' dossiers' : ' dossier') + (${filtreActif} ? ' correspondant aux filtres' : '') + '. Un dossier est créé à l’acceptation d’une proposition.'">12 dossiers</p>
+        </div>
+    </header>
+
+    <form class="rh-panneau rh-filtres" method="get" th:action="@{/employes}" role="search" aria-label="Rechercher un employé">
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="f-matricule">Matricule</label>
+                <input class="form-control" id="f-matricule" name="matricule" th:value="${filter.matricule}">
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="f-nom">Nom ou prénom</label>
+                <input class="form-control" type="search" id="f-nom" name="nom" th:value="${filter.nom}">
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="f-statut">Statut</label>
+                <select class="form-select" id="f-statut" name="statut">
+                    <option value="">Tous</option>
+                    <option th:each="s : ${statuts}" th:value="${s}" th:text="${#messages.msgOrNull('statut.' + s) ?: s}" th:selected="${s == filter.statut}"></option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="f-departement">Département</label>
+                <select class="form-select" id="f-departement" name="departementId">
+                    <option value="">Tous</option>
+                    <option th:each="d : ${departements}" th:value="${d.id}" th:text="${d.nom}" th:selected="${d.id == filter.departementId}"></option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="f-du">Embauché du</label>
+                <input class="form-control" type="date" id="f-du" name="embaucheDu" th:value="${filter.embaucheDu}">
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <label class="form-label" for="f-au">Au</label>
+                <input class="form-control" type="date" id="f-au" name="embaucheAu" th:value="${filter.embaucheAu}">
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search" aria-hidden="true"></i>Rechercher</button>
+                <a class="btn btn-link" th:if="${filtreActif}" th:href="@{/employes}">Effacer les filtres</a>
+            </div>
+        </div>
+    </form>
+
+    <section class="rh-panneau" aria-label="Liste des employés">
+        <div class="rh-tableau" th:unless="${page.empty}">
+            <table class="table table-hover align-middle">
+                <caption class="visually-hidden">Employés</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Employé</th>
+                    <th scope="col">Matricule</th>
+                    <th scope="col">Poste actuel</th>
+                    <th scope="col">Embauché le</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${page.content}" th:with="e=${l.employe}">
+                    <td><div th:replace="~{fragments/composants :: personne(${e}, false)}"></div></td>
+                    <td><code class="rh-code" th:text="${e.matricule}">EMP-0001</code></td>
+                    <td th:text="${l.posteActuel != null ? l.posteActuel : '–'}">Développeur Java</td>
+                    <td th:text="${#temporals.format(e.dateEmbauche, 'dd/MM/yyyy')}">01/12/2026</td>
+                    <td><span th:replace="~{fragments/composants :: statut(${e.statut})}"></span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/employes/{id}(id=${e.id})}"
+                           th:attr="aria-label='Ouvrir le dossier de ' + ${e.nomComplet}">Dossier</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="rh-vide" th:if="${page.empty}">
+            <i class="bi bi-person-vcard" aria-hidden="true"></i>
+            <p class="mb-0" th:text="${filtreActif} ? 'Aucun employé ne correspond à ces critères.' : 'Aucun employé. Les dossiers sont créés quand un candidat accepte une proposition.'">Aucun employé.</p>
+        </div>
+        <div class="rh-pied-liste" th:if="${page.totalPages > 1}">
+            <span th:text="'Page ' + ${page.number + 1} + ' sur ' + ${page.totalPages}">Page 1 sur 2</span>
+            <nav aria-label="Pagination">
+                <ul class="pagination">
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:classappend="${i == page.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}" th:attr="aria-current=${i == page.number ? 'page' : null}"
+                           th:href="@{/employes(page=${i},size=${page.size},nom=${filter.nom},matricule=${filter.matricule},statut=${filter.statut},departementId=${filter.departementId},embaucheDu=${filter.embaucheDu},embaucheAu=${filter.embaucheAu})}">1</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </section>
+</main>
+</body>
+</html>

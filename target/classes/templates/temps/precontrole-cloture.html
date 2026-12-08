@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pré-contrôle de clôture')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3">Pré-contrôle de clôture — <span th:text="${controle.periode}"></span></h1>
+    <p>La clôture reste revérifiée au moment de la confirmation pour éviter toute modification concurrente.</p>
+    <div th:if="${controle.peutCloturer()}" class="alert alert-success">
+        Aucun blocage : la période peut être clôturée.
+    </div>
+    <div th:unless="${controle.peutCloturer()}" class="alert alert-warning">
+        Traitez les éléments suivants avant la clôture.
+    </div>
+    <ul class="list-group mb-4">
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Anomalies encore ouvertes</span><strong th:text="${controle.anomaliesOuvertes}"></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Sessions sans sortie</span><strong th:text="${controle.sessionsOuvertes}"></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Pointages à confirmer</span><strong th:text="${controle.pointagesAConfirmer}"></strong>
+        </li>
+    </ul>
+    <form method="post" th:action="@{/temps/cloture}">
+        <input type="hidden" name="annee" th:value="${controle.periode.year}">
+        <input type="hidden" name="mois" th:value="${controle.periode.monthValue}">
+        <button class="btn btn-danger" type="submit" th:disabled="${!controle.peutCloturer()}">Confirmer la clôture</button>
+        <a class="btn btn-outline-secondary" th:href="@{/temps/pointages(annee=${controle.periode.year},mois=${controle.periode.monthValue})}">Retour aux pointages</a>
+    </form>
+</main>
+</body>
+</html>

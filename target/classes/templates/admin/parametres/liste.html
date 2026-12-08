@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Paramètres')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1>Paramètres système</h1>
+            <p class="rh-entete__sous-titre">Chaque valeur s’enregistre séparément et s’applique immédiatement.</p>
+        </div>
+    </header>
+
+    <section class="rh-panneau" aria-label="Paramètres">
+        <div class="d-flex justify-content-end mb-3">
+            <form method="post" th:action="@{/admin/parametres/verifier-alertes-fin-contrat}">
+                <button class="btn btn-outline-secondary" type="submit">Vérifier les alertes de fin de contrat</button>
+            </form>
+        </div>
+
+        <div class="rh-tableau" th:unless="${#lists.isEmpty(parametres)}">
+            <table class="table align-middle">
+                <caption class="visually-hidden">Paramètres système</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Paramètre</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="rh-col-valeur">Valeur</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${parametres}">
+                    <td>
+                        <span class="d-block" th:text="${p.description}">Délai de validation</span>
+                        <code class="rh-code" th:text="${p.code}">DELAI_VALIDATION</code>
+                    </td>
+                    <td class="text-muted" th:text="${p.typeValeur}">ENTIER</td>
+                    <td>
+                        <form class="d-flex gap-2" method="post" th:action="@{/admin/parametres/{id}(id=${p.id})}">
+                            <label class="visually-hidden" th:for="'p-' + ${p.id}" th:text="${p.description}">Valeur</label>
+                            <input class="form-control" th:id="'p-' + ${p.id}" name="valeur" th:value="${p.valeur}">
+                            <button class="btn btn-outline-secondary" type="submit">Enregistrer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="rh-vide" th:if="${#lists.isEmpty(parametres)}">
+            <i class="bi bi-sliders" aria-hidden="true"></i>
+            <p class="mb-0">Aucun paramètre défini.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

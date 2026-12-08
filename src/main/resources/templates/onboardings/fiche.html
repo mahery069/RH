@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Intégration ' + ${onboarding.employe.matricule})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--fiche"
+      th:with="o=${onboarding}, total=${#lists.size(onboarding.taches)},
+               faites=${#lists.size(onboarding.taches.?[statut.name() == 'FAIT'])},
+               enCours=${onboarding.statut.name() == 'EN_COURS'}">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/onboardings}">Intégrations</a></li>
+            <li aria-current="page" th:text="${o.employe.matricule}">EMP-0001</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <div class="rh-entete__titre">
+                <h1 th:text="'Intégration de ' + (${o.employe.prenom != null} ? ${o.employe.prenom} + ' ' : '') + ${o.employe.nom}">Intégration de Rado Andria</h1>
+                <span th:replace="~{fragments/composants :: statutGrand(${o.statut})}"></span>
+            </div>
+            <p class="rh-entete__sous-titre"
+               th:text="${o.employe.matricule} + (${o.contrat != null} ? ', contrat ' + ${o.contrat.numero} : '') + ', arrivée le ' + ${#temporals.format(o.dateDebut, 'dd/MM/yyyy')}">EMP-0001, contrat CT-0001</p>
+        </div>
+        <div class="rh-entete__actions" th:if="${enCours}">
+            <form method="post" th:action="@{/onboardings/{id}/terminer(id=${o.id})}">
+                <button class="btn btn-primary" type="submit"
+                        data-confirmer="Toutes les tâches obligatoires sont-elles terminées ?">
+                    <i class="bi bi-flag" aria-hidden="true"></i>Terminer l’intégration
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <section class="rh-panneau" aria-labelledby="titre-avancement">
+        <div class="rh-panneau__entete">
+            <h2 id="titre-avancement">Avancement</h2>
+            <span class="fw-semibold" th:text="${faites} + ' tâche' + (${faites > 1} ? 's' : '') + ' faite' + (${faites > 1} ? 's' : '') + ' sur ' + ${total}">3 tâches faites sur 6</span>
+        </div>
+        <div class="rh-panneau__corps">
+            <div class="rh-jauge" role="img" th:attr="aria-label=${faites} + ' tâches faites sur ' + ${total}">
+                <div class="rh-jauge__barre rh-jauge__barre--ok" th:style="'width:' + ${total > 0 ? faites * 100 / total : 0} + '%'"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="rh-panneau rh-section" aria-labelledby="titre-taches">
+        <div class="rh-panneau__entete"><h2 id="titre-taches">Tâches</h2></div>
+        <div class="rh-tableau" th:unless="${o.taches.isEmpty()}">
+            <table class="table align-middle">
+                <caption class="visually-hidden">Tâches d’intégration</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Tâche</th>
+                    <th scope="col">Responsable</th>
+                    <th scope="col">Échéance</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col" th:if="${enCours}">Mise à jour</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${o.taches}"
+                    th:with="enRetard=${t.echeance != null and t.statut.name() != 'FAIT' and t.echeance.isBefore(T(java.time.LocalDate).now())}">
+                    <td>
+                        <span class="d-block" th:text="${t.libelle}">Créer le compte e-mail</span>
+                        <span class="small text-muted" th:text="${#messages.msgOrNull('categorie.' + t.categorie) ?: t.categorie} + (${t.obligatoire != null and t.obligatoire} ? ', obligatoire' : '')">Comptes informatiques</span>
+                    </td>
+                    <td th:text="${t.responsable != null ? t.responsable : '–'}">Informatique</td>
+                    <td class="text-nowrap">
+                        <span th:text="${t.echeance != null ? #temporals.format(t.echeance, 'dd/MM/yyyy') : '–'}">05/12/2026</span>
+                        <span class="statut statut--suspens ms-1" th:if="${enRetard}"><i class="bi bi-clock-history" aria-hidden="true"></i>En retard</span>
+                    </td>
+                    <td>
+                        <span th:replace="~{fragments/composants :: statut(${t.statut})}"></span>
+                        <span class="d-block small text-muted" th:if="${t.dateRealisation != null}" th:text="'Le ' + ${#temporals.format(t.dateRealisation, 'dd/MM/yyyy')}">Le 02/12/2026</span>
+                    </td>
+                    <td th:if="${enCours}">
+                        <form method="post" class="d-flex flex-wrap gap-2"
+                              th:action="@{/onboardings/{oid}/taches/{tid}(oid=${o.id},tid=${t.id})}">
+                            <label class="visually-hidden" th:for="'st-' + ${t.id}" th:text="'Statut de ' + ${t.libelle}">Statut</label>
+                            <select class="form-select form-select-sm w-auto" name="statut" th:id="'st-' + ${t.id}">
+                                <option th:each="s : ${statutsTache}" th:value="${s}" th:text="${#messages.msgOrNull('statut.' + s) ?: s}" th:selected="${s == t.statut}"></option>
+                            </select>
+                            <label class="visually-hidden" th:for="'dr-' + ${t.id}">Date de réalisation</label>
+                            <input type="date" class="form-control form-control-sm w-auto" name="dateRealisation" th:id="'dr-' + ${t.id}" th:value="${t.dateRealisation}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Mettre à jour</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="rh-panneau__corps text-muted mb-0" th:if="${o.taches.isEmpty()}">Aucune tâche dans cette intégration.</p>
+    </section>
+</main>
+</body>
+</html>

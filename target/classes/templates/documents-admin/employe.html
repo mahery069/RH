@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Documents salariés')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3">Documents du salarié <span th:text="${employeId}"></span></h1>
+        <a class="btn btn-outline-secondary" th:href="@{/dossiers/{id}(id=${employeId})}">Retour au dossier</a>
+    </div>
+    <section class="card mb-4" th:if="${!types.empty}">
+        <div class="card-body">
+            <h2 class="h5">Transmettre un document</h2>
+            <form method="post" enctype="multipart/form-data"
+                  th:action="@{/employes/{id}/documents(id=${employeId})}" class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="typeId">Type</label>
+                    <select class="form-select" id="typeId" name="typeId" required>
+                        <option value="">Choisir un type</option>
+                        <option th:each="type : ${types}" th:value="${type.id}"
+                                th:text="${type.libelle + (type.confidentiel ? ' (confidentiel)' : '')}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3"><label class="form-label" for="dateEmission">Date d'émission</label>
+                    <input class="form-control" id="dateEmission" name="dateEmission" type="date"
+                           th:max="${T(java.time.LocalDate).now()}" required></div>
+                <div class="col-md-5"><label class="form-label" for="fichier">Fichier (PDF, PNG ou JPG, max. 5 Mo)</label>
+                    <input class="form-control" id="fichier" name="fichier" type="file" accept=".pdf,.png,.jpg,.jpeg" required></div>
+                <div class="col-12"><button class="btn btn-primary">Transmettre pour vérification</button></div>
+            </form>
+        </div>
+    </section>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Type</th><th>Émission</th><th>Expiration</th><th>Statut</th><th>Commentaire RH</th><th>Fichier</th></tr></thead>
+            <tbody>
+            <tr th:each="vue : ${documents}">
+                <td th:text="${vue.document.typeDocument.libelle + (vue.document.typeDocument.confidentiel ? ' · confidentiel' : '')}"></td>
+                <td th:text="${vue.document.dateEmission ?: '—'}"></td>
+                <td th:text="${vue.document.dateExpiration ?: '—'}"></td>
+                <td th:text="${vue.document.statut}"></td>
+                <td th:text="${vue.document.commentaire ?: '—'}"></td>
+                <td>
+                    <a th:if="${vue.document.document != null and vue.telechargementAutorise}"
+                       th:href="@{/employes/{id}/documents/{documentId}/telecharger(id=${employeId},documentId=${vue.document.id})}">
+                        Télécharger
+                    </a>
+                    <span th:if="${vue.document.document == null}">Aucun fichier</span>
+                    <span th:if="${vue.document.document != null and !vue.telechargementAutorise}">Fichier confidentiel</span>
+                </td>
+            </tr>
+            <tr th:if="${documents.empty}"><td colspan="6" class="text-muted">Aucun document visible.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

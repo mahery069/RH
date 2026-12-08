@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Affectation')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--fiche" th:with="a=${affectation}">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/affectations}">Affectations</a></li>
+            <li aria-current="page" th:text="${a.employe.matricule}">EMP-0001</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <div class="rh-entete__titre">
+                <h1 th:text="${a.poste.intitule}">Développeur Java</h1>
+                <span th:replace="~{fragments/composants :: statutGrand(${a.dateFin == null or a.dateFin.isAfter(aujourdhui) ? 'EN_COURS' : 'TERMINE'})}"></span>
+            </div>
+            <p class="rh-entete__sous-titre" th:text="'Affectation de ' + (${a.employe.prenom != null ? a.employe.prenom + ' ' : ''}) + ${a.employe.nom}">Affectation de Rado Andria</p>
+        </div>
+        <div class="rh-entete__actions">
+            <form method="post" th:action="@{/affectations/{id}/supprimer(id=${a.id})}" class="me-sm-3">
+                <button class="btn btn-outline-danger" type="submit" data-confirmer="Supprimer cette affectation ?">Supprimer</button>
+            </form>
+            <a class="btn btn-outline-secondary" th:href="@{/affectations/{id}/edit(id=${a.id})}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+        </div>
+    </header>
+
+    <section class="rh-panneau" aria-labelledby="titre-infos">
+        <div class="rh-panneau__entete"><h2 id="titre-infos">Informations</h2></div>
+        <div class="rh-panneau__corps">
+            <dl class="rh-fiche">
+                <dt>Employé</dt>
+                <dd><a th:href="@{/employes/{id}(id=${a.employe.id})}" th:text="${(a.employe.prenom != null ? a.employe.prenom + ' ' : '') + a.employe.nom} + ' (' + ${a.employe.matricule} + ')'">Rado Andria</a></dd>
+                <dt>Poste</dt>
+                <dd><a th:href="@{/postes/{id}(id=${a.poste.id})}" th:text="${a.poste.intitule}">Développeur Java</a></dd>
+                <dt>Contrat</dt>
+                <dd><a th:if="${a.contrat != null}" th:href="@{/contrats/{id}(id=${a.contrat.id})}" th:text="${a.contrat.numero}">CT-0001</a><span th:unless="${a.contrat != null}">–</span></dd>
+                <dt>Début</dt><dd th:text="${#temporals.format(a.dateDebut, 'dd/MM/yyyy')}">01/12/2026</dd>
+                <dt>Fin</dt><dd th:text="${a.dateFin != null ? #temporals.format(a.dateFin, 'dd/MM/yyyy') : 'Indéterminée'}">Indéterminée</dd>
+            </dl>
+        </div>
+    </section>
+</main>
+</body>
+</html>

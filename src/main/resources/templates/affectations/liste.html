@@ -1,0 +1,104 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+  <head th:replace="~{fragments/layout :: head('Affectations')}"></head>
+  <body>
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+    <main id="contenu" class="rh-page">
+      <div th:replace="~{fragments/layout :: messages}"></div>
+
+      <header class="rh-entete">
+        <div>
+          <h1>Affectations</h1>
+          <p class="rh-entete__sous-titre">
+            Qui occupe quel poste, et depuis quand. Les places vacantes d’un
+            poste en sont déduites.
+          </p>
+        </div>
+        <div class="rh-entete__actions">
+          <a class="btn btn-primary" th:href="@{/affectations/new}"
+            ><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvelle
+            affectation</a
+          >
+        </div>
+      </header>
+
+      <section class="rh-panneau" aria-label="Liste des affectations">
+        <div class="rh-tableau" th:unless="${affectations.empty}">
+          <table class="table table-hover align-middle">
+            <caption class="visually-hidden">
+              Affectations
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Employé</th>
+                <th scope="col">Poste</th>
+                <th scope="col">Début</th>
+                <th scope="col">Fin</th>
+                <th scope="col">État</th>
+                <th scope="col">
+                  <span class="visually-hidden">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="a : ${affectations}">
+                <td>
+                  <span
+                    class="d-block fw-semibold"
+                    th:text="${(a.employe.prenom != null ? a.employe.prenom + ' ' : '') + a.employe.nom}"
+                    >Rado Andria</span
+                  >
+                  <span
+                    class="text-muted small"
+                    th:text="${a.employe.matricule}"
+                    >EMP-0001</span
+                  >
+                </td>
+                <td>
+                  <a
+                    th:href="@{/postes/{id}(id=${a.poste.id})}"
+                    th:text="${a.poste.intitule}"
+                    >Développeur Java</a
+                  >
+                </td>
+                <td th:text="${#temporals.format(a.dateDebut, 'dd/MM/yyyy')}">
+                  01/12/2026
+                </td>
+                <td
+                  th:text="${a.dateFin != null ? #temporals.format(a.dateFin, 'dd/MM/yyyy') : '–'}"
+                >
+                  –
+                </td>
+                <td
+                  th:with="enCours=${a.dateFin == null or a.dateFin.isAfter(T(java.time.LocalDate).now())}"
+                >
+                  <th:block
+                    th:with="enCours=${a.dateFin == null or a.dateFin.isAfter(T(java.time.LocalDate).now())}"
+                  >
+                    <span
+                      th:replace="~{fragments/composants :: statutGrand(${enCours ? 'EN_COURS' : 'TERMINE'})}"
+                    ></span>
+                  </th:block>
+                </td>
+                <td class="text-end">
+                  <a
+                    class="btn btn-sm btn-outline-primary"
+                    th:href="@{/affectations/{id}(id=${a.id})}"
+                    >Ouvrir</a
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rh-vide" th:if="${affectations.empty}">
+          <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+          <p>Aucune affectation.</p>
+          <a class="btn btn-primary" th:href="@{/affectations/new}"
+            >Créer une affectation</a
+          >
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Types de documents administratifs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3">Types de documents administratifs</h1>
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">Créer un type</h2>
+            <form method="post" th:action="@{/documents-admin/types}" class="row g-3">
+                <div class="col-md-3"><label class="form-label">Code</label><input class="form-control" name="code" maxlength="50" required></div>
+                <div class="col-md-4"><label class="form-label">Libellé</label><input class="form-control" name="libelle" maxlength="100" required></div>
+                <div class="col-md-2"><label class="form-label">Validité (mois, facultatif)</label>
+                    <input class="form-control" name="dureeValiditeMois" type="number" min="1"></div>
+                <div class="col-md-1 form-check mt-4"><input class="form-check-input" id="obligatoire" name="obligatoire" type="checkbox" value="true">
+                    <label class="form-check-label" for="obligatoire">Obligatoire</label></div>
+                <div class="col-md-1 form-check mt-4"><input class="form-check-input" id="confidentiel" name="confidentiel" type="checkbox" value="true">
+                    <label class="form-check-label" for="confidentiel">Confidentiel</label></div>
+                <div class="col-12"><button class="btn btn-primary">Créer le type</button></div>
+            </form>
+        </div>
+    </section>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Code</th><th>Libellé</th><th>Obligatoire</th><th>Validité</th><th>Confidentiel</th><th>Modifier</th></tr></thead>
+            <tbody>
+            <tr th:each="type : ${types}">
+                <td th:text="${type.code}"></td>
+                <td><input class="form-control form-control-sm" th:attr="form=|type-${type.id}|" name="libelle"
+                           maxlength="100" th:value="${type.libelle}" required></td>
+                <td><label class="form-check"><input class="form-check-input" th:attr="form=|type-${type.id}|"
+                    name="obligatoire" type="checkbox" value="true" th:checked="${type.obligatoire}"></label></td>
+                <td><input class="form-control form-control-sm" th:attr="form=|type-${type.id}|" name="dureeValiditeMois"
+                           type="number" min="1" th:value="${type.dureeValiditeMois}"></td>
+                <td><label class="form-check"><input class="form-check-input" th:attr="form=|type-${type.id}|"
+                    name="confidentiel" type="checkbox" value="true" th:checked="${type.confidentiel}"></label></td>
+                <td><form method="post" th:id="'type-' + ${type.id}"
+                          th:action="@{/documents-admin/types/{id}(id=${type.id})}">
+                    <button class="btn btn-sm btn-outline-primary">Enregistrer</button>
+                </form></td>
+            </tr>
+            <tr th:if="${types.empty}"><td colspan="6" class="text-muted">Aucun type configuré.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

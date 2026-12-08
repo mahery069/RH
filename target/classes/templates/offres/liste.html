@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Offres d’emploi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <h1>Offres d’emploi</h1>
+            <p class="rh-entete__sous-titre">Une offre est créée depuis une demande de recrutement lancée, puis publiée sur la page carrières.</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-outline-secondary" th:href="@{/carrieres}">
+                <i class="bi bi-globe2" aria-hidden="true"></i>Voir la page carrières
+            </a>
+        </div>
+    </header>
+
+    <section class="rh-panneau" aria-label="Liste des offres">
+        <div class="rh-tableau" th:unless="${#lists.isEmpty(offres)}">
+            <table class="table table-hover align-middle">
+                <caption class="visually-hidden">Offres d’emploi</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Intitulé</th>
+                    <th scope="col">Demande d’origine</th>
+                    <th scope="col">Publiée le</th>
+                    <th scope="col">Clôture prévue</th>
+                    <th scope="col">Statut</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="offre : ${offres}">
+                    <td><a class="rh-lien-ligne" th:href="@{/offres/{id}(id=${offre.id})}" th:text="${offre.reference}">OFF-0001</a></td>
+                    <td th:text="${offre.intitule}">Développeur Java</td>
+                    <td>
+                        <a th:if="${offre.demande != null}" th:href="@{/demandes/{id}(id=${offre.demande.id})}"
+                           th:text="${offre.demande.reference}">DR-2026-0009</a>
+                        <span th:unless="${offre.demande != null}">–</span>
+                    </td>
+                    <td th:text="${offre.datePublication != null ? #temporals.format(offre.datePublication, 'dd/MM/yyyy') : '–'}">–</td>
+                    <td th:text="${offre.dateCloture != null ? #temporals.format(offre.dateCloture, 'dd/MM/yyyy') : '–'}">–</td>
+                    <td><span th:replace="~{fragments/composants :: statut(${offre.statut})}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="rh-vide" th:if="${#lists.isEmpty(offres)}">
+            <i class="bi bi-megaphone" aria-hidden="true"></i>
+            <p>Aucune offre pour l’instant. Lancez une demande de recrutement validée pour créer son offre.</p>
+            <a class="btn btn-outline-secondary" th:href="@{/demandes(statut='VALIDEE_DIRECTION')}">Voir les demandes à lancer</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

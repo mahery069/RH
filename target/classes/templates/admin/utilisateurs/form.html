@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head(${id == null} ? 'Nouvel utilisateur' : 'Modifier l’utilisateur')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--form">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/admin/utilisateurs}">Utilisateurs</a></li>
+            <li aria-current="page" th:text="${id == null} ? 'Nouveau' : 'Modifier'">Nouveau</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <h1 th:text="${id == null} ? 'Nouvel utilisateur' : 'Modifier l’utilisateur'">Nouvel utilisateur</h1>
+    </header>
+
+    <form class="rh-panneau rh-panneau__corps" method="post" th:object="${form}" novalidate
+          th:action="${id != null} ? @{/admin/utilisateurs/{id}(id=${id})} : @{/admin/utilisateurs}">
+        <div th:replace="~{fragments/composants :: resumeErreurs}"></div>
+
+        <fieldset class="rh-fieldset">
+            <legend>Connexion</legend>
+            <div class="mb-3">
+                <label class="form-label rh-requis" for="login">Identifiant</label>
+                <input class="form-control" th:field="*{login}" th:readonly="${id != null}" th:errorclass="is-invalid"
+                       autocapitalize="none" spellcheck="false" autocomplete="off" required
+                       th:attr="aria-describedby=${id != null} ? 'login-aide' : null">
+                <div class="form-text" id="login-aide" th:if="${id != null}">L’identifiant ne peut pas être modifié.</div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('login')}" th:errors="*{login}"></div>
+            </div>
+            <div>
+                <label class="form-label" th:classappend="${id == null} ? 'rh-requis'" for="motDePasse"
+                       th:text="${id == null} ? 'Mot de passe' : 'Nouveau mot de passe'">Mot de passe</label>
+                <input type="password" class="form-control" th:field="*{motDePasse}" th:errorclass="is-invalid"
+                       autocomplete="new-password" aria-describedby="mdp-aide">
+                <div class="form-text" id="mdp-aide"
+                     th:text="${id == null} ? '8 caractères minimum.' : 'Laissez vide pour conserver le mot de passe actuel.'">8 caractères minimum.</div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></div>
+            </div>
+        </fieldset>
+
+        <fieldset class="rh-fieldset">
+            <legend>Droits</legend>
+            <div class="mb-3">
+                <label class="form-label rh-requis" for="roleId">Rôle</label>
+                <select class="form-select" th:field="*{roleId}" th:errorclass="is-invalid" required>
+                    <option value="">Choisir un rôle</option>
+                    <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.libelle != null ? r.libelle : r.code}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('roleId')}" th:errors="*{roleId}"></div>
+            </div>
+            <div class="form-check form-switch">
+                <input type="checkbox" class="form-check-input" role="switch" th:field="*{actif}">
+                <label class="form-check-label" for="actif1">Compte actif</label>
+            </div>
+        </fieldset>
+
+        <fieldset class="rh-fieldset">
+            <legend>Rattachement</legend>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="idEmploye">N° d’employé</label>
+                    <input type="number" min="1" class="form-control" th:field="*{idEmploye}">
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="idCandidat">N° de candidat</label>
+                    <input type="number" min="1" class="form-control" th:field="*{idCandidat}">
+                </div>
+            </div>
+            <div class="form-text mt-2">Facultatif. Relie le compte à la fiche d’une personne.</div>
+        </fieldset>
+
+        <div class="rh-actions-form">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-link" th:href="@{/admin/utilisateurs}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

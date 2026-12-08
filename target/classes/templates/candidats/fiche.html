@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Candidat')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--fiche">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div th:replace="~{fragments/composants :: entetePage(${candidat.reference}, 'Recrutement · Candidat')}">
+            <p class="rh-entete__surtitre">Recrutement · Candidat</p><h1 th:text="${candidat.reference}"></h1>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-outline-primary" th:href="@{/candidats}">Retour</a>
+        </div>
+    </header>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">Informations</h5>
+            <table class="table">
+                <tr><th>Nom</th><td th:text="${candidat.nom}"></td></tr>
+                <tr><th>Prénom</th><td th:text="${candidat.prenom}"></td></tr>
+                <tr><th>Email</th><td th:text="${candidat.email}"></td></tr>
+                <tr><th>Téléphone</th><td th:text="${candidat.telephone}"></td></tr>
+                <tr><th>Poste</th><td th:text="${candidat.poste != null ? candidat.poste.intitule : '-'}"></td></tr>
+                <tr><th>Statut</th><td><span class="badge" th:classappend="${candidat.statut.name() == 'ACCEPTE' ? 'bg-success' : candidat.statut.name() == 'REFUSE' ? 'bg-danger' : 'bg-secondary'}" th:text="${candidat.statut}"></span></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${candidat.cv != null || candidat.lettreMotivation != null}">
+        <div class="card-body">
+            <h5 class="card-title">Documents</h5>
+            <p th:if="${candidat.cv != null}"><strong>CV:</strong><br><span th:text="${candidat.cv}"></span></p>
+            <p th:if="${candidat.lettreMotivation != null}"><strong>Lettre de motivation:</strong><br><span th:text="${candidat.lettreMotivation}"></span></p>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${candidat.statut.name() == 'NOUVEAU'}">
+        <div class="card-body">
+            <h5 class="card-title">Actions</h5>
+            <form method="post" th:action="@{/candidats/{id}/questionnaire(id=${candidat.id})}">
+                <button type="submit" class="btn btn-primary">Envoyer questionnaire</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${candidat.statut.name() == 'QUESTIONNAIRE_ENVOYE'}">
+        <div class="card-body">
+            <h5 class="card-title">Questionnaire de proposition de contrat</h5>
+            <p>Souhaitez-vous accepter cette proposition de contrat ?</p>
+            <form method="post" th:action="@{/candidats/{id}/repondre(id=${candidat.id})}">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="accepteContrat" id="accepteContratOui" value="true" required>
+                    <label class="form-check-label" for="accepteContratOui">Oui, j'accepte</label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="accepteContrat" id="accepteContratNon" value="false" required>
+                    <label class="form-check-label" for="accepteContratNon">Non, je souhaite attendre la décision des RH</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Envoyer ma réponse</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${candidat.statut.name() == 'EN_ATTENTE_VALIDATION_RH' || candidat.statut.name() == 'QUESTIONNAIRE_REPONDU'}">
+        <div class="card-body">
+            <h5 class="card-title">En attente de validation RH</h5>
+            <p><strong>Réponse questionnaire:</strong><br><span th:text="${candidat.questionnaireReponse}"></span></p>
+            <p><strong>Date réponse:</strong> <span th:text="${candidat.dateQuestionnaire}"></span></p>
+            <div class="mt-3">
+                <form method="post" th:action="@{/candidats/{id}/valider(id=${candidat.id})}" class="d-inline">
+                    <input type="hidden" name="accepte" value="true">
+                    <button type="submit" class="btn btn-success" onclick="return confirm('Accepter ce candidat ? Cela créera automatiquement son dossier employé et son contrat.')">Accepter</button>
+                </form>
+                <form method="post" th:action="@{/candidats/{id}/valider(id=${candidat.id})}" class="d-inline">
+                    <input type="hidden" name="accepte" value="false">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Refuser ce candidat ?')">Refuser</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${candidat.statut.name() == 'ACCEPTE'}">
+        <div class="card-body">
+            <h5 class="card-title">Proposition acceptée</h5>
+            <p th:if="${candidat.dateValidationRh != null}"><strong>Validée par RH le:</strong> <span th:text="${candidat.dateValidationRh}"></span></p>
+            <p th:if="${candidat.idEmployeCree != null}">
+                <strong>Dossier employé créé:</strong>
+                <a th:href="@{/employes/{id}(id=${candidat.idEmployeCree})}" th:text="${candidat.idEmployeCree}"></a>
+            </p>
+            <p th:if="${candidat.idContratCree != null}">
+                <strong>Contrat généré:</strong>
+                <a th:href="@{/contrats/{id}/pdf(id=${candidat.idContratCree})}">Télécharger le contrat PDF</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${candidat.statut.name() == 'REFUSE'}">
+        <div class="card-body">
+            <h5 class="card-title">Candidature refusée</h5>
+            <p th:if="${candidat.dateValidationRh != null}"><strong>Décision RH le:</strong> <span th:text="${candidat.dateValidationRh}"></span></p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

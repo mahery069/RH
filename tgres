@@ -1,0 +1,34 @@
+                List of relations
+ Schema |         Name         | Type  |  Owner   
+--------+----------------------+-------+----------
+ public | affectation          | table | postgres
+ public | candidat             | table | postgres
+ public | candidature          | table | postgres
+ public | compteur_matricule   | table | postgres
+ public | condition_embauche   | table | postgres
+ public | contrat              | table | postgres
+ public | demande_recrutement  | table | postgres
+ public | departement          | table | postgres
+ public | document             | table | postgres
+ public | employe              | table | postgres
+ public | entretien            | table | postgres
+ public | evaluateur           | table | postgres
+ public | evaluation           | table | postgres
+ public | journal_mouvement    | table | postgres
+ public | modele_onboarding    | table | postgres
+ public | modele_tache         | table | postgres
+ public | motif_demande        | table | postgres
+ public | notification         | table | postgres
+ public | offre_recrutement    | table | postgres
+ public | onboarding           | table | postgres
+ public | onboarding_tache     | table | postgres
+ public | parametre_systeme    | table | postgres
+ public | poste                | table | postgres
+ public | proposition_embauche | table | postgres
+ public | reponse_condition    | table | postgres
+ public | role                 | table | postgres
+ public | type_contrat         | table | postgres
+ public | utilisateur          | table | postgres
+ public | validation           | table | postgres
+(29 rows)
+

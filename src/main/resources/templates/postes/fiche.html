@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Poste ' + ${vue.poste.code})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page rh-page--fiche" th:with="p=${vue.poste}">
+    <nav class="rh-fil" aria-label="Fil d’Ariane">
+        <ol>
+            <li><a th:href="@{/postes}">Postes</a></li>
+            <li aria-current="page" th:text="${p.code}">POS-0001</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div>
+            <div class="rh-entete__titre">
+                <h1 th:text="${p.intitule}">Développeur Java</h1>
+                <span th:replace="~{fragments/composants :: statutGrand(${p.statut})}"></span>
+            </div>
+            <p class="rh-entete__sous-titre" th:text="${p.code} + ', ' + ${p.departement.nom}">POS-0001, Informatique</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-outline-secondary" th:href="@{/postes/{id}/edit(id=${p.id})}">
+                <i class="bi bi-pencil" aria-hidden="true"></i>Modifier
+            </a>
+        </div>
+    </header>
+
+    <!-- Occupation du poste -->
+    <section class="rh-panneau" aria-labelledby="titre-occupation">
+        <div class="rh-panneau__entete"><h2 id="titre-occupation">Occupation</h2></div>
+        <div class="rh-panneau__corps">
+            <div class="rh-jauge" role="img"
+                 th:attr="aria-label=${vue.placesOccupees} + ' places occupées sur ' + ${p.effectifAutorise}">
+                <div class="rh-jauge__barre"
+                     th:style="'width:' + ${p.effectifAutorise > 0 ? (vue.placesOccupees * 100 / p.effectifAutorise) : 0} + '%'"></div>
+            </div>
+            <div class="rh-chiffres">
+                <div><span class="rh-chiffres__valeur" th:text="${p.effectifAutorise}">3</span><span class="rh-chiffres__libelle">Effectif autorisé</span></div>
+                <div><span class="rh-chiffres__valeur" th:text="${vue.placesOccupees}">2</span><span class="rh-chiffres__libelle">Places occupées</span></div>
+                <div><span class="rh-chiffres__valeur" th:text="${vue.placesVacantes}">1</span><span class="rh-chiffres__libelle">Places vacantes</span></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4 mt-0 rh-section">
+        <div class="col-lg-7">
+            <section class="rh-panneau h-100" aria-labelledby="titre-details">
+                <div class="rh-panneau__entete"><h2 id="titre-details">Détails</h2></div>
+                <div class="rh-panneau__corps">
+                    <dl class="rh-fiche">
+                        <dt>Département</dt>
+                        <dd th:text="${p.departement.nom}">Informatique</dd>
+                        <dt>Salaire minimum</dt>
+                        <dd th:text="${p.salaireMin != null ? #numbers.formatDecimal(p.salaireMin, 1, 'WHITESPACE', 0, 'COMMA') + ' Ar' : '–'}">1 500 000 Ar</dd>
+                        <dt>Salaire maximum</dt>
+                        <dd th:text="${p.salaireMax != null ? #numbers.formatDecimal(p.salaireMax, 1, 'WHITESPACE', 0, 'COMMA') + ' Ar' : '–'}">3 000 000 Ar</dd>
+                        <dt>Description</dt>
+                        <dd class="rh-texte-libre" th:text="${p.description != null and p.description != '' ? p.description : '–'}">Description</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="rh-panneau h-100" aria-labelledby="titre-statut">
+                <div class="rh-panneau__entete"><h2 id="titre-statut">Statut du poste</h2></div>
+                <form class="rh-panneau__corps" method="post" th:action="@{/postes/{id}/statut(id=${p.id})}">
+                    <label class="form-label" for="statut">Nouveau statut</label>
+                    <select class="form-select" id="statut" name="statut" aria-describedby="statut-aide">
+                        <option th:each="s : ${statuts}" th:value="${s}"
+                                th:text="${#messages.msgOrNull('statut.' + s) ?: s}" th:selected="${s == p.statut}"></option>
+                    </select>
+                    <div class="form-text" id="statut-aide">Un poste gelé ne peut plus faire l’objet d’une demande de recrutement.</div>
+                    <div class="rh-actions-form">
+                        <button class="btn btn-outline-secondary" type="submit">Changer le statut</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>
