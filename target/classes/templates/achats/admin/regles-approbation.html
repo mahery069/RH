@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Règles d’approbation')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="contenu" class="rh-page">
+    <div class="rh-entete">
+        <div class="rh-entete__titre">
+            <h1>Règles d'approbation</h1>
+            <p class="rh-entete__sous-titre">Seuils configurables par type de document. Cumulatif : tous les niveaux dont le seuil est atteint sont requis ;
+                sinon seul le plus haut niveau applicable. Le rôle MANAGER désigne le chef hiérarchique du demandeur.</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-outline-secondary" th:href="@{/admin/parametres}">Paramètres</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form class="rh-panneau rh-filtres" method="post" th:action="@{/admin/regles-approbation}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label" for="type">Document</label>
+                <select id="type" name="typeDocument" class="form-select">
+                    <option>DA</option><option>BC</option><option>FACTURE</option><option>AJUSTEMENT</option>
+                </select>
+            </div>
+            <div class="col-md-1"><label class="form-label" for="niv">Niveau</label><input id="niv" name="niveau" type="number" min="1" class="form-control" required></div>
+            <div class="col-md-2"><label class="form-label" for="min">Montant min</label><input id="min" name="montantMin" type="number" step="0.01" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label" for="max">Montant max</label><input id="max" name="montantMax" type="number" step="0.01" class="form-control"></div>
+            <div class="col-md-3">
+                <label class="form-label" for="role">Rôle requis</label>
+                <select id="role" name="roleRequis" class="form-select">
+                    <option th:each="r : ${roles}" th:value="${r.code}" th:text="${r.code + ' — ' + r.libelle}">ROLE</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="cumul" name="cumulatif" value="true" checked>
+                    <label class="form-check-label" for="cumul">Cumulatif</label></div>
+            </div>
+            <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Ajouter</button></div>
+        </div>
+    </form>
+
+    <div class="rh-panneau">
+        <div class="rh-tableau">
+            <table class="table align-middle">
+                <thead><tr><th>Document</th><th>Niveau</th><th class="rh-num">Montant min</th><th class="rh-num">Montant max</th><th>Rôle requis</th><th>Cumulatif</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${regles}">
+                    <td th:text="${r.typeDocument}"></td>
+                    <td th:text="${r.niveau}"></td>
+                    <td class="rh-num" th:text="${r.montantMin != null ? #numbers.formatDecimal(r.montantMin, 1, 'WHITESPACE', 2, 'COMMA') : '—'}"></td>
+                    <td class="rh-num" th:text="${r.montantMax != null ? #numbers.formatDecimal(r.montantMax, 1, 'WHITESPACE', 2, 'COMMA') : '∞'}"></td>
+                    <td th:text="${r.roleRequis}"></td>
+                    <td th:text="${r.cumulatif ? 'Oui' : 'Non'}"></td>
+                    <td class="text-end">
+                        <form method="post" th:action="@{/admin/regles-approbation/{id}/supprimer(id=${r.id})}" onsubmit="return confirm('Supprimer cette règle ?');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="rh-vide text-muted" th:if="${regles.empty}">Aucune règle : les DA ne peuvent pas être soumises.</p>
+    </div>
+</main>
+</body>
+</html>

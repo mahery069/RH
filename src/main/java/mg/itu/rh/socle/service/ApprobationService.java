@@ -27,8 +27,13 @@ public class ApprobationService {
         List<RegleApprobation> regles = regleRepo.findByTypeDocumentAndMontant(typeDocument, montant);
         
         if (regles.isEmpty()) {
-            log.warn("Aucune règle d'approbation trouvée pour {} avec montant {}", typeDocument, montant);
-            return List.of();
+            throw new IllegalStateException("Aucune règle d'approbation configurée pour " + typeDocument
+                    + " (montant " + montant + " Ar). Voir /admin/regles-approbation.");
+        }
+        // Non cumulatif : seule la regle du plus haut niveau applicable est retenue
+        boolean cumulatif = regles.stream().allMatch(RegleApprobation::isCumulatif);
+        if (!cumulatif) {
+            regles = List.of(regles.get(regles.size() - 1));
         }
 
         // Créer les étapes d'approbation
@@ -98,6 +103,30 @@ public class ApprobationService {
         step.setDecidedAt(LocalDateTime.now());
 
         return approvalStepRepo.save(step);
+    }
+
+    /**
+     * Controle serveur : l'utilisateur a-t-il le role requis par l'etape, et n'est-il pas le createur ?
+     * ADMIN peut decider a la place de n'importe quel role (secours), jamais sur son propre document.
+     */
+    public void verifierDroitDecision(ApprovalStep step, Long idUtilisateur, String roleUtilisateur, Long idCreateur) {
+        if (idUtilisateur != null && idUtilisateur.equals(idCreateur)) {
+            throw new IllegalStateException("Le créateur d'un document ne peut jamais l'approuver.");
+        }
+        if (roleUtilisateur == null
+                || !(roleUtilisateur.equals(step.getRoleRequis()) || "ADMIN".equals(roleUtilisateur))) {
+            throw new IllegalStateException("Cette étape (niveau " + step.getLevel() + ") doit être validée par le rôle "
+                    + step.getRoleRequis() + ".");
+        }
+    }
+
+    public List<ApprovalStep> getEtapesCourantesPourRole(String typeDocument, String role) {
+        if (role == null) return List.of();
+        java.util.Collection<String> roles = "ADMIN".equals(role)
+                ? regleRepo.findAll().stream().map(RegleApprobation::getRoleRequis).distinct().toList()
+                : List.of(role);
+        if (roles.isEmpty()) return List.of();
+        return approvalStepRepo.findEtapesCourantesPourRoles(typeDocument, roles);
     }
 
     public List<ApprovalStep> getEtapesDocument(String typeDocument, Long documentId) {

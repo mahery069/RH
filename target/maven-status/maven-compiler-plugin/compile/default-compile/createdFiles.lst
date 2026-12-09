@@ -9,11 +9,11 @@ mg/itu/rh/achat/service/FactureService.class
 mg/itu/rh/commun/GlobalExceptionHandler.class
 mg/itu/rh/contrat/model/TypeDocumentAdmin.class
 mg/itu/rh/achat/model/BonCommande.class
+mg/itu/rh/achat/web/DemandeAchatV2Controller.class
 mg/itu/rh/socle/repository/RegleApprobationRepository.class
 mg/itu/rh/besoin/port/StubAffectationPort.class
 mg/itu/rh/recrutement/service/CandidatureService.class
 mg/itu/rh/contrat/web/CandidatController.class
-mg/itu/rh/achat/web/DemandeAchatV2SSEController.class
 mg/itu/rh/contrat/repository/CandidatRepository.class
 mg/itu/rh/embauche/port/StubContratPort$1.class
 mg/itu/rh/dossier/model/AccesDossierLog$Action.class
@@ -41,6 +41,7 @@ mg/itu/rh/temps/model/JourFerie.class
 mg/itu/rh/conge/model/TypeConge.class
 mg/itu/rh/besoin/web/PosteController.class
 mg/itu/rh/stock/repository/MouvementStockRepository.class
+mg/itu/rh/achat/service/JetonApprobationService.class
 mg/itu/rh/achat/repository/LigneFactureRepository.class
 mg/itu/rh/socle/ParametreService.class
 mg/itu/rh/embauche/dto/PropositionForm.class
@@ -117,6 +118,7 @@ mg/itu/rh/besoin/model/Validation.class
 mg/itu/rh/conge/model/DroitConge.class
 mg/itu/rh/conge/service/CongesService$SuggestionConge.class
 mg/itu/rh/embauche/dto/EmployeVue.class
+mg/itu/rh/achat/port/StockPortStub.class
 mg/itu/rh/temps/model/Pointage.class
 mg/itu/rh/temps/port/RegimeTravailPort.class
 mg/itu/rh/conge/model/ValidationConge$Etape.class
@@ -124,6 +126,7 @@ mg/itu/rh/embauche/service/PropositionEmbaucheService.class
 mg/itu/rh/commun/paie/VariablePaieDto.class
 mg/itu/rh/assistant/repository/ConversationIaRepository.class
 mg/itu/rh/contrat/web/DocumentAdministratifController.class
+mg/itu/rh/socle/service/EmailServiceImpl$2.class
 mg/itu/rh/embauche/web/PropositionController.class
 mg/itu/rh/dossier/service/DossierService$EtatDossierHistorique.class
 mg/itu/rh/stock/model/Inventaire.class
@@ -143,7 +146,6 @@ mg/itu/rh/achat/model/StatutFacture.class
 mg/itu/rh/dossier/model/ContactUrgence.class
 mg/itu/rh/recrutement/model/Entretien.class
 mg/itu/rh/recrutement/service/EvaluationService.class
-mg/itu/rh/achat/web/EmailApprovalV2Controller.class
 mg/itu/rh/socle/JournalService.class
 mg/itu/rh/dossier/repository/AccesDossierLogRepository.class
 mg/itu/rh/embauche/service/KpiEmbaucheService.class
@@ -156,6 +158,7 @@ mg/itu/rh/assistant/repository/DocumentGenereRepository.class
 mg/itu/rh/temps/model/AppareilEmploye$Statut.class
 mg/itu/rh/embauche/port/RealRecrutementPort.class
 mg/itu/rh/contrat/model/AlerteContrat.class
+mg/itu/rh/achat/web/AchatAdminController.class
 mg/itu/rh/achat/repository/LigneDemandeAchatRepository.class
 mg/itu/rh/conge/port/RealAbsencePort.class
 mg/itu/rh/besoin/dto/PosteForm.class
@@ -188,7 +191,6 @@ mg/itu/rh/contrat/model/Candidat.class
 mg/itu/rh/besoin/dto/PosteFilter.class
 mg/itu/rh/contrat/model/TypeContrat.class
 mg/itu/rh/contrat/repository/ModeleOnboardingRepository.class
-mg/itu/rh/achat/service/EmailApprovalV2Service.class
 mg/itu/rh/finance/model/LigneFacture.class
 mg/itu/rh/socle/security/UtilisateurCourantImpl.class
 mg/itu/rh/conge/dto/SimulationConge.class
@@ -211,12 +213,12 @@ mg/itu/rh/dossier/repository/HistoriqueManagerEmployeRepository.class
 mg/itu/rh/socle/repository/SequenceNumerotationRepository.class
 mg/itu/rh/besoin/spec/DemandeSpecs.class
 mg/itu/rh/achat/service/ComparateurFournisseurService$ResultatComparaison.class
+mg/itu/rh/achat/web/ApprobationEmailController.class
 mg/itu/rh/temps/model/SiteTravail.class
 mg/itu/rh/assistant/service/AssistantService$EcranAssistant.class
 mg/itu/rh/dossier/model/HistoriqueManagerEmploye.class
 mg/itu/rh/contrat/model/Onboarding.class
 mg/itu/rh/achat/model/LigneDemandeAchat.class
-mg/itu/rh/achat/service/EmailApprovalV2Service$TokenInfo.class
 mg/itu/rh/temps/port/RegimeTravailPort$RegimeInfo.class
 mg/itu/rh/socle/service/EmailServiceImpl$1.class
 mg/itu/rh/socle/model/CompteurNumerotation.class
@@ -250,6 +252,7 @@ mg/itu/rh/conge/service/CongesService.class
 mg/itu/rh/socle/service/NumerotationService.class
 mg/itu/rh/conge/model/MouvementSolde.class
 mg/itu/rh/conge/repository/ValidationCongeRepository.class
+mg/itu/rh/achat/port/StockQueryPort.class
 mg/itu/rh/conge/model/Absence$Nature.class
 mg/itu/rh/stock/model/Article.class
 mg/itu/rh/commun/paie/VariablePaieDto$VariablePaieDtoBuilder.class
@@ -280,6 +283,7 @@ mg/itu/rh/embauche/port/RealContratPort.class
 mg/itu/rh/socle/model/Notification.class
 mg/itu/rh/socle/service/DocumentService.class
 mg/itu/rh/socle/web/JournalController.class
+mg/itu/rh/achat/config/AchatDonneesInitiales.class
 mg/itu/rh/embauche/repository/EmployeRepository.class
 mg/itu/rh/finance/repository/PaiementRepository.class
 mg/itu/rh/temps/model/RegimeTravail.class
@@ -315,6 +319,7 @@ mg/itu/rh/socle/repository/DocumentRepository.class
 mg/itu/rh/besoin/model/StatutDemande.class
 mg/itu/rh/assistant/model/AppelIa.class
 mg/itu/rh/achat/model/LigneBonReception.class
+mg/itu/rh/achat/service/JetonApprobationService$Jeton.class
 mg/itu/rh/contrat/model/DocumentEmploye.class
 mg/itu/rh/socle/repository/BudgetRepository.class
 mg/itu/rh/socle/service/NotificationServiceImpl.class
@@ -353,13 +358,16 @@ mg/itu/rh/besoin/model/DecisionValidation.class
 mg/itu/rh/recrutement/repository/EntretienRepository.class
 mg/itu/rh/socle/EmailService.class
 mg/itu/rh/contrat/repository/ContratRepository.class
+mg/itu/rh/achat/web/ApprobationEmailController$Contexte.class
 mg/itu/rh/achat/service/DemandeAchatV2Service.class
 mg/itu/rh/assistant/web/AssistantController.class
 mg/itu/rh/temps/repository/EmployeRegimeRepository.class
 mg/itu/rh/temps/model/AppareilEmploye.class
 mg/itu/rh/temps/web/TempsController.class
+mg/itu/rh/achat/port/DispatchService.class
 mg/itu/rh/contrat/service/DocumentArchivageService.class
 mg/itu/rh/temps/repository/PointageRepository.class
+mg/itu/rh/achat/service/DaFluxService.class
 mg/itu/rh/besoin/dto/DepartementLigne.class
 mg/itu/rh/conge/web/AbsenceController.class
 mg/itu/rh/achat/service/BonReceptionService.class
@@ -371,6 +379,7 @@ mg/itu/rh/achat/model/Facture.class
 mg/itu/rh/recrutement/model/Candidature.class
 mg/itu/rh/recrutement/model/Evaluation.class
 mg/itu/rh/contrat/service/ContratPdfService.class
+mg/itu/rh/achat/service/DaFluxService$1.class
 mg/itu/rh/temps/repository/RegimeJourRepository.class
 mg/itu/rh/recrutement/web/OffreRecrutementController.class
 mg/itu/rh/contrat/model/OnboardingTache.class

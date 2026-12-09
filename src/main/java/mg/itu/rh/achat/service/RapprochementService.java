@@ -7,6 +7,7 @@ import mg.itu.rh.achat.model.Facture;
 import mg.itu.rh.achat.repository.BonCommandeRepository;
 import mg.itu.rh.achat.repository.BonReceptionRepository;
 import mg.itu.rh.achat.repository.FactureRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ public class RapprochementService {
 
     private final BonCommandeRepository bcRepo;
     private final BonReceptionRepository brRepo;
+    @Qualifier("factureAchatRepository")
     private final FactureRepository factureRepo;
 
     public Map<String, Object> rapprocherBC(Long idBC) {

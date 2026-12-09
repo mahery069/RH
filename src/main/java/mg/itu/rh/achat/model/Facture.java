@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
+@Entity(name = "FactureAchat")
 @Table(name = "facture")
 @NoArgsConstructor
 @Data

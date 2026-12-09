@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "demande_achat")
+@Table(name = "demande_achat_v2")
 @NoArgsConstructor
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -46,6 +46,7 @@ public class DemandeAchatV2 extends AuditableEntity {
     private String justification;
 
     @Column(name = "date_souhaitee")
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
     private LocalDate dateSouhaitee;
 
     @Column(precision = 14, scale = 2)
@@ -56,6 +57,8 @@ public class DemandeAchatV2 extends AuditableEntity {
     private Statut statut = Statut.BROUILLON;
 
     @OneToMany(mappedBy = "demandeAchat", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
+    @lombok.ToString.Exclude
     private List<LigneDemandeAchatV2> lignes = new ArrayList<>();
 
     public enum Nature {

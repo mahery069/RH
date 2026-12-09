@@ -7,4 +7,9 @@ package mg.itu.rh.socle;
  */
 public interface EmailService {
     void envoyer(String destinataire, String sujet, String contenu);
+
+    /** Variante HTML (boutons, mise en forme). Par defaut : envoi texte brut. */
+    default void envoyerHtml(String destinataire, String sujet, String html) {
+        envoyer(destinataire, sujet, html);
+    }
 }

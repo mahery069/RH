@@ -325,6 +325,53 @@
                 </ul>
               </li>
 
+              <li class="rh-nav__groupe" th:if="${connecte and roleCourant != 'CANDIDAT' and roleCourant != 'BORNE'}">
+                <div class="rh-nav__titre" id="nav-achats">Achats</div>
+                <ul class="rh-nav" aria-labelledby="nav-achats">
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/da}">
+                      <i class="bi bi-cart3" aria-hidden="true"></i>Demandes d’achat
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/da/nouvelle}">
+                      <i class="bi bi-cart-plus" aria-hidden="true"></i>Nouvelle demande
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/da/validations}">
+                      <i class="bi bi-patch-check" aria-hidden="true"></i>Validations achats
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <li class="rh-nav__groupe" th:if="${admin}">
+                <div class="rh-nav__titre" id="nav-param-achats">Paramétrage achats</div>
+                <ul class="rh-nav" aria-labelledby="nav-param-achats">
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/admin/centres-cout}">
+                      <i class="bi bi-diagram-2" aria-hidden="true"></i>Centres de coût
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/admin/budgets}">
+                      <i class="bi bi-piggy-bank" aria-hidden="true"></i>Budgets
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/admin/regles-approbation}">
+                      <i class="bi bi-signpost-split" aria-hidden="true"></i>Règles d’approbation
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/admin/parametres}">
+                      <i class="bi bi-sliders" aria-hidden="true"></i>Paramètres
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
               <li class="rh-nav__groupe" th:if="${gestion}">
                 <div class="rh-nav__titre" id="nav-admin">Administration</div>
                 <ul class="rh-nav" aria-labelledby="nav-admin">

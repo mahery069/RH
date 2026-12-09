@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Centres de coût')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="contenu" class="rh-page">
+    <div class="rh-entete">
+        <div class="rh-entete__titre">
+            <h1>Centres de coût</h1>
+            <p class="rh-entete__sous-titre">Rattachés aux départements RH ; chaque DA est imputée sur un centre de coût.</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-outline-secondary" th:href="@{/admin/budgets}">Budgets</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form class="rh-panneau rh-filtres" method="post" th:action="@{/admin/centres-cout}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2"><label class="form-label rh-requis" for="code">Code</label><input id="code" name="code" class="form-control" required></div>
+            <div class="col-md-4"><label class="form-label rh-requis" for="nom">Libellé</label><input id="nom" name="nom" class="form-control" required></div>
+            <div class="col-md-4">
+                <label class="form-label" for="dep">Département</label>
+                <select id="dep" name="idDepartement" class="form-select">
+                    <option value="">—</option>
+                    <option th:each="d : ${departements}" th:value="${d.id}" th:text="${d.nom}">Info</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Ajouter</button></div>
+        </div>
+    </form>
+
+    <div class="rh-panneau">
+        <div class="rh-tableau">
+            <table class="table align-middle">
+                <thead><tr><th>Code</th><th>Libellé</th><th>Département</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${centres}">
+                    <td th:text="${c.code}"></td>
+                    <td th:text="${c.nom}"></td>
+                    <td th:text="${c.departement != null ? c.departement.nom : '—'}"></td>
+                    <td><span class="statut" th:classappend="${c.actif ? 'statut--abouti' : 'statut--clos'}" th:text="${c.actif ? 'Actif' : 'Inactif'}"></span></td>
+                    <td class="text-end">
+                        <form method="post" th:action="@{/admin/centres-cout/{id}/actif(id=${c.id})}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${c.actif ? 'Désactiver' : 'Activer'}"></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -17,6 +17,6 @@ public interface FactureRepository extends JpaRepository<Facture, Long>, JpaSpec
 
     List<Facture> findByDateEcheanceBetween(LocalDate debut, LocalDate fin);
 
-    @Query("SELECT SUM(f.montantTtc - f.montantPaye) FROM Facture f WHERE f.statut IN :statuts")
+    @Query("SELECT SUM(f.montantTtc - f.montantPaye) FROM FactureFinance f WHERE f.statut IN :statuts")
     java.math.BigDecimal sumMontantRestantByStatutIn(List<StatutFacture> statuts);
 }

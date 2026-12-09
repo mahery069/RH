@@ -8,7 +8,7 @@ import mg.itu.rh.commun.AuditableEntity;
 
 import java.math.BigDecimal;
 
-@Entity
+@Entity(name = "LigneFactureAchat")
 @Table(name = "ligne_facture")
 @NoArgsConstructor
 @Data

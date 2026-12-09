@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Validations achats')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main id="contenu" class="rh-page">
+    <div class="rh-entete">
+        <div class="rh-entete__titre">
+            <h1>Demandes d'achat à valider</h1>
+            <p class="rh-entete__sous-titre">Demandes dont l'étape en cours attend votre rôle</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a th:href="@{/da}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Toutes les demandes</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="rh-panneau">
+        <div class="rh-tableau">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Centre de coût</th>
+                    <th scope="col">Urgence</th>
+                    <th scope="col">Date souhaitée</th>
+                    <th scope="col" class="rh-num">Montant estimé</th>
+                    <th scope="col"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="da : ${enAttente}">
+                    <td><a th:href="@{/da/{id}(id=${da.id})}" class="rh-lien-ligne" th:text="${da.reference}">DA</a></td>
+                    <td th:text="${centres[da.idCentreCout]}">CC</td>
+                    <td><span th:if="${da.urgence != null and da.urgence.name() == 'URGENTE'}" class="badge text-bg-warning">Urgente</span>
+                        <span th:unless="${da.urgence != null and da.urgence.name() == 'URGENTE'}">Normale</span></td>
+                    <td th:text="${da.dateSouhaitee != null ? #temporals.format(da.dateSouhaitee, 'dd/MM/yyyy') : ''}"></td>
+                    <td class="rh-num" th:text="${#numbers.formatDecimal(da.montantEstime ?: 0, 1, 'WHITESPACE', 0, 'COMMA')} + ' Ar'"></td>
+                    <td><a th:href="@{/da/{id}(id=${da.id})}" class="btn btn-sm btn-primary">Examiner</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${enAttente.empty}" class="rh-vide text-center text-muted py-4">Aucune demande en attente de votre validation.</p>
+    </div>
+</main>
+</body>
+</html>

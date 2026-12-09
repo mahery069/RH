@@ -56,6 +56,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/contrat/model/StatutCandidat.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/assistant/model/DocumentGenere.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/contrat/service/CompteAutomatiqueService.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/web/AchatAdminController.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/assistant/service/BriefingManagerJob.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/contrat/service/TypeContratService.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/repository/LigneBonCommandeRepository.java
@@ -64,6 +65,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/service/EmbaucheService.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/model/StatutDemandeAchat.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/repository/RoleRepository.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/service/DaFluxService.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/service/UtilisateurService.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/repository/LigneDemandeAchatV2Repository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/assistant/web/AssistantContenuController.java
@@ -93,6 +95,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/service/ConditionEmbaucheService.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/assistant/repository/DocumentGenereRepository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/web/ConditionController.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/port/StockPortStub.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/conge/repository/DroitCongeRepository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/dto/EmployeVue.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/commun/RegleMetierException.java
@@ -123,6 +126,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/temps/model/AppareilEmploye.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/temps/service/PointageFlux.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/service/SequenceNumerotationService.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/service/JetonApprobationService.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/conge/repository/ValidationCongeRepository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/contrat/dto/HistoriqueEmploye.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/repository/CentreCoutRepository.java
@@ -243,6 +247,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/conge/model/DroitConge.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/contrat/repository/OnboardingRepository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/finance/repository/PaiementRepository.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/port/DispatchService.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/port/ContratResume.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/model/Role.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/contrat/model/TypeContrat.java
@@ -299,7 +304,6 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/model/ConditionEmbauche.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/contrat/dto/EmployeForm.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/repository/ParametreSystemeRepository.java
-/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/web/EmailApprovalV2Controller.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/conge/repository/TypeCongeRepository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/repository/DocumentRepository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/contrat/service/OnboardingService.java
@@ -316,6 +320,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/conge/port/RealAbsencePort.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/dossier/web/DossierController.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/temps/model/AnomaliePointage.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/web/DemandeAchatV2Controller.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/dossier/service/HistoriqueEmployeService.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/besoin/web/PosteController.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/model/BonReception.java
@@ -324,7 +329,6 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/besoin/dto/DepartementForm.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/besoin/dto/ValidationAttenteVue.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/conge/model/GrilleAncienneteConge.java
-/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/web/DemandeAchatV2SSEController.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/assistant/repository/ConversationIaRepository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/recrutement/model/OffreRecrutement.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/stock/model/Inventaire.java
@@ -356,7 +360,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/temps/repository/PointageRepository.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/recrutement/model/StatutEntretien.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/model/JournalMouvement.java
-/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/service/EmailApprovalV2Service.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/web/ApprobationEmailController.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/port/RealRecrutementPort.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/web/NotificationController.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/besoin/service/DemandeRecrutementService.java
@@ -374,6 +378,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/assistant/api/ContexteUtilisateur.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/conge/model/PeriodeBlocageConge.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/besoin/model/StatutPoste.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/port/StockQueryPort.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/besoin/model/TypeDemande.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/temps/model/JetonQrUtilise.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/recrutement/model/Entretien.java
@@ -383,6 +388,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/port/RecrutementPort.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/web/ParametreController.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/embauche/port/AffectationResume.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/config/AchatDonneesInitiales.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/achat/web/BonReceptionController.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/temps/model/EmployeSite.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/main/java/mg/itu/rh/socle/model/TypeDocument.java

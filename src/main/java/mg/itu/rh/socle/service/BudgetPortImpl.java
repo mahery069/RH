@@ -18,7 +18,7 @@ public class BudgetPortImpl implements BudgetPort {
 
     @Override
     public BigDecimal getBudgetDisponible(Long idCentreCout, Integer annee) {
-        Optional<Budget> budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, annee);
+        Optional<Budget> budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, java.time.Year.of(annee));
         if (budget.isEmpty()) {
             return BigDecimal.ZERO;
         }
@@ -31,21 +31,21 @@ public class BudgetPortImpl implements BudgetPort {
 
     @Override
     public BigDecimal getBudgetAlloue(Long idCentreCout, Integer annee) {
-        Optional<Budget> budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, annee);
+        Optional<Budget> budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, java.time.Year.of(annee));
         return budget.map(b -> b.getMontantAlloue() != null ? b.getMontantAlloue() : BigDecimal.ZERO)
                 .orElse(BigDecimal.ZERO);
     }
 
     @Override
     public BigDecimal getMontantEngage(Long idCentreCout, Integer annee) {
-        Optional<Budget> budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, annee);
+        Optional<Budget> budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, java.time.Year.of(annee));
         return budget.map(b -> b.getMontantEngage() != null ? b.getMontantEngage() : BigDecimal.ZERO)
                 .orElse(BigDecimal.ZERO);
     }
 
     @Override
     public BigDecimal getMontantConsomme(Long idCentreCout, Integer annee) {
-        Optional<Budget> budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, annee);
+        Optional<Budget> budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, java.time.Year.of(annee));
         return budget.map(b -> b.getMontantConsomme() != null ? b.getMontantConsomme() : BigDecimal.ZERO)
                 .orElse(BigDecimal.ZERO);
     }
@@ -59,7 +59,7 @@ public class BudgetPortImpl implements BudgetPort {
     @Override
     @Transactional
     public void reserverBudget(Long idCentreCout, Integer annee, BigDecimal montant) {
-        Budget budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, annee)
+        Budget budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, java.time.Year.of(annee))
                 .orElseThrow(() -> new IllegalArgumentException("Budget non trouvé pour ce centre de coût et cette année"));
         
         BigDecimal engageActuel = budget.getMontantEngage() != null ? budget.getMontantEngage() : BigDecimal.ZERO;
@@ -71,7 +71,7 @@ public class BudgetPortImpl implements BudgetPort {
     @Override
     @Transactional
     public void consommerBudget(Long idCentreCout, Integer annee, BigDecimal montant) {
-        Budget budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, annee)
+        Budget budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, java.time.Year.of(annee))
                 .orElseThrow(() -> new IllegalArgumentException("Budget non trouvé pour ce centre de coût et cette année"));
         
         // Libérer l'engagement
@@ -88,7 +88,7 @@ public class BudgetPortImpl implements BudgetPort {
     @Override
     @Transactional
     public void libererReservation(Long idCentreCout, Integer annee, BigDecimal montant) {
-        Budget budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, annee)
+        Budget budget = budgetRepository.findByCentreCoutIdAndAnnee(idCentreCout, java.time.Year.of(annee))
                 .orElseThrow(() -> new IllegalArgumentException("Budget non trouvé pour ce centre de coût et cette année"));
         
         BigDecimal engageActuel = budget.getMontantEngage() != null ? budget.getMontantEngage() : BigDecimal.ZERO;

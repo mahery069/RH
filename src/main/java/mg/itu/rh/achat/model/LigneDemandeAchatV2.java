@@ -19,11 +19,12 @@ public class LigneDemandeAchatV2 extends AuditableEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "id_da")
+    @Column(name = "id_da", insertable = false, updatable = false)
     private Long idDa;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_da", insertable = false, updatable = false)
+    @JoinColumn(name = "id_da")
+    @lombok.ToString.Exclude
     private DemandeAchatV2 demandeAchat;
 
     @Column(name = "id_article")

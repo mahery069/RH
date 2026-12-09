@@ -11,6 +11,7 @@ import mg.itu.rh.achat.repository.LigneFactureRepository;
 import mg.itu.rh.achat.repository.BonCommandeRepository;
 import mg.itu.rh.achat.repository.BonReceptionRepository;
 import mg.itu.rh.socle.service.SequenceNumerotationService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FactureService {
 
+    @Qualifier("factureAchatRepository")
     private final FactureRepository repository;
     private final LigneFactureRepository ligneRepository;
     private final BonCommandeRepository bcRepo;

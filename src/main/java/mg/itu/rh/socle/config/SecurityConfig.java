@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/css/**", "/js/**", "/icons/**",
                         "/manifest.webmanifest", "/service-worker.js", "/error").permitAll()
                 .requestMatchers("/carrieres/**").permitAll()          // page publique du module 2
+                .requestMatchers("/approbation/email", "/approbation/email/**").permitAll() // WOW 1 : lien signe HMAC
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/journal/**").hasAnyRole("RH", "DIRECTION", "ADMIN")
                 .anyRequest().authenticated())
