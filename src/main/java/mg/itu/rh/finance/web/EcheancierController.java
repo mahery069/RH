@@ -3,6 +3,7 @@ package mg.itu.rh.finance.web;
 import lombok.RequiredArgsConstructor;
 import mg.itu.rh.finance.model.Facture;
 import mg.itu.rh.finance.repository.FactureRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EcheancierController {
 
+    @Qualifier("factureFinanceRepository")
     private final FactureRepository factureRepo;
 
     @GetMapping

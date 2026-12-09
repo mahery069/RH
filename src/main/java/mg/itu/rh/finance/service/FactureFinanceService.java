@@ -19,6 +19,7 @@ import mg.itu.rh.socle.service.SequenceNumerotationService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +36,7 @@ import java.util.List;
 @Transactional
 public class FactureFinanceService {
 
+    @Qualifier("factureFinanceRepository")
     private final FactureRepository factureRepo;
     private final BonCommandeRepository bcRepo;
     private final LigneBonCommandeRepository ligneBcRepo;

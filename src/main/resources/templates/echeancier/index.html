@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
-<head><title>Échéancier</title></head>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Échéancier')}"></head>
 <body>
-<main>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
     <h1>Échéancier — à payer d'ici le <span th:text="${finSemaine}"></span></h1>
     <table class="table table-sm table-striped">
         <thead>

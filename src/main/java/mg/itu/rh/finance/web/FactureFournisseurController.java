@@ -18,10 +18,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.validation.Valid;
 import java.util.List;
 
-@Controller
+@Controller("financeFactureFournisseurController")
 @RequestMapping("/factures-fournisseur")
 @RequiredArgsConstructor
-public class FactureController {
+public class FactureFournisseurController {
 
     private final FactureFinanceService factureService;
     private final RapprochementTroisPiecesService rapprochementService;

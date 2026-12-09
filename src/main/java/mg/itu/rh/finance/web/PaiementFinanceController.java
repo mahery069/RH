@@ -16,7 +16,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/paiements")
 @RequiredArgsConstructor
-public class PaiementController {
+public class PaiementFinanceController {
 
     private final PaiementFinanceService service;
 

@@ -11,6 +11,7 @@ import mg.itu.rh.finance.repository.FactureRepository;
 import mg.itu.rh.finance.repository.PaiementRepository;
 import mg.itu.rh.socle.JournalService;
 import mg.itu.rh.socle.service.SequenceNumerotationService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import java.math.BigDecimal;
 public class PaiementFinanceService {
 
     private final PaiementRepository paiementRepo;
+    @Qualifier("factureFinanceRepository")
     private final FactureRepository factureRepo;
     private final SequenceNumerotationService sequenceService;
     private final JournalService journal;

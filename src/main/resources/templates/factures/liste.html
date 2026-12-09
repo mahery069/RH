@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
-<head><title>Factures fournisseur</title></head>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Factures fournisseur')}"></head>
 <body>
-<main>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>Factures fournisseur</h1>
         <a class="btn btn-primary" th:href="@{/factures-fournisseur/nouvelle}">Nouvelle facture</a>

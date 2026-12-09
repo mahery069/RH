@@ -23,6 +23,7 @@ import mg.itu.rh.finance.repository.LigneFactureRepository;
 import mg.itu.rh.socle.JournalService;
 import mg.itu.rh.socle.ParametreService;
 import mg.itu.rh.socle.UtilisateurCourant;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,7 +45,9 @@ import java.util.stream.Collectors;
 @Transactional
 public class RapprochementTroisPiecesService {
 
+    @Qualifier("factureFinanceRepository")
     private final FactureRepository factureRepo;
+    @Qualifier("financeLigneFactureRepository")
     private final LigneFactureRepository ligneFactureRepo;
     private final ExceptionRapprochementRepository exceptionRepo;
     private final BonCommandeRepository bcRepo;
