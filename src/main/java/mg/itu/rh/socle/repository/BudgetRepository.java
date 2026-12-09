@@ -11,5 +11,6 @@ import java.util.Optional;
 @Repository
 public interface BudgetRepository extends JpaRepository<Budget, Long> {
     Optional<Budget> findByCentreCoutAndAnnee(CentreCout centreCout, Year annee);
+    Optional<Budget> findByCentreCoutIdAndAnnee(Long idCentreCout, Integer annee);
     boolean existsByCentreCoutAndAnnee(CentreCout centreCout, Year annee);
 }
