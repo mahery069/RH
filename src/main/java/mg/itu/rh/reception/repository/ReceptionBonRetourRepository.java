@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BonRetourRepository extends JpaRepository<BonRetour, Long> {
+public interface ReceptionBonRetourRepository extends JpaRepository<BonRetour, Long> {
 
     List<BonRetour> findByIdBr(Long idBr);
 
@@ -24,7 +24,7 @@ public interface BonRetourRepository extends JpaRepository<BonRetour, Long> {
 
     Optional<BonRetour> findByNumero(String numero);
 
-    @Query("SELECT br FROM BonRetour br WHERE (:idBr IS NULL OR br.idBr = :idBr) " +
+    @Query("SELECT br FROM ReceptionBonRetour br WHERE (:idBr IS NULL OR br.idBr = :idBr) " +
            "AND (:idFournisseur IS NULL OR br.idFournisseur = :idFournisseur) " +
            "AND (:statut IS NULL OR br.statut = :statut) " +
            "AND (:dateDebut IS NULL OR br.dateRetour >= :dateDebut) " +

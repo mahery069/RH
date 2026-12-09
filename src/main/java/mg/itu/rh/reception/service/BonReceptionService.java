@@ -26,15 +26,15 @@ import java.util.Optional;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-@Service
+@Service("bonReceptionServiceReception")
 @RequiredArgsConstructor
 public class BonReceptionService {
 
     private final BonLivraisonRepository blRepo;
     private final BonLivraisonLigneRepository blLigneRepo;
-    private final BonReceptionRepository brRepo;
+    private final ReceptionBonReceptionRepository brRepo;
     private final BonReceptionLigneRepository brLigneRepo;
-    private final BonRetourRepository retourRepo;
+    private final ReceptionBonRetourRepository retourRepo;
     private final BonRetourLigneRepository retourLigneRepo;
     private final ReclamationRepository reclamationRepo;
     private final JournalService journal;

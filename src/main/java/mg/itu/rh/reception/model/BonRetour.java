@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
+@Entity(name = "ReceptionBonRetour")
 @Table(name = "bon_retour")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class BonRetour {

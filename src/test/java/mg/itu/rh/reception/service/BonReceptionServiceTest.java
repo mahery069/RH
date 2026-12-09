@@ -1,7 +1,13 @@
 package mg.itu.rh.reception.service;
 
 import mg.itu.rh.reception.model.*;
-import mg.itu.rh.reception.repository.*;
+import mg.itu.rh.reception.repository.BonLivraisonRepository;
+import mg.itu.rh.reception.repository.BonLivraisonLigneRepository;
+import mg.itu.rh.reception.repository.ReceptionBonReceptionRepository;
+import mg.itu.rh.reception.repository.BonReceptionLigneRepository;
+import mg.itu.rh.reception.repository.ReceptionBonRetourRepository;
+import mg.itu.rh.reception.repository.BonRetourLigneRepository;
+import mg.itu.rh.reception.repository.ReclamationRepository;
 import mg.itu.rh.reception.port.BonCommandeQueryPort;
 import mg.itu.rh.socle.JournalService;
 import mg.itu.rh.socle.NotificationService;
@@ -30,9 +36,9 @@ class BonReceptionServiceTest {
 
     @Mock BonLivraisonRepository blRepo;
     @Mock BonLivraisonLigneRepository blLigneRepo;
-    @Mock BonReceptionRepository brRepo;
+    @Mock ReceptionBonReceptionRepository brRepo;
     @Mock BonReceptionLigneRepository brLigneRepo;
-    @Mock BonRetourRepository retourRepo;
+    @Mock ReceptionBonRetourRepository retourRepo;
     @Mock BonRetourLigneRepository retourLigneRepo;
     @Mock ReclamationRepository reclamationRepo;
     @Mock JournalService journal;

@@ -5,6 +5,7 @@ import mg.itu.rh.reception.service.BonReceptionService;
 import mg.itu.rh.reception.repository.*;
 import mg.itu.rh.socle.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -29,11 +30,12 @@ import java.util.Optional;
 public class ReceptionController {
 
     private final BonLivraisonRepository blRepo;
-    private final BonReceptionRepository brRepo;
+    private final ReceptionBonReceptionRepository brRepo;
     private final BonReceptionLigneRepository brLigneRepo;
-    private final BonRetourRepository retourRepo;
+    private final ReceptionBonRetourRepository retourRepo;
     private final BonRetourLigneRepository retourLigneRepo;
     private final ReclamationRepository reclamationRepo;
+    @Qualifier("bonReceptionServiceReception")
     private final BonReceptionService service;
     private final UtilisateurCourant utilisateur;
 

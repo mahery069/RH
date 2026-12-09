@@ -2,9 +2,9 @@ package mg.itu.rh.reception.service;
 
 import mg.itu.rh.reception.port.ReceptionQueryPort;
 import mg.itu.rh.reception.repository.BonReceptionLigneRepository;
-import mg.itu.rh.reception.repository.BonReceptionRepository;
+import mg.itu.rh.reception.repository.ReceptionBonReceptionRepository;
 import mg.itu.rh.reception.repository.BonRetourLigneRepository;
-import mg.itu.rh.reception.repository.BonRetourRepository;
+import mg.itu.rh.reception.repository.ReceptionBonRetourRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -12,14 +12,14 @@ import java.math.BigDecimal;
 @Service
 public class ReceptionQueryPortImpl implements ReceptionQueryPort {
 
-    private final BonReceptionRepository bonReceptionRepo;
+    private final ReceptionBonReceptionRepository bonReceptionRepo;
     private final BonReceptionLigneRepository bonReceptionLigneRepo;
-    private final BonRetourRepository bonRetourRepo;
+    private final ReceptionBonRetourRepository bonRetourRepo;
     private final BonRetourLigneRepository bonRetourLigneRepo;
 
-    public ReceptionQueryPortImpl(BonReceptionRepository bonReceptionRepo,
+    public ReceptionQueryPortImpl(ReceptionBonReceptionRepository bonReceptionRepo,
                                    BonReceptionLigneRepository bonReceptionLigneRepo,
-                                   BonRetourRepository bonRetourRepo,
+                                   ReceptionBonRetourRepository bonRetourRepo,
                                    BonRetourLigneRepository bonRetourLigneRepo) {
         this.bonReceptionRepo = bonReceptionRepo;
         this.bonReceptionLigneRepo = bonReceptionLigneRepo;

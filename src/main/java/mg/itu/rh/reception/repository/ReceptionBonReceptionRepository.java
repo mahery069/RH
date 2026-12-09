@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BonReceptionRepository extends JpaRepository<BonReception, Long> {
+public interface ReceptionBonReceptionRepository extends JpaRepository<BonReception, Long> {
 
     List<BonReception> findByIdBl(Long idBl);
 
@@ -27,7 +27,7 @@ public interface BonReceptionRepository extends JpaRepository<BonReception, Long
 
     Optional<BonReception> findByNumero(String numero);
 
-    @Query("SELECT br FROM BonReception br WHERE (:idBl IS NULL OR br.idBl = :idBl) " +
+    @Query("SELECT br FROM ReceptionBonReception br WHERE (:idBl IS NULL OR br.idBl = :idBl) " +
            "AND (:idBc IS NULL OR br.idBc = :idBc) " +
            "AND (:idDepot IS NULL OR br.idDepot = :idDepot) " +
            "AND (:statut IS NULL OR br.statut = :statut) " +
@@ -45,19 +45,19 @@ public interface BonReceptionRepository extends JpaRepository<BonReception, Long
 
     /** Quantité acceptée cumulée pour une ligne de BC (BR VALIDE seulement) */
     @Query("SELECT COALESCE(SUM(brl.qteAcceptee), 0) FROM BonReceptionLigne brl " +
-           "JOIN BonReception br ON br.id = brl.idBr " +
+           "JOIN ReceptionBonReception br ON br.id = brl.idBr " +
            "WHERE brl.idBcLigne = :idBcLigne AND br.statut = 'VALIDE'")
     BigDecimal quantiteAccepteeCumulee(@Param("idBcLigne") Long idBcLigne);
 
     /** Quantité retournée cumulée pour une ligne de BC */
     @Query("SELECT COALESCE(SUM(brl.quantite), 0) FROM BonRetourLigne brl " +
-           "JOIN BonRetour br ON br.id = brl.idBonRetour " +
+           "JOIN ReceptionBonRetour br ON br.id = brl.idBonRetour " +
            "WHERE brl.idBcLigne = :idBcLigne AND br.statut = 'VALIDE'")
     BigDecimal quantiteRetourneeCumulee(@Param("idBcLigne") Long idBcLigne);
 
     /** Surplus cumulé pour une ligne de BC */
     @Query("SELECT COALESCE(SUM(brl.qteSurplus), 0) FROM BonReceptionLigne brl " +
-           "JOIN BonReception br ON br.id = brl.idBr " +
+           "JOIN ReceptionBonReception br ON br.id = brl.idBr " +
            "WHERE brl.idBcLigne = :idBcLigne AND br.statut = 'VALIDE'")
     BigDecimal surplusCumule(@Param("idBcLigne") Long idBcLigne);
 }
