@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: mg.itu.rh.achat.service.DemandeAchatServiceTest
--------------------------------------------------------------------------------
-Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.275 s -- in mg.itu.rh.achat.service.DemandeAchatServiceTest
