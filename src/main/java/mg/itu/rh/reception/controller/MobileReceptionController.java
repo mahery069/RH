@@ -1,5 +1,6 @@
 package mg.itu.rh.reception.controller;
 
+import mg.itu.rh.reception.model.BonReception;
 import mg.itu.rh.reception.model.Reclamation;
 import mg.itu.rh.reception.model.StatutReclamation;
 import mg.itu.rh.reception.service.BonReceptionService;

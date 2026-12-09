@@ -15,6 +15,7 @@
 /home/harison/Documents/GitHub/RH/src/test/java/mg/itu/rh/temps/service/TempsAdministrationServiceTest.java
 /home/harison/Documents/GitHub/RH/src/test/java/mg/itu/rh/socle/service/NotificationServiceImplTest.java
 /home/harison/Documents/GitHub/RH/src/test/java/mg/itu/rh/conge/service/JustificatifAbsenceServiceTest.java
+/home/harison/Documents/GitHub/RH/src/test/java/mg/itu/rh/reception/service/BonReceptionServiceTest.java
 /home/harison/Documents/GitHub/RH/src/test/java/mg/itu/rh/recrutement/service/CandidatureServiceTest.java
 /home/harison/Documents/GitHub/RH/src/test/java/mg/itu/rh/conge/service/CongesManagerWorkflowTest.java
 /home/harison/Documents/GitHub/RH/src/test/java/mg/itu/rh/embauche/service/PropositionEmbaucheServiceTest.java

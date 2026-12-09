@@ -1,0 +1,32 @@
+# Build artifacts
+target/
+*.class
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
+pom.xml.versionsBackup
+release.properties
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+app.log
+
+# Test reports
+surefire-reports/
+
+# Local config
+*.local.properties
+application-local.yml

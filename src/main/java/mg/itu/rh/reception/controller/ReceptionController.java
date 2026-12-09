@@ -63,7 +63,14 @@ public class ReceptionController {
     // ==================== NOUVELLE RÉCEPTION (depuis BC) ====================
 
     @GetMapping("/nouvelle")
-    public String nouvelleReceptionForm(@RequestParam("bc") Long idBc, Model model) {
+    public String nouvelleReceptionForm(@RequestParam(value = "bc", required = false) Long idBc, Model model) {
+        if (idBc == null) {
+            // Si pas de BC fourni, afficher un formulaire pour choisir le BC
+            model.addAttribute("choisirBc", true);
+            model.addAttribute("depots", getDepotsDepuisM5());
+            model.addAttribute("bls", getBlsMock()); // MOCK
+            return "reception/form";
+        }
         // TODO: Récupérer les lignes du BC depuis M2 (BonCommandeQueryPort)
         // Pour l'instant on simule
         List<LigneBcPourReception> lignesBc = getLignesBcDepuisM2(idBc);
@@ -71,6 +78,7 @@ public class ReceptionController {
         model.addAttribute("idBc", idBc);
         model.addAttribute("lignesBc", lignesBc);
         model.addAttribute("depots", getDepotsDepuisM5()); // TODO: M5
+        model.addAttribute("bls", getBlsMock()); // MOCK
 
         return "reception/form";
     }
@@ -262,6 +270,13 @@ public class ReceptionController {
 
     // ==================== RAPPROCHEMENT BC/BL/BR (Should) ====================
 
+    @GetMapping("/rapprochement")
+    public String rapprochementList(Model model) {
+        // Liste de tous les BR pour choisir lequel rapprocher
+        model.addAttribute("brList", brRepo.findAll(Sort.by("dateReception").descending()));
+        return "reception/rapprochement";
+    }
+
     @GetMapping("/{id}/rapprochement")
     public String rapprochement(@PathVariable Long id, Model model) {
         BonReception br = brRepo.findById(id)
@@ -276,6 +291,11 @@ public class ReceptionController {
 
     // ==================== ALERTES RETARD (Should) ====================
 
+    @GetMapping("/alertes")
+    public String alertesRetardAlias(Model model) {
+        return alertesRetard(model);
+    }
+
     @GetMapping("/alertes-retard")
     public String alertesRetard(Model model) {
         // TODO: BC ENVOYE/PARTIELLEMENT_RECU avec date_livraison_prevue dépassée et RAL > 0
@@ -289,17 +309,41 @@ public class ReceptionController {
     private List<LigneBcPourReception> getLignesBcDepuisM2(Long idBc) {
         // TODO: Appeler BonCommandeQueryPort de M2
         // Retourne : id_bc_ligne, article, quantite_commandee, quantite_deja_recue, quantite_restante
+        // MOCK pour test UI
+        if (idBc != null) {
+            return List.of(
+                new LigneBcPourReception(100L, "Article A - Réf 001", new BigDecimal("100"), BigDecimal.ZERO, new BigDecimal("100")),
+                new LigneBcPourReception(101L, "Article B - Réf 002", new BigDecimal("50"), BigDecimal.ZERO, new BigDecimal("50")),
+                new LigneBcPourReception(102L, "Article C - Réf 003", new BigDecimal("200"), new BigDecimal("30"), new BigDecimal("170"))
+            );
+        }
         return List.of();
+    }
+
+    private List<BlSimple> getBlsMock() {
+        // MOCK pour test UI - BL fournisseurs en attente de réception
+        return List.of(
+            new BlSimple(1L, "BL-FOURN-001", "Fournisseur Alpha", LocalDate.now().minusDays(2)),
+            new BlSimple(2L, "BL-FOURN-002", "Fournisseur Beta", LocalDate.now().minusDays(1)),
+            new BlSimple(3L, "BL-FOURN-003", "Fournisseur Gamma", LocalDate.now())
+        );
     }
 
     private List<DepotSimple> getDepotsDepuisM5() {
         // TODO: Appeler M5 pour liste dépôts type MAGASIN
-        return List.of();
+        // MOCK pour test UI
+        return List.of(
+            new DepotSimple(1L, "MAG-CENTRAL", "Magasin Central"),
+            new DepotSimple(2L, "MAG-SUD", "Magasin Sud"),
+            new DepotSimple(3L, "MAG-NORD", "Magasin Nord"),
+            new DepotSimple(4L, "DEPOT-PRINCIPAL", "Dépôt Principal")
+        );
     }
 
     // DTOs internes
     public record LigneBcPourReception(Long idBcLigne, String article, BigDecimal qteCommandee,
                                         BigDecimal qteDejaRecue, BigDecimal qteRestante) {}
+    public record BlSimple(Long id, String numeroBlFournisseur, String fournisseur, LocalDate dateLivraison) {}
     public record DepotSimple(Long id, String code, String libelle) {}
     public record ReceptionFiltres(Long bc, Long fournisseur, Long depot,
                                     StatutBonReception statut, LocalDate dateDebut, LocalDate dateFin) {}

@@ -1,11 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: mg.itu.rh.conge.service.CongesManagerWorkflowTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 4.361 s <<< FAILURE! -- in mg.itu.rh.conge.service.CongesManagerWorkflowTest
-mg.itu.rh.conge.service.CongesManagerWorkflowTest.planningEquipeAutoriseLeRoleRhSansEmployeAssocie -- Time elapsed: 0.007 s <<< ERROR!
-java.lang.Error: 
-Unresolved compilation problem: 
-	The method getFirst() is undefined for the type List<CongesService.TauxPresenceJour>
-
-	at mg.itu.rh.conge.service.CongesManagerWorkflowTest.planningEquipeAutoriseLeRoleRhSansEmployeAssocie(CongesManagerWorkflowTest.java:202)
-
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in mg.itu.rh.conge.service.CongesManagerWorkflowTest

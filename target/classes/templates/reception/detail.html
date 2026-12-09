@@ -1,14 +1,13 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: ~(::*)}">
-<head th:fragment="head">
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bon de réception')}">
     <title>BR [[${br.numero}]] – Gestion RH</title>
 </head>
 <body>
 <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<div th:replace="~{fragments/layout :: messages}"></div>
 
 <main id="contenu" class="rh-contenu">
-    <div th:replace="~{fragments/layout :: messages}"></div>
 
     <!-- En-tête BR -->
     <header class="rh-entete">

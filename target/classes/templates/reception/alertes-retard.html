@@ -1,14 +1,13 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: ~(::*)}">
-<head th:fragment="head">
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alertes retard livraison')}">
     <title>Alertes retard livraison – Gestion RH</title>
 </head>
 <body>
 <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<div th:replace="~{fragments/layout :: messages}"></div>
 
 <main id="contenu" class="rh-contenu">
-    <div th:replace="~{fragments/layout :: messages}"></div>
 
     <header class="rh-entete">
         <div th:replace="~{fragments/composants :: entetePage('Alertes retard de livraison', 'BC envoyés/partiellement reçus avec date prévue dépassée')}"></div>
