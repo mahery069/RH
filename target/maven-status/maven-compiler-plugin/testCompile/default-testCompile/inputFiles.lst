@@ -2,6 +2,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/conge/service/CongesSuggestionTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/temps/dto/PointageMobileRequestTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/recrutement/service/DecisionCandidatureServiceTest.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/achat/service/DemandeAchatServiceTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/assistant/service/AssistantContenuServiceTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/conge/service/JustificatifAbsenceServiceTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/contrat/service/AlerteFinContratServiceTest.java

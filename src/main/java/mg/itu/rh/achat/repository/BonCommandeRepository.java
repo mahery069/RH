@@ -12,4 +12,6 @@ public interface BonCommandeRepository extends JpaRepository<BonCommande, Long>,
     List<BonCommande> findByStatut(StatutBonCommande statut);
 
     List<BonCommande> findByStatutIn(List<StatutBonCommande> statuts);
+
+    List<BonCommande> findByDemandeAchatId(Long idDemande);
 }

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Détail bon de commande</title>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: entetePage('Détail bon de commande', 'Détail du BC ' + ${bc.reference})}"></div>
+    
+    <div class="container mt-4">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>Informations générales</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Référence :</strong> <span th:text="${bc.reference}"></span></p>
+                        <p><strong>Date commande :</strong> <span th:text="${#temporals.format(bc.dateCommande, 'dd/MM/yyyy')}"></span></p>
+                        <p><strong>Demande d'achat :</strong> <span th:text="${bc.demandeAchat?.reference}"></span></p>
+                        <p><strong>Fournisseur :</strong> <span th:text="${bc.fournisseur?.nom}"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Montant total :</strong> <span th:text="${bc.montantTotal} + ' Ar'"></span></p>
+                        <p>
+                            <strong>Statut :</strong>
+                            <span class="badge" 
+                                  th:classappend="${bc.statut.name() == 'ACCEPTE' ? 'bg-success' : 
+                                                  bc.statut.name() == 'ANNULE' || bc.statut.name() == 'REJETE' ? 'bg-danger' : 
+                                                  bc.statut.name() == 'TOTALEMENT_LIVRE' ? 'bg-primary' : 
+                                                  bc.statut.name() == 'PARTIELLEMENT_LIVRE' ? 'bg-info' : 'bg-warning'}"
+                                  th:text="${bc.statut}"></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>Lignes du bon de commande</h3>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Désignation</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Quantité livrée</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ligne : ${bc.lignes}">
+                            <td th:text="${ligne.designation}"></td>
+                            <td th:text="${ligne.quantite}"></td>
+                            <td th:text="${ligne.prixUnitaire} + ' Ar'"></td>
+                            <td th:text="${ligne.quantiteLivree}"></td>
+                            <td th:text="${ligne.prixUnitaire * ligne.quantite} + ' Ar'"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>Actions</h3>
+            </div>
+            <div class="card-body">
+                <div th:if="${bc.statut.name() == 'BROUILLON'}">
+                    <form th:action="@{/achats/bons-commande/{id}/envoyer(id=${bc.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-primary">Envoyer au fournisseur</button>
+                    </form>
+                    
+                    <form th:action="@{/achats/bons-commande/{id}/annuler(id=${bc.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Annuler</button>
+                    </form>
+                </div>
+                
+                <div th:if="${bc.statut.name() == 'ENVOYE'}">
+                    <form th:action="@{/achats/bons-commande/{id}/accepter(id=${bc.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-success">Accepter</button>
+                    </form>
+                    
+                    <form th:action="@{/achats/bons-commande/{id}/rejeter(id=${bc.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Rejeter</button>
+                    </form>
+                </div>
+                
+                <div th:if="${bc.statut.name() == 'ACCEPTE'}">
+                    <form th:action="@{/achats/bons-commande/{id}/livraison-partielle(id=${bc.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-info">Livraison partielle</button>
+                    </form>
+                    
+                    <form th:action="@{/achats/bons-commande/{id}/livraison-totale(id=${bc.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-primary">Livraison totale</button>
+                    </form>
+                    
+                    <form th:action="@{/achats/bons-commande/{id}/annuler(id=${bc.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Annuler</button>
+                    </form>
+                </div>
+                
+                <a th:href="@{/achats/bons-commande}" class="btn btn-secondary">Retour à la liste</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

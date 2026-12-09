@@ -20,6 +20,7 @@ mg/itu/rh/contrat/service/AlerteFinContratServiceTest.class
 mg/itu/rh/assistant/service/AssistantContenuServiceTest.class
 mg/itu/rh/assistant/service/FakeLlmClientTest.class
 mg/itu/rh/contrat/service/EmployeServiceTest.class
+mg/itu/rh/achat/service/DemandeAchatServiceTest.class
 mg/itu/rh/temps/service/TempsAdministrationServiceTest.class
 mg/itu/rh/assistant/service/OpenAiCompatibleLlmClientTest.class
 mg/itu/rh/conge/service/CongesAutomatisationJobTest.class

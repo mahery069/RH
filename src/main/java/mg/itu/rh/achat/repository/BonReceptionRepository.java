@@ -12,4 +12,6 @@ public interface BonReceptionRepository extends JpaRepository<BonReception, Long
     List<BonReception> findByStatut(StatutReception statut);
 
     List<BonReception> findByStatutIn(List<StatutReception> statuts);
+
+    List<BonReception> findByBonCommandeId(Long idBC);
 }

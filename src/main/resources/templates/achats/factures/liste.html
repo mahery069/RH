@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Factures</title>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: entetePage('Factures', 'Gestion des factures')}"></div>
+    
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1>Liste des factures</h1>
+        </div>
+        
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Date facture</th>
+                    <th>Bon de réception</th>
+                    <th>Montant TTC</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="facture : ${factures}">
+                    <td th:text="${facture.reference}"></td>
+                    <td th:text="${#temporals.format(facture.dateFacture, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${facture.bonReception?.reference}"></td>
+                    <td th:text="${facture.montantTTC} + ' Ar'"></td>
+                    <td>
+                        <span class="badge" 
+                              th:classappend="${facture.statut.name() == 'PAYEE' ? 'bg-success' : 
+                                              facture.statut.name() == 'VALIDEE' ? 'bg-primary' : 
+                                              facture.statut.name() == 'REJETEE' || facture.statut.name() == 'ANNULEE' ? 'bg-danger' : 'bg-warning'}"
+                              th:text="${facture.statut}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/achats/factures/{id}(id=${facture.id})}" class="btn btn-sm btn-info">Voir</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

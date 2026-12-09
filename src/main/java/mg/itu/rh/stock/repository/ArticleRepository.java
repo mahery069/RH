@@ -11,6 +11,8 @@ public interface ArticleRepository extends JpaRepository<Article, Long>, JpaSpec
 
     List<Article> findByEstMatierePremiere(boolean estMatierePremiere);
 
+    Article findByDesignation(String designation);
+
     @Query("SELECT a FROM Article a WHERE a.stockDisponible < a.seuilMinimum")
     List<Article> findArticlesEnRupture();
 
