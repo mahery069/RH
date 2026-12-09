@@ -33,6 +33,8 @@ public class SecurityConfig {
                 .requestMatchers("/approbation/email", "/approbation/email/**").permitAll() // WOW 1 : lien signe HMAC
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/journal/**").hasAnyRole("RH", "DIRECTION", "ADMIN")
+                .requestMatchers("/factures-fournisseur/**", "/paiements/**", "/echeancier/**")
+    .hasAnyRole("CHEF_COMPTABLE", "DIRECTEUR_FINANCIER", "CAISSIER", "ADMIN", "DIRECTION", "FINANCE")
                 .anyRequest().authenticated())
             .formLogin(f -> f
                 .loginPage("/login")

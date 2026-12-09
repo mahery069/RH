@@ -13,6 +13,11 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Facture fournisseur — package finance (Module 4).
+ * Entity name distinct pour cohabiter avec achat.model.Facture (même table pour l'instant).
+ * À terme : une seule source de vérité = finance.
+ */
 @Entity(name = "FactureFinance")
 @Table(name = "facture")
 @NoArgsConstructor
@@ -31,7 +36,7 @@ public class Facture extends AuditableEntity {
     private String numeroFactureFournisseur;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 30)
     private StatutFacture statut;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -84,16 +89,24 @@ public class Facture extends AuditableEntity {
 
     public void calculerTotaux() {
         montantHt = lignes.stream()
-            .map(l -> l.getPrixUnitaireHt().multiply(BigDecimal.valueOf(l.getQuantite())))
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
-        if (tauxTva != null) {
-            montantTva = montantHt.multiply(tauxTva).divide(BigDecimal.valueOf(100));
+                .map(l -> {
+                    if (l.getPrixUnitaireHt() == null || l.getQuantite() == null) return BigDecimal.ZERO;
+                    return l.getPrixUnitaireHt().multiply(BigDecimal.valueOf(l.getQuantite()));
+                })
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (tauxTva != null && montantHt != null) {
+            montantTva = montantHt.multiply(tauxTva).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
+        } else {
+            montantTva = BigDecimal.ZERO;
         }
-        montantTtc = montantHt.add(montantTva != null ? montantTva : BigDecimal.ZERO);
+        montantTtc = (montantHt != null ? montantHt : BigDecimal.ZERO)
+                .add(montantTva != null ? montantTva : BigDecimal.ZERO);
     }
 
     public BigDecimal getResteAPayer() {
-        return montantTtc.subtract(montantPaye);
+        BigDecimal ttc = montantTtc != null ? montantTtc : BigDecimal.ZERO;
+        BigDecimal paye = montantPaye != null ? montantPaye : BigDecimal.ZERO;
+        return ttc.subtract(paye).max(BigDecimal.ZERO);
     }
 }
