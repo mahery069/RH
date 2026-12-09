@@ -27,4 +27,11 @@ public interface FactureRepository extends JpaRepository<Facture, Long>, JpaSpec
     @Query("SELECT COALESCE(SUM(f.montantTtc - COALESCE(f.montantPaye, 0)), 0) FROM FactureFinance f "
             + "WHERE f.statut IN :statuts")
     java.math.BigDecimal sumMontantRestantByStatutIn(@Param("statuts") List<StatutFacture> statuts);
+
+    @Query("SELECT COALESCE(SUM(f.montantTtc - COALESCE(f.montantPaye, 0)), 0) FROM FactureFinance f "
+            + "WHERE f.dateEcheance = :date AND f.statut IN ('VALIDEE', 'PARTIELLEMENT_PAYEE')")
+    java.math.BigDecimal sumResteAPayerParDateEcheance(@Param("date") LocalDate date);
+
+    @Query("SELECT COALESCE(SUM(f.montantPaye), 0) FROM FactureFinance f")
+    java.math.BigDecimal sumTotalPaye();
 }
