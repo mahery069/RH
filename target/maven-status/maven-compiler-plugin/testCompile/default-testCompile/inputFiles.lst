@@ -9,6 +9,7 @@
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/assistant/service/FakeLlmClientTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/dashboard/service/DashboardServiceTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/temps/service/JetonQrServiceTest.java
+/home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/achat/web/ApprobationEmailControllerTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/conge/service/CalculCongeServiceTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/temps/service/TempsAdministrationServiceTest.java
 /home/gougoula/Documents/S5/Mr Tovo/RH/src/test/java/mg/itu/rh/dossier/service/HistoriqueEmployeServiceTest.java

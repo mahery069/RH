@@ -124,4 +124,31 @@ class ApprobationServiceTest {
 
         assertFalse(result);
     }
+
+    private RegleApprobation regle(int niveau, String role) {
+        RegleApprobation r = new RegleApprobation();
+        r.setTypeDocument("DA");
+        r.setNiveau(niveau);
+        r.setRoleRequis(role);
+        r.setCumulatif(true);
+        return r;
+    }
+
+    @Test
+    void da50000_unSeulNiveau() {
+        when(regleRepo.findByTypeDocumentAndMontant("DA", new BigDecimal("50000")))
+                .thenReturn(List.of(regle(1, "MANAGER")));
+        service.initialiserWorkflow("DA", 1L, new BigDecimal("50000"));
+        verify(approvalStepRepo, times(1)).save(any(ApprovalStep.class));
+    }
+
+    @Test
+    void da2M_troisNiveauxCumulatifs() {
+        when(regleRepo.findByTypeDocumentAndMontant("DA", new BigDecimal("2000000")))
+                .thenReturn(List.of(regle(1, "MANAGER"), regle(2, "DIRECTEUR_FINANCIER"), regle(3, "DIRECTION_GENERALE")));
+        service.initialiserWorkflow("DA", 1L, new BigDecimal("2000000"));
+        org.mockito.ArgumentCaptor<ApprovalStep> c = org.mockito.ArgumentCaptor.forClass(ApprovalStep.class);
+        verify(approvalStepRepo, times(3)).save(c.capture());
+        assertEquals(List.of(1, 2, 3), c.getAllValues().stream().map(ApprovalStep::getLevel).toList());
+    }
 }

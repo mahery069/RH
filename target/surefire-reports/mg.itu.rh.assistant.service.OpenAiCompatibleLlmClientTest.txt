@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: mg.itu.rh.assistant.service.OpenAiCompatibleLlmClientTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.291 s -- in mg.itu.rh.assistant.service.OpenAiCompatibleLlmClientTest

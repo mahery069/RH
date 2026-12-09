@@ -43,6 +43,9 @@ class DemandeAchatV2ServiceTest {
     @Mock private UtilisateurCourant courant;
     @Mock private StockQueryPort stockQuery;
     @Mock private DispatchService dispatchService;
+    @Mock private mg.itu.rh.socle.repository.UtilisateurRepository utilisateurRepo;
+    @Mock private mg.itu.rh.contrat.repository.EmployeRepository employeRepo;
+    @Mock private mg.itu.rh.conge.port.AbsencePort absencePort;
 
     @InjectMocks
     private DemandeAchatV2Service service;
@@ -242,5 +245,46 @@ class DemandeAchatV2ServiceTest {
     void annuler_dejaCommandee_refuse() {
         da.setStatut(DemandeAchatV2.Statut.COMMANDEE);
         assertThrows(IllegalStateException.class, () -> service.annuler(1L));
+    }
+
+    /** Hierarchie : demandeur (user 1, employe 11) -> chef (user 2, employe 12) -> N+2 (user 3, employe 13). */
+    private void hierarchie() {
+        ReflectionTestUtils.setField(service, "utilisateurRepo", utilisateurRepo);
+        ReflectionTestUtils.setField(service, "employeRepo", employeRepo);
+        ReflectionTestUtils.setField(service, "absencePort", absencePort);
+        long[][] liens = {{1, 11, 12}, {2, 12, 13}, {3, 13, 0}};
+        for (long[] l : liens) {
+            mg.itu.rh.socle.model.Utilisateur u = new mg.itu.rh.socle.model.Utilisateur();
+            u.setId(l[0]);
+            u.setIdEmploye(l[1]);
+            mg.itu.rh.contrat.model.Employe e = new mg.itu.rh.contrat.model.Employe();
+            e.setId(l[1]);
+            e.setManagerEmployeId(l[2] == 0 ? null : l[2]);
+            when(utilisateurRepo.findById(l[0])).thenReturn(Optional.of(u));
+            when(utilisateurRepo.findByIdEmploye(l[1])).thenReturn(Optional.of(u));
+            when(employeRepo.findById(l[1])).thenReturn(Optional.of(e));
+        }
+        da.setStatut(DemandeAchatV2.Statut.SOUMISE);
+        when(approbationService.getEtapeCourante("DA", 1L)).thenReturn(etape("MANAGER"));
+    }
+
+    @Test
+    void chefHierarchique_trouveViaManagerDeLEmploye() {
+        hierarchie();
+        assertEquals(2L, service.chefEffectif(da).idUtilisateur());
+        assertFalse(service.chefEffectif(da).delegue());
+        assertDoesNotThrow(() -> service.approuver(1L, 2L, "MANAGER", "OK"));
+        assertThrows(IllegalStateException.class, () -> service.approuver(1L, 3L, "MANAGER", "OK"));
+    }
+
+    @Test
+    void approbateurEnConge_delegationAuSuperieur() {
+        hierarchie();
+        when(absencePort.estAbsent(eq(12L), any())).thenReturn(true);
+
+        assertEquals(3L, service.chefEffectif(da).idUtilisateur());
+        assertTrue(service.chefEffectif(da).delegue());
+        assertThrows(IllegalStateException.class, () -> service.approuver(1L, 2L, "MANAGER", "OK"));
+        assertDoesNotThrow(() -> service.approuver(1L, 3L, "MANAGER", "OK"));
     }
 }

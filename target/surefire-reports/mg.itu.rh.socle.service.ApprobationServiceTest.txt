@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: mg.itu.rh.socle.service.ApprobationServiceTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.613 s -- in mg.itu.rh.socle.service.ApprobationServiceTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.447 s -- in mg.itu.rh.socle.service.ApprobationServiceTest

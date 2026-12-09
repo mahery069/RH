@@ -291,6 +291,7 @@ mg/itu/rh/embauche/service/PropositionExpirationJob.class
 mg/itu/rh/contrat/model/ModeleTache.class
 mg/itu/rh/besoin/service/DepartementService.class
 mg/itu/rh/conge/repository/RemplacantRepository.class
+mg/itu/rh/achat/service/DemandeAchatV2Service$Chef.class
 mg/itu/rh/conge/repository/SoldeCongeRepository.class
 mg/itu/rh/dossier/web/DossierController.class
 mg/itu/rh/besoin/web/DepartementController.class

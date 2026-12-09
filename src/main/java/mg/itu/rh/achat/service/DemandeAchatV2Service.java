@@ -66,6 +66,7 @@ public class DemandeAchatV2Service {
     @Autowired(required = false) private EmailService emailService;
     @Autowired(required = false) private JetonApprobationService jetons;
     @Autowired(required = false) private DaFluxService flux;
+    @Autowired(required = false) private mg.itu.rh.conge.port.AbsencePort absencePort;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl = "http://localhost:8080";
@@ -419,8 +420,16 @@ public class DemandeAchatV2Service {
             throw new IllegalStateException("Le créateur ne peut pas approuver sa propre demande");
         }
         approbationService.verifierDroitDecision(etape, idApprobateur, role, da.getIdDemandeur());
-        if (ROLE_CHEF.equals(etape.getRoleRequis()) && !"ADMIN".equals(role) && !estChefDe(idApprobateur, da)) {
-            throw new IllegalStateException("Seul le chef hiérarchique du demandeur valide ce niveau.");
+        if (ROLE_CHEF.equals(etape.getRoleRequis()) && !"ADMIN".equals(role)) {
+            Chef chef = chefEffectif(da);
+            if (chef != null && !chef.idUtilisateur().equals(idApprobateur)) {
+                throw new IllegalStateException("Seul le chef hiérarchique du demandeur valide ce niveau.");
+            }
+            if (chef != null && chef.delegue()) {
+                journaliser(da.getId(), "DELEGATION", da.getStatut(), da.getStatut(),
+                        "Chef hiérarchique absent (employé " + chef.idEmployeTitulaire()
+                                + ") : validation transmise à son supérieur");
+            }
         }
     }
 
@@ -429,18 +438,31 @@ public class DemandeAchatV2Service {
      * Si le demandeur n'a pas de manager connu, tout MANAGER peut valider.
      */
     boolean estChefDe(Long idUtilisateur, DemandeAchatV2 da) {
-        Long idChef = idChefUtilisateur(da);
-        return idChef == null || idChef.equals(idUtilisateur);
+        Chef chef = chefEffectif(da);
+        return chef == null || chef.idUtilisateur().equals(idUtilisateur);
     }
 
-    private Long idChefUtilisateur(DemandeAchatV2 da) {
+    /** Chef qui doit valider : titulaire, ou son superieur s'il est absent (AbsencePort) ; delegue=true dans ce cas. */
+    record Chef(Long idUtilisateur, boolean delegue, Long idEmployeTitulaire) {}
+
+    Chef chefEffectif(DemandeAchatV2 da) {
         if (utilisateurRepo == null || employeRepo == null || da.getIdDemandeur() == null) return null;
-        return utilisateurRepo.findById(da.getIdDemandeur())
+        Long idManager = utilisateurRepo.findById(da.getIdDemandeur())
                 .map(Utilisateur::getIdEmploye)
                 .flatMap(employeRepo::findById)
                 .map(Employe::getManagerEmployeId)
-                .flatMap(utilisateurRepo::findByIdEmploye)
-                .map(Utilisateur::getId)
+                .orElse(null);
+        if (idManager == null) return null;
+        Long titulaire = idManager;
+        LocalDate today = LocalDate.now();
+        for (int i = 0; i < 5 && absencePort != null && absencePort.estAbsent(idManager, today); i++) {
+            Long superieur = employeRepo.findById(idManager).map(Employe::getManagerEmployeId).orElse(null);
+            if (superieur == null) break;
+            idManager = superieur;
+        }
+        boolean delegue = !idManager.equals(titulaire);
+        return utilisateurRepo.findByIdEmploye(idManager)
+                .map(u -> new Chef(u.getId(), delegue, titulaire))
                 .orElse(null);
     }
 
@@ -521,7 +543,8 @@ public class DemandeAchatV2Service {
                 + etape.getLevel() + " (" + etape.getRoleRequis() + ")";
 
         List<Utilisateur> approbateurs = new ArrayList<>();
-        Long idChef = ROLE_CHEF.equals(etape.getRoleRequis()) ? idChefUtilisateur(da) : null;
+        Chef chefNotif = ROLE_CHEF.equals(etape.getRoleRequis()) ? chefEffectif(da) : null;
+        Long idChef = chefNotif == null ? null : chefNotif.idUtilisateur();
         if (idChef != null) {
             utilisateurRepo.findById(idChef).ifPresent(approbateurs::add);
         } else {
