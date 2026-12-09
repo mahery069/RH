@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Facture</title></head>
+<body>
+<main>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <h1 th:text="'Facture ' + ${facture.reference}"></h1>
+    <p>
+        N° fournisseur : <span th:text="${facture.numeroFactureFournisseur}"></span> ·
+        Date <span th:text="${facture.dateFacture}"></span> ·
+        Échéance <span th:text="${facture.dateEcheance}"></span>
+    </p>
+    <p>
+        HT <strong th:text="${facture.montantHt}"></strong> ·
+        TVA <strong th:text="${facture.montantTva}"></strong> ·
+        TTC <strong th:text="${facture.montantTtc}"></strong> ·
+        Payé <strong th:text="${facture.montantPaye}"></strong> ·
+        Reste <strong th:text="${facture.resteAPayer}"></strong>
+    </p>
+    <p>Statut : <span class="badge bg-secondary" th:text="${facture.statut}"></span></p>
+    <p th:if="${facture.motifBlocage}" class="text-danger" th:text="${facture.motifBlocage}"></p>
+
+    <h2 class="mt-4">Rapprochement 3 pièces (BC × Réception × Facture)</h2>
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+        <tr>
+            <th>Désignation</th>
+            <th class="text-end">Qté BC</th>
+            <th class="text-end">Prix BC</th>
+            <th class="text-end">Qté acceptée</th>
+            <th class="text-end">Qté facturée</th>
+            <th class="text-end">Prix facture</th>
+            <th>Feu</th>
+            <th>Message</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${lignesRapprochement}"
+            th:style="${l.feu == 'ROUGE' ? 'background:#f8d7da' : (l.feu == 'ORANGE' ? 'background:#fff3cd' : (l.feu == 'BLEU' ? 'background:#cfe2ff' : 'background:#d1e7dd'))}">
+            <td th:text="${l.designation}"></td>
+            <td class="text-end" th:text="${l.qteCommandee}"></td>
+            <td class="text-end" th:text="${l.prixCommande}"></td>
+            <td class="text-end" th:text="${l.qteAcceptee}"></td>
+            <td class="text-end" th:text="${l.qteFacturee}"></td>
+            <td class="text-end" th:text="${l.prixFacture}"></td>
+            <td><span class="badge" th:classappend="${l.feu == 'VERT' ? ' bg-success' : (l.feu == 'ROUGE' ? ' bg-danger' : (l.feu == 'ORANGE' ? ' bg-warning text-dark' : ' bg-primary'))}" th:text="${l.feu}"></span></td>
+            <td th:text="${l.message}"></td>
+            <td>
+                <form th:if="${l.feu == 'ROUGE' and !l.exceptionAutorisee}"
+                      th:action="@{/factures-fournisseur/{id}/exception(id=${facture.id})}" method="post" class="d-inline">
+                    <input type="hidden" name="idLigne" th:value="${l.idLigneFacture}"/>
+                    <input type="text" name="motif" placeholder="Motif" required class="form-control form-control-sm d-inline-block" style="width:140px"/>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Autoriser</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="mt-3">
+        <form th:action="@{/factures-fournisseur/{id}/rapprocher(id=${facture.id})}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-secondary">Relancer rapprochement</button>
+        </form>
+        <form th:action="@{/factures-fournisseur/{id}/valider(id=${facture.id})}" method="post" class="d-inline ms-2">
+            <button type="submit" class="btn btn-success" th:disabled="${aRouge}">Valider</button>
+        </form>
+        <a th:href="@{/paiements/nouveau(facture=${facture.id})}" class="btn btn-outline-primary ms-2">Payer</a>
+        <a th:href="@{/factures-fournisseur}" class="btn btn-link">Retour</a>
+    </div>
+</main>
+</body>
+</html>

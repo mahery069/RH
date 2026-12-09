@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Nouvelle facture</title></head>
+<body>
+<main>
+    <h1>Nouvelle facture fournisseur</h1>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <form th:action="@{/factures-fournisseur}" th:object="${form}" method="post">
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">N° facture fournisseur *</label>
+                <input type="text" class="form-control" th:field="*{numeroFactureFournisseur}" required/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">ID Fournisseur *</label>
+                <input type="number" class="form-control" th:field="*{idFournisseur}" required/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">ID Bon de commande</label>
+                <input type="number" class="form-control" th:field="*{idBonCommande}"/>
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Date facture *</label>
+                <input type="date" class="form-control" th:field="*{dateFacture}" required/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Date échéance</label>
+                <input type="date" class="form-control" th:field="*{dateEcheance}"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">TVA %</label>
+                <input type="number" step="0.01" class="form-control" th:field="*{tauxTva}"/>
+            </div>
+        </div>
+        <h3>Lignes</h3>
+        <div class="row mb-2" th:each="l,stat : *{lignes}">
+            <div class="col-md-4">
+                <input type="text" class="form-control" th:field="*{lignes[__${stat.index}__].designation}" placeholder="Désignation" required/>
+            </div>
+            <div class="col-md-2">
+                <input type="number" class="form-control" th:field="*{lignes[__${stat.index}__].quantite}" placeholder="Qté" required/>
+            </div>
+            <div class="col-md-2">
+                <input type="number" step="0.01" class="form-control" th:field="*{lignes[__${stat.index}__].prixUnitaireHt}" placeholder="Prix HT" required/>
+            </div>
+        </div>
+        <!-- Ligne vide si aucune pré-remplie -->
+        <div class="row mb-2" th:if="${#lists.isEmpty(form.lignes)}">
+            <div class="col-md-4"><input type="text" class="form-control" name="lignes[0].designation" placeholder="Désignation" required/></div>
+            <div class="col-md-2"><input type="number" class="form-control" name="lignes[0].quantite" placeholder="Qté" required/></div>
+            <div class="col-md-2"><input type="number" step="0.01" class="form-control" name="lignes[0].prixUnitaireHt" placeholder="Prix HT" required/></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <a th:href="@{/factures-fournisseur}" class="btn btn-link">Annuler</a>
+    </form>
+</main>
+</body>
+</html>
