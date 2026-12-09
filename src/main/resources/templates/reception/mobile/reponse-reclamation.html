@@ -1,0 +1,156 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réponse à la réclamation - Portail Fournisseur</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; min-height: 100vh; padding: 20px 0; }
+        .card { border-radius: 12px; border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .btn-lg { padding: 14px 28px; font-size: 1.1rem; }
+        .form-control, .form-select { border-radius: 8px; padding: 12px 16px; }
+        .form-control:focus, .form-select:focus { border-color: #0d6efd; box-shadow: 0 0 0 0.2rem rgba(13,110,253,.15); }
+        .reclamation-badge { font-size: 0.85rem; padding: 6px 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 64px; height: 64px;">
+                <i class="bi bi-chat-left-text" style="font-size: 1.8rem;"></i>
+            </div>
+            <h3 class="mb-1">Portail Fournisseur</h3>
+            <p class="text-muted mb-0">Réponse à la réclamation</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8">
+                <!-- Info réclamation -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light border-0">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Détails de la réclamation</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label text-muted small">N° Réclamation</label>
+                                <div class="fw-bold" th:text="${reclamation.numero}">REC-2026-0001</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label text-muted small">Type</label>
+                                <span class="badge bg-warning text-dark reclamation-badge" th:text="${reclamation.type.libelle}">Non-conformité</span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label text-muted small">Date</label>
+                                <div th:text="${#temporals.format(reclamation.dateReclamation, 'dd/MM/yyyy')}">15/01/2026</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label text-muted small">Quantité concernée</label>
+                                <div class="fw-bold text-primary" th:text="${#numbers.formatDecimal(reclamation.quantiteConcernee, 1, 'COMMA', 3, 'POINT')} + ' ' + 'KG'">100,000 KG</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-3 bg-light rounded">
+                            <label class="form-label text-muted small mb-1">Description</label>
+                            <div class="fw-medium" th:text="${reclamation.description}">Produits reçus en mauvais état...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulaire réponse -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light border-0">
+                        <h5 class="mb-0"><i class="bi bi-send me-2"></i>Votre réponse</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="reponseForm" th:action="@{/mobile/reception/reclamation/repondre}" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="token" th:value="${token}">
+
+                            <div class="mb-3">
+                                <label for="reponse" class="form-label required">Votre réponse *</label>
+                                <textarea class="form-control" id="reponse" name="reponse" rows="5" required
+                                    placeholder="Décrivez votre réponse à la réclamation (acceptation, proposition de remplacement, avoir, contestation, etc.)..."></textarea>
+                                <div class="form-text">Soyez précis dans votre réponse pour faciliter le traitement.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Pièces jointes (optionnel)</label>
+                                <input type="file" class="form-control" name="piecesJointes" multiple accept=".pdf,.png,.jpg,.jpeg">
+                                <div class="form-text">PDF, PNG, JPG - Max 5 Mo par fichier</div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="submit" class="btn btn-primary btn-lg px-4" id="submitBtn">
+                                    <i class="bi bi-send me-2"></i>Envoyer la réponse
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Info lien sécurisé -->
+                <div class="card border-warning">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-shield-lock text-warning me-2 mt-1" style="font-size: 1.2rem;"></i>
+                            <div class="small text-muted">
+                                <strong>Lien sécurisé :</strong> Ce formulaire est accessible via un lien unique et temporaire (valide 48h).
+                                Une fois votre réponse soumise, le lien devient invalide.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4 mb-3">
+            <small class="text-muted">&copy; 2026 - Système de Gestion RH/AVS</small>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Gestion soumission formulaire
+        document.getElementById('reponseForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            const formData = new FormData(this);
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Envoi...';
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Succès - afficher confirmation
+                    document.querySelector('.card:last-of-type').outerHTML = `
+                        <div class="card border-success">
+                            <div class="card-body text-center p-5">
+                                <div class="text-success mb-3" style="font-size: 4rem;"><i class="bi bi-check-circle"></i></div>
+                                <h4 class="text-success">Réponse envoyée !</h4>
+                                <p class="text-muted">Votre réponse pour la réclamation <strong>${data.reclamation}</strong> a bien été enregistrée.</p>
+                                <p class="text-muted small">Le lien d'accès est maintenant invalide.</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.message || 'Erreur lors de l\'envoi');
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-send me-2"></i>Envoyer la réponse';
+                alert('Erreur : ' + err.message);
+            }
+        });
+    </script>
+</body>
+</html>
