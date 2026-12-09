@@ -17,6 +17,8 @@ FROM (
 ) AS v(code, libelle, deduit_solde, auto_approbation, preavis_jours)
 WHERE NOT EXISTS (
     SELECT 1 FROM type_conge tc WHERE tc.code = v.code
+
+
 );
 
 -- 2) Types de contrat du projet

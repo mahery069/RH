@@ -199,7 +199,7 @@ class CongesManagerWorkflowTest {
         var presence = service.presenceEquipe(YearMonth.of(2026, 11));
 
         assertThat(presence).isNotEmpty();
-        assertThat(presence.getFirst().tauxPresence()).isEqualTo(100);
+        assertThat(presence.get(0).tauxPresence()).isEqualTo(100);
         verify(accessGuard).requireRole("EMPLOYE", "MANAGER", "RH", "ADMIN");
     }
 
