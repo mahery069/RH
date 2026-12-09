@@ -141,6 +141,7 @@ mg/itu/rh/dashboard/dto/DashboardMetrics.class
 mg/itu/rh/contrat/model/ModeleOnboarding.class
 mg/itu/rh/dossier/port/DossierAccessPort.class
 mg/itu/rh/contrat/model/Candidat.class
+mg/itu/rh/reception/model/BonCommandeLigneDto.class
 mg/itu/rh/besoin/dto/PosteFilter.class
 mg/itu/rh/contrat/model/TypeContrat.class
 mg/itu/rh/contrat/repository/ModeleOnboardingRepository.class
@@ -214,6 +215,7 @@ mg/itu/rh/socle/model/Notification.class
 mg/itu/rh/socle/service/DocumentService.class
 mg/itu/rh/socle/web/JournalController.class
 mg/itu/rh/embauche/repository/EmployeRepository.class
+mg/itu/rh/reception/model/BonCommandeDto.class
 mg/itu/rh/temps/model/RegimeTravail.class
 mg/itu/rh/embauche/service/PropositionExpirationJob.class
 mg/itu/rh/contrat/model/ModeleTache.class

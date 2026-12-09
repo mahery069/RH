@@ -1,0 +1,139 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: ~(::*)}">
+<head th:fragment="head">
+    <title>Réceptions – Gestion RH</title>
+</head>
+<body>
+<!-- Navigation -->
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="contenu" class="rh-contenu">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <!-- En-tête + actions -->
+    <header class="rh-entete">
+        <div th:replace="~{fragments/composants :: entetePage('Réceptions', 'Bon de réception / Bon de livraison')}"></div>
+        <div class="rh-entete__actions d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" th:href="@{/receptions/nouvelle(bc=${filtres.bc})}">
+                <i class="bi bi-plus-lg"></i> Nouvelle réception
+            </a>
+            <a class="btn btn-outline-secondary" th:href="@{/receptions/alertes-retard}">
+                <i class="bi bi-exclamation-triangle"></i> Alertes retard
+            </a>
+            <a class="btn btn-outline-secondary" th:href="@{/receptions/reclamations}">
+                <i class="bi bi-flag"></i> Réclamations
+            </a>
+        </div>
+    </header>
+
+    <!-- Filtres -->
+    <form class="rh-filtres card card-body mb-3" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="bc">N° BC</label>
+                <input type="number" class="form-control" id="bc" name="bc" th:value="${filtres.bc}" placeholder="Rechercher par BC" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="fournisseur">Fournisseur</label>
+                <input type="number" class="form-control" id="fournisseur" name="fournisseur" th:value="${filtres.fournisseur}" placeholder="ID fournisseur" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="depot">Dépôt</label>
+                <input type="number" class="form-control" id="depot" name="depot" th:value="${filtres.depot}" placeholder="ID dépôt" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="statut">Statut</label>
+                <select class="form-select" id="statut" name="statut">
+                    <option value="">Tous</option>
+                    <option th:each="s : ${statuts}" th:value="${s}" th:selected="${s == filtres.statut}" th:text="${s}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="dateDebut">Du</label>
+                <input type="date" class="form-control" id="dateDebut" name="dateDebut" th:value="${filtres.dateDebut}" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="dateFin">Au</label>
+                <input type="date" class="form-control" id="dateFin" name="dateFin" th:value="${filtres.dateFin}" />
+            </div>
+            <div class="col-md-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filtrer</button>
+                <a class="btn btn-outline-secondary" th:href="@{/receptions}"><i class="bi bi-x-lg"></i> Réinitialiser</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Tableau -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>N° BR</th>
+                        <th>Date réception</th>
+                        <th>Dépôt</th>
+                        <th>BC</th>
+                        <th>BL fournisseur</th>
+                        <th>Réceptionnaire</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="br : ${brPage.content}">
+                        <td><strong th:text="${br.numero}">BR-2026-0001</strong></td>
+                        <td th:text="${#temporals.format(br.dateReception, 'dd/MM/yyyy')}">15/01/2026</td>
+                        <td><span class="text-muted" th:text="${br.idDepot}">Dépôt #1</span></td>
+                        <td><span class="text-muted" th:text="'BC-' + ${br.idBc}">BC-123</span></td>
+                        <td>
+                            <span th:if="${br.bonLivraison != null}" th:text="${br.bonLivraison.numeroBlFournisseur}">BL-001</span>
+                            <span th:unless="${br.bonLivraison != null}" class="text-muted">—</span>
+                        </td>
+                        <td><span class="text-muted" th:text="${br.idReceptionnaire}">User #5</span></td>
+                        <td><span th:replace="~{fragments/composants :: statut(${br.statut})}"></span></td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a class="btn btn-outline-primary" th:href="@{/receptions/{id}/br(id=${br.id})}" title="Détail">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a th:if="${br.statut == 'BROUILLON'}" class="btn btn-outline-success" th:href="@{/receptions/{id}/br(id=${br.id})}" title="Saisir quantités">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a th:if="${br.statut == 'BROUILLON'}" class="btn btn-outline-danger" th:href="@{/receptions/{id}/rapprochement(id=${br.id})}" title="Rapprochement">
+                                    <i class="bi bi-arrow-left-right"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${brPage.empty}">
+                        <td colspan="8" class="text-center py-4 text-muted">Aucune réception trouvée</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <nav th:if="${brPage.totalPages > 1}" aria-label="Pagination" class="p-3">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item" th:classappend="${brPage.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/receptions(page=0, size=${brPage.size}, bc=${filtres.bc}, fournisseur=${filtres.fournisseur}, depot=${filtres.depot}, statut=${filtres.statut}, dateDebut=${filtres.dateDebut}, dateFin=${filtres.dateFin})}">« Premier</a>
+                    </li>
+                    <li class="page-item" th:classappend="${brPage.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/receptions(page=${brPage.number-1}, size=${brPage.size}, bc=${filtres.bc}, fournisseur=${filtres.fournisseur}, depot=${filtres.depot}, statut=${filtres.statut}, dateDebut=${filtres.dateDebut}, dateFin=${filtres.dateFin})}">‹ Précédent</a>
+                    </li>
+                    <li class="page-item disabled"><span class="page-link" th:text="${brPage.number + 1} + ' / ' + ${brPage.totalPages}">1 / 5</span></li>
+                    <li class="page-item" th:classappend="${brPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/receptions(page=${brPage.number+1}, size=${brPage.size}, bc=${filtres.bc}, fournisseur=${filtres.fournisseur}, depot=${filtres.depot}, statut=${filtres.statut}, dateDebut=${filtres.dateDebut}, dateFin=${filtres.dateFin})}">Suivant ›</a>
+                    </li>
+                    <li class="page-item" th:classappend="${brPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/receptions(page=${brPage.totalPages-1}, size=${brPage.size}, bc=${filtres.bc}, fournisseur=${filtres.fournisseur}, depot=${filtres.depot}, statut=${filtres.statut}, dateDebut=${filtres.dateDebut}, dateFin=${filtres.dateFin})}">Dernier »</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</main>
+</body>
+</html>

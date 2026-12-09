@@ -1,0 +1,65 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: ~(::*)}">
+<head th:fragment="head">
+    <title>Retour [[${retour.numero}]] – Gestion RH</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="contenu" class="rh-contenu">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+                <div th:replace="~{fragments/composants :: entetePage('Bon de retour ' + ${retour.numero}, 'BR ' + ${retour.bonReception?.numero} + ' • Fournisseur #' + ${retour.idFournisseur})}"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-secondary" th:href="@{/receptions}"><i class="bi bi-arrow-left"></i> Liste réceptions</a>
+                <form th:if="${peutValider}" th:action="@{/receptions/retours/{id}/valider(id=${retour.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-success" onclick="return confirm('Valider ce retour ? Sortie stock si produits déjà entrés.')">
+                        <i class="bi bi-check2-circle"></i> Valider le retour
+                    </button>
+                </form>
+                <a th:if="${retour.statut == 'VALIDE'}" class="btn btn-outline-info" th:href="@{/avoirs-fournisseur/nouveau(retour=${retour.id})}"><i class="bi bi-file-earmark-minus"></i> Créer avoir</a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-3"><strong>Date retour :</strong> <span th:text="${#temporals.format(retour.dateRetour, 'dd/MM/yyyy')}">15/01/2026</span></div>
+            <div class="col-md-3"><strong>Motif :</strong> <span th:text="${retour.motif}">MAUVAIS_ETAT</span></div>
+            <div class="col-md-3"><strong>Avoir attendu :</strong> <span th:text="${retour.avoirAttendu} ? 'Oui' : 'Non'">Oui</span></div>
+            <div class="col-md-3"><strong>Statut :</strong> <span th:replace="~{fragments/composants :: statutGrand(${retour.statut})}"></span></div>
+        </div>
+    </header>
+
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Ligne BC</th>
+                <th>Article</th>
+                <th class="text-center">Quantité</th>
+                <th>Motif</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="l : ${lignes}">
+                <td><strong th:text="${l.idBcLigne}">1</strong></td>
+                <td>Article (TODO: M5)</td>
+                <td class="text-center" th:text="${#numbers.formatDecimal(l.quantite, 1, 'COMMA', 3, 'POINT')}">10,000</td>
+                <td><span th:replace="~{fragments/composants :: statut(${l.motif})}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="alert alert-info" role="note">
+        <i class="bi bi-info-circle"></i> Ce bon de retour génère une <strong>sortie de stock</strong> (type RETOUR_FOURNISSEUR) via M5
+        si les produits avaient déjà été entrés lors de la validation du BR.
+        Un <strong>avoir fournisseur</strong> est attendu (<span th:text="${retour.avoirAttendu} ? 'Oui' : 'Non'">Oui</span>).
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: ~(::*)}">
+<head th:fragment="head">
+    <title>Nouvelle réception – Gestion RH</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="contenu" class="rh-contenu">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div th:replace="~{fragments/composants :: entetePage('Nouvelle réception', 'BC #' + ${idBc})}"></div>
+        <a class="btn btn-outline-secondary" th:href="@{/receptions}"><i class="bi bi-arrow-left"></i> Retour</a>
+    </header>
+
+    <form th:action="@{/receptions/nouvelle(bc=${idBc})}" method="post" class="card">
+        <div class="card-body">
+            <!-- Étape 1 : Saisie BL Fournisseur -->
+            <fieldset class="mb-4">
+                <legend class="h5 mb-3"><i class="bi bi-truck"></i> 1. Bon de livraison fournisseur</legend>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="idBl">BL existant *</label>
+                        <select class="form-select" id="idBl" name="idBl" required>
+                            <option value="">-- Choisir un BL --</option>
+                            <!-- TODO: Lister les BL du BC non encore utilisés -->
+                        </select>
+                        <div class="form-text">Ou créer un nouveau BL ci-dessous</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="numeroBlFournisseur">N° BL fournisseur</label>
+                        <input type="text" class="form-control" id="numeroBlFournisseur" name="numeroBlFournisseur" maxlength="60" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="dateLivraison">Date livraison *</label>
+                        <input type="date" class="form-control" id="dateLivraison" name="dateLivraison" required th:value="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="livreurNom">Livreur</label>
+                        <input type="text" class="form-control" id="livreurNom" name="livreurNom" maxlength="150" />
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Étape 2 : Choix du dépôt -->
+            <fieldset class="mb-4">
+                <legend class="h5 mb-3"><i class="bi bi-building"></i> 2. Dépôt de réception</legend>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="depot">Dépôt *</label>
+                        <select class="form-select" id="depot" name="depot" required>
+                            <option value="">-- Choisir --</option>
+                            <option th:each="d : ${depots}" th:value="${d.id}" th:text="${d.code} + ' - ' + ${d.libelle}"></option>
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Étape 3 : Lignes de réception (quantités) -->
+            <fieldset class="mb-4">
+                <legend class="h5 mb-3"><i class="bi bi-list-check"></i> 3. Quantités reçues par ligne</legend>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Ligne BC</th>
+                            <th>Article</th>
+                            <th>Qté commandée</th>
+                            <th>Qté déjà reçue</th>
+                            <th>Qté restante</th>
+                            <th class="text-center">Qté livrée (BL)</th>
+                            <th class="text-center">Acceptée</th>
+                            <th class="text-center">Refusée</th>
+                            <th class="text-center">Quarantaine</th>
+                            <th class="text-center">Surplus</th>
+                            <th>Lot / Péremption</th>
+                            <th>Motif écart</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ligne, iter : ${lignesBc}">
+                            <td><strong th:text="${ligne.idBcLigne}">1</strong></td>
+                            <td th:text="${ligne.article}">Farine T55</td>
+                            <td th:text="${#numbers.formatDecimal(ligne.qteCommandee, 1, 'COMMA', 3, 'POINT')}">500,000</td>
+                            <td th:text="${#numbers.formatDecimal(ligne.qteDejaRecue, 1, 'COMMA', 3, 'POINT')}">0,000</td>
+                            <td th:text="${#numbers.formatDecimal(ligne.qteRestante, 1, 'COMMA', 3, 'POINT')}" class="fw-bold text-primary">500,000</td>
+                            <td><input type="number" step="0.001" class="form-control form-control-sm text-end" name="lignes[${iter.index}].qteLivree" th:value="${ligne.qteRestante}" required /></td>
+                            <td><input type="number" step="0.001" class="form-control form-control-sm text-end qte-acceptee" name="lignes[${iter.index}].qteAcceptee" value="0" /></td>
+                            <td><input type="number" step="0.001" class="form-control form-control-sm text-end qte-refusee" name="lignes[${iter.index}].qteRefusee" value="0" /></td>
+                            <td><input type="number" step="0.001" class="form-control form-control-sm text-end qte-quarantaine" name="lignes[${iter.index}].qteQuarantaine" value="0" /></td>
+                            <td><input type="number" step="0.001" class="form-control form-control-sm text-end qte-surplus" name="lignes[${iter.index}].qteSurplus" value="0" /></td>
+                            <td>
+                                <div class="row g-1">
+                                    <div class="col-6"><input type="text" class="form-control form-control-sm" name="lignes[${iter.index}].lot" placeholder="Lot" /></div>
+                                    <div class="col-6"><input type="date" class="form-control form-control-sm" name="lignes[${iter.index}].datePeremption" placeholder="Péremption" /></div>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-control form-control-sm" name="lignes[${iter.index}].motifEcart" placeholder="Obligatoire si écart" /></td>
+                            <input type="hidden" name="lignes[${iter.index}].idBcLigne" th:value="${ligne.idBcLigne}" />
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-text">
+                    <i class="bi bi-info-circle"></i> La somme (Acceptée + Refusée + Quarantaine + Surplus) doit être égale à la Qté livrée.
+                    Tout écart (refus/quarantaine/surplus) exige un motif.
+                </div>
+            </fieldset>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Créer le BR (brouillon)</button>
+                <a class="btn btn-outline-secondary" th:href="@{/receptions}">Annuler</a>
+            </div>
+        </div>
+    </form>
+</main>
+
+<script th:inline="javascript">
+    /* Auto-calcul : quand on change qteLivree, on met qteAcceptee = qteLivree par défaut */
+    document.querySelectorAll('input[name$="qteLivree"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const row = this.closest('tr');
+            const livree = parseFloat(this.value) || 0;
+            row.querySelector('.qte-acceptee').value = livree.toFixed(3);
+            row.querySelector('.qte-refusee').value = 0;
+            row.querySelector('.qte-quarantaine').value = 0;
+            row.querySelector('.qte-surplus').value = 0;
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: ~(::*)}">
+<head th:fragment="head">
+    <title>Nouveau bon de retour – Gestion RH</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="contenu" class="rh-contenu">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="rh-entete">
+        <div th:replace="~{fragments/composants :: entetePage('Bon de retour', 'Depuis BR ' + ${br.numero})}"></div>
+        <a class="btn btn-outline-secondary" th:href="@{/receptions/{id}/br(id=${br.id})}"><i class="bi bi-arrow-left"></i> Retour au BR</a>
+    </header>
+
+    <form th:action="@{/receptions/retours/nouveau}" method="post" class="card">
+        <input type="hidden" name="br" th:value="${br.id}" />
+        <div class="card-body">
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="fournisseur">Fournisseur</label>
+                    <input type="text" class="form-control" id="fournisseur" value="À récupérer depuis BC" disabled />
+                    <input type="hidden" name="fournisseur" value="1" /> <!-- TODO: id réel -->
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="dateRetour">Date retour *</label>
+                    <input type="date" class="form-control" id="dateRetour" name="dateRetour" required th:value="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="motifGlobal">Motif principal</label>
+                    <select class="form-select" id="motifGlobal" name="motifGlobal" required>
+                        <option value="">-- Choisir --</option>
+                        <option th:each="m : ${motifs}" th:value="${m}" th:text="${m}">MAUVAIS_ETAT</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Ligne BR</th>
+                        <th>Article</th>
+                        <th>Qté acceptée (BR)</th>
+                        <th>Qté refusée (BR)</th>
+                        <th class="text-center">Qté à retourner *</th>
+                        <th>Motif ligne *</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="l, iter : ${lignes}">
+                        <input type="hidden" name="lignes[${iter.index}].idLigneBr" th:value="${l.id}" />
+                        <td><strong th:text="${l.id}">1</strong></td>
+                        <td>Article (TODO)</td>
+                        <td th:text="${#numbers.formatDecimal(l.qteAcceptee, 1, 'COMMA', 3, 'POINT')}">480,000</td>
+                        <td th:text="${#numbers.formatDecimal(l.qteRefusee, 1, 'COMMA', 3, 'POINT')}">10,000</td>
+                        <td>
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" name="quantites" th:max="${l.qteRefusee + l.qteSurplus}" min="0.001" required />
+                        </td>
+                        <td>
+                            <select class="form-select form-select-sm" name="motifs" required>
+                                <option value="">--</option>
+                                <option th:each="m : ${motifs}" th:value="${m}" th:text="${m}">MAUVAIS_ETAT</option>
+                            </select>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Créer le bon de retour</button>
+                <a class="btn btn-outline-secondary" th:href="@{/receptions/{id}/br(id=${br.id})}">Annuler</a>
+            </div>
+        </div>
+    </form>
+</main>
+</body>
+</html>
