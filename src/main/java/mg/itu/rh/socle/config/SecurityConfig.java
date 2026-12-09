@@ -30,7 +30,14 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/css/**", "/js/**", "/icons/**",
                         "/manifest.webmanifest", "/service-worker.js", "/error").permitAll()
                 .requestMatchers("/carrieres/**").permitAll()          // page publique du module 2
-                .requestMatchers("/approbation/email", "/approbation/email/**").permitAll() // WOW 1 : lien signe HMAC
+                // AVS Module 3 - Mobile reception (PWA) - accessible via token
+                .requestMatchers("/mobile/reception/**").permitAll()
+                // AVS Module 1-5 - Rôles ACHETEUR, MAGASINIER, CHEF_MAGASIN, etc.
+                .requestMatchers("/receptions/**").hasAnyRole("ACHETEUR", "MAGASINIER", "CHEF_MAGASIN", "RESPONSABLE_ACHATS", "CHEF_COMPTABLE", "DIRECTION", "ADMIN")
+                .requestMatchers("/bon-livraison/**").hasAnyRole("MAGASINIER", "CHEF_MAGASIN", "ACHETEUR", "RESPONSABLE_ACHATS", "ADMIN")
+                .requestMatchers("/bon-retour/**").hasAnyRole("MAGASINIER", "CHEF_MAGASIN", "ACHETEUR", "RESPONSABLE_ACHATS", "CHEF_COMPTABLE", "ADMIN")
+                .requestMatchers("/reclamations/**").hasAnyRole("ACHETEUR", "MAGASINIER", "CHEF_MAGASIN", "RESPONSABLE_ACHATS", "CHEF_COMPTABLE", "QUALITE", "DIRECTION", "ADMIN")
+                .requestMatchers("/rapprochement/**").hasAnyRole("CHEF_COMPTABLE", "COMPTABLE", "ACHETEUR", "RESPONSABLE_ACHATS", "DIRECTION", "ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/journal/**").hasAnyRole("RH", "DIRECTION", "ADMIN")
                 .anyRequest().authenticated())
@@ -40,7 +47,7 @@ public class SecurityConfig {
                 .permitAll())
             .exceptionHandling(e -> e
                 .authenticationEntryPoint(new ApiAuthenticationEntryPoint()))
-            .csrf(c -> c.ignoringRequestMatchers("/temps/api/**"))
+            .csrf(c -> c.ignoringRequestMatchers("/temps/api/**", "/mobile/reception/**"))
             .logout(l -> l.logoutSuccessUrl("/login?logout"));
         return http.build();
     }
