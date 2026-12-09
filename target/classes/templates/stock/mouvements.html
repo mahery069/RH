@@ -1,0 +1,139 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Mouvements de stock')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <header class="rh-entete">
+        <div><p class="text-uppercase small fw-semibold mb-1">Gestion des stocks</p>
+            <h1>Mouvements de stock</h1>
+            <p class="rh-entete__sous-titre">Les écritures sont immuables et toujours reliées à une opération tracée.</p></div>
+    </header>
+
+    <div class="row g-4 mb-4">
+        <section class="col-12 col-xl-7">
+            <div class="rh-panneau h-100">
+                <h2 class="h4">Enregistrer une opération</h2>
+                <p class="small text-muted">Une réception d’achat doit être validée par M3. Les ajustements et sorties sont enregistrés avec leur motif.</p>
+                <form method="post" th:action="@{/stock/mouvements}" th:object="${mouvementForm}" class="row g-3">
+                    <div class="col-md-6"><label class="form-label" for="mvt-article">Article *</label>
+                        <select class="form-select" th:field="*{articleId}" id="mvt-article" required>
+                            <option value="">Choisir un article</option><option th:each="a : ${articles}" th:value="${a.id}" th:text="${a.code + ' — ' + a.libelle}"></option>
+                        </select></div>
+                    <div class="col-md-6"><label class="form-label" for="mvt-depot">Dépôt *</label>
+                        <select class="form-select" th:field="*{depotId}" id="mvt-depot" required>
+                            <option value="">Choisir un dépôt</option><option th:each="d : ${depots}" th:if="${d.type != 'QUARANTAINE'}" th:value="${d.id}" th:text="${d.libelle}"></option>
+                        </select></div>
+                    <div class="col-md-6"><label class="form-label" for="mvt-type">Opération *</label>
+                        <select class="form-select" th:field="*{type}" id="mvt-type" required>
+                            <option value="SORTIE_SERVICE">Sortie vers un service</option>
+                            <option value="RETOUR_FOURNISSEUR">Retour fournisseur</option>
+                            <option value="RETOUR_CLIENT">Retour client</option>
+                            <option value="REBUT">Rebut</option>
+                            <option value="AJUSTEMENT">Ajustement motivé</option>
+                        </select></div>
+                    <div class="col-md-6"><label class="form-label" for="mvt-sens">Sens d’ajustement</label>
+                        <select class="form-select" th:field="*{sens}" id="mvt-sens">
+                            <option value="SORTIE">Sortie</option><option value="ENTREE">Entrée</option>
+                        </select><div class="form-text">Utilisé uniquement pour un ajustement.</div></div>
+                    <div class="col-md-4"><label class="form-label" for="mvt-qte">Quantité *</label>
+                        <input class="form-control" th:field="*{quantite}" id="mvt-qte" type="number" min="0.001" step="0.001" required></div>
+                    <div class="col-md-4"><label class="form-label" for="mvt-cout">Coût unitaire (Ar)</label>
+                        <input class="form-control" th:field="*{coutUnitaire}" id="mvt-cout" type="number" min="0" step="0.01"></div>
+                    <div class="col-md-4"><label class="form-label" for="mvt-lot">Lot</label>
+                        <input class="form-control" th:field="*{lot}" id="mvt-lot" maxlength="100"></div>
+                    <div class="col-md-6"><label class="form-label" for="mvt-peremption">Date de péremption</label>
+                        <input class="form-control" th:field="*{datePeremption}" id="mvt-peremption" type="date"></div>
+                    <div class="col-md-6"><label class="form-label" for="mvt-motif">Motif / référence *</label>
+                        <input class="form-control" th:field="*{motif}" id="mvt-motif" maxlength="1000" required></div>
+                    <div class="col-12"><button class="btn btn-primary" type="submit">Enregistrer le mouvement</button></div>
+                </form>
+            </div>
+        </section>
+        <section class="col-12 col-xl-5">
+            <div class="rh-panneau h-100">
+                <h2 class="h4">Transférer entre dépôts</h2>
+                <p class="small text-muted">Le système crée les deux écritures liées au transfert dans la même transaction.</p>
+                <form method="post" th:action="@{/stock/mouvements/transfert}" th:object="${transfertForm}" class="row g-3">
+                    <div class="col-12"><label class="form-label" for="tr-article">Article *</label>
+                        <select class="form-select" th:field="*{articleId}" id="tr-article" required>
+                            <option value="">Choisir un article</option><option th:each="a : ${articles}" th:value="${a.id}" th:text="${a.code + ' — ' + a.libelle}"></option>
+                        </select></div>
+                    <div class="col-6"><label class="form-label" for="tr-source">Dépôt source *</label>
+                        <select class="form-select" th:field="*{depotSourceId}" id="tr-source" required>
+                            <option value="">Source</option><option th:each="d : ${depots}" th:if="${d.type != 'QUARANTAINE'}" th:value="${d.id}" th:text="${d.libelle}"></option>
+                        </select></div>
+                    <div class="col-6"><label class="form-label" for="tr-cible">Dépôt cible *</label>
+                        <select class="form-select" th:field="*{depotCibleId}" id="tr-cible" required>
+                            <option value="">Destination</option><option th:each="d : ${depots}" th:if="${d.type != 'QUARANTAINE'}" th:value="${d.id}" th:text="${d.libelle}"></option>
+                        </select></div>
+                    <div class="col-6"><label class="form-label" for="tr-qte">Quantité *</label>
+                        <input class="form-control" th:field="*{quantite}" id="tr-qte" type="number" min="0.001" step="0.001" required></div>
+                    <div class="col-6"><label class="form-label" for="tr-lot">Lot</label>
+                        <input class="form-control" th:field="*{lot}" id="tr-lot" maxlength="100"></div>
+                    <div class="col-12"><label class="form-label" for="tr-motif">Motif *</label>
+                        <input class="form-control" th:field="*{motif}" id="tr-motif" maxlength="500" required></div>
+                    <div class="col-12"><button class="btn btn-outline-primary" type="submit">Valider le transfert</button></div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <section class="rh-panneau mb-4" th:if="${peutApprouver and !#lists.isEmpty(operationsEnAttente)}">
+        <h2 class="h4">Ajustements et rebuts à approuver</h2>
+        <p class="small text-muted">Au-delà du seuil paramétré, l’opération reste sans effet sur le stock avant la décision d’un autre responsable.</p>
+        <div class="rh-tableau"><table class="table table-hover align-middle">
+            <caption class="visually-hidden">Ajustements en attente d'approbation</caption>
+            <thead><tr><th>Référence</th><th>Article / dépôt</th><th>Type</th><th class="text-end">Quantité</th><th>Demandeur / motif</th><th>Décision</th></tr></thead>
+            <tbody><tr th:each="op : ${operationsEnAttente}">
+                <th scope="row" th:text="${op.reference}">OP-123</th>
+                <td><span th:text="${op.code + ' — ' + op.article}">FAR001 — Farine</span><br><span class="small text-muted" th:text="${op.depot}">Magasin</span></td>
+                <td th:text="${op.type}">AJUSTEMENT</td>
+                <td class="text-end" th:text="${op.sens + ' ' + #numbers.formatDecimal(op.quantite, 1, 3)}">SORTIE 5</td>
+                <td><span th:text="${op.demandeur}">magasinier</span><br><span class="small text-muted" th:text="${op.motif}">Casse</span></td>
+                <td><form method="post" th:action="@{/stock/mouvements/{id}/decision(id=${op.id})}" class="d-flex flex-wrap gap-2">
+                    <label class="visually-hidden" th:for="'decision-' + ${op.id}">Décision</label>
+                    <select class="form-select form-select-sm" name="approuver" th:id="'decision-' + ${op.id}">
+                        <option value="true">Approuver</option><option value="false">Rejeter</option></select>
+                    <label class="visually-hidden" th:for="'motif-decision-' + ${op.id}">Motif de la décision</label>
+                    <input class="form-control form-control-sm" name="motif" th:id="'motif-decision-' + ${op.id}" placeholder="Motif de décision" required>
+                    <button class="btn btn-sm btn-primary" type="submit">Confirmer</button>
+                </form></td>
+            </tr></tbody>
+        </table></div>
+    </section>
+
+    <section class="rh-panneau">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h4 mb-0">Historique récent</h2>
+            <form method="get" th:action="@{/stock/mouvements}" class="d-flex flex-wrap gap-2">
+                <label class="visually-hidden" for="filtre-article">Article</label>
+                <select class="form-select" name="articleId" id="filtre-article">
+                    <option value="">Tous les articles</option><option th:each="a : ${articles}" th:value="${a.id}" th:text="${a.libelle}" th:selected="${a.id == articleId}"></option>
+                </select>
+                <label class="visually-hidden" for="filtre-depot">Dépôt</label>
+                <select class="form-select" name="depotId" id="filtre-depot">
+                    <option value="">Tous les dépôts</option><option th:each="d : ${depots}" th:value="${d.id}" th:text="${d.libelle}" th:selected="${d.id == depotId}"></option>
+                </select>
+                <button class="btn btn-outline-secondary" type="submit">Filtrer</button>
+            </form>
+        </div>
+        <div class="rh-tableau" th:unless="${#lists.isEmpty(mouvements)}">
+            <table class="table table-hover align-middle">
+                <caption class="visually-hidden">Historique des mouvements de stock</caption>
+                <thead><tr><th>Date</th><th>Article</th><th>Dépôt</th><th>Type</th><th>Lot</th><th>Document</th><th class="text-end">Quantité</th></tr></thead>
+                <tbody><tr th:each="m : ${mouvements}">
+                    <td th:text="${#temporals.format(m.date, 'dd/MM/yyyy HH:mm')}">09/12/2026</td>
+                    <td th:text="${m.article}">Farine T55</td><td th:text="${m.depot}">Magasin</td>
+                    <td th:text="${m.type}">SORTIE_SERVICE</td><td th:text="${m.lot ?: '—'}">LOT001</td>
+                    <td th:text="${m.documentType + ' #' + m.documentId}">OPERATION_STOCK #1</td>
+                    <td class="text-end" th:text="${m.sens == 'ENTREE' ? '+' : '−'} + ${#numbers.formatDecimal(m.quantite, 1, 3)}">−20</td>
+                </tr></tbody>
+            </table>
+        </div>
+        <p class="text-muted mb-0" th:if="${#lists.isEmpty(mouvements)}">Aucun mouvement enregistré.</p>
+    </section>
+</main>
+</body>
+</html>

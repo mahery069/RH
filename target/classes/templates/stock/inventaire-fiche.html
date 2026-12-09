@@ -1,0 +1,88 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Détail inventaire')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <header class="rh-entete">
+        <div><p class="text-uppercase small fw-semibold mb-1">Inventaire · <span th:text="${inventaire.depot}">Magasin</span></p>
+            <h1 th:text="${inventaire.numero}">INV001</h1>
+            <p class="rh-entete__sous-titre"><span th:text="${inventaire.type}">TOTAL</span> · Statut :
+                <strong th:text="${inventaire.statut}">OUVERT</strong> · <span th:text="${inventaire.lignesComptees + ' / ' + inventaire.totalLignes + ' articles comptés'}">0 / 0</span></p></div>
+        <a class="btn btn-outline-secondary" th:href="@{/inventaires}">Retour aux inventaires</a>
+    </header>
+    <section class="rh-panneau">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div><h2 class="h4 mb-1">Comptage des articles</h2>
+                <p class="text-muted mb-0">Les théoriques restent figés. <span id="progression" th:text="${inventaire.lignesComptees + ' / ' + inventaire.totalLignes + ' articles comptés'}">0 / 0</span>.
+                    Valeur des écarts : <strong id="valeur-totale" th:text="${#numbers.formatDecimal(inventaire.valeurEcart, 1, 2) + ' Ar'}">0 Ar</strong>.</p></div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-primary" th:if="${inventaire.statut == 'OUVERT'}" th:href="@{/inventaires/mobile/{id}(id=${inventaire.id})}">Ouvrir comptage mobile</a>
+                <form th:if="${inventaire.statut == 'COMPTE'}" method="post" th:action="@{/inventaires/{id}/rapprocher(id=${inventaire.id})}">
+                    <button class="btn btn-outline-primary" type="submit">Terminer le comptage</button>
+                </form>
+                <form th:if="${inventaire.statut == 'RAPPROCHE'}" method="post" th:action="@{/inventaires/{id}/approuver(id=${inventaire.id})}">
+                    <button class="btn btn-primary" type="submit">Approuver les écarts</button>
+                </form>
+                <form th:if="${inventaire.statut == 'APPROUVE'}" method="post" th:action="@{/inventaires/{id}/cloturer(id=${inventaire.id})}">
+                    <button class="btn btn-outline-secondary" type="submit">Clôturer l'inventaire</button>
+                </form>
+            </div>
+        </div>
+        <div class="rh-tableau">
+            <table class="table table-hover align-middle">
+                <caption class="visually-hidden">Quantités théoriques et comptées</caption>
+                <thead><tr><th>Article</th><th class="text-end">Théorique</th><th class="text-end">Compté</th><th class="text-end">Écart</th><th class="text-end">Valeur écart</th><th>Comptage</th></tr></thead>
+                <tbody><tr th:each="l : ${lignes}" th:attr="data-ligne=${l.id}">
+                    <th scope="row"><code class="rh-code" th:text="${l.code}">FAR001</code><br>
+                        <span th:text="${l.article}">Farine T55</span></th>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(l.theorique, 1, 3) + ' ' + l.unite}">100 kg</td>
+                    <td class="text-end" data-comptee th:text="${l.comptee == null ? '—' : #numbers.formatDecimal(l.comptee, 1, 3) + ' ' + l.unite}">95 kg</td>
+                    <td class="text-end" data-ecart th:text="${l.ecart == null ? '—' : #numbers.formatDecimal(l.ecart, 1, 3) + ' ' + l.unite}">-5 kg</td>
+                    <td class="text-end" data-valeur th:text="${l.valeurEcart == null ? '—' : #numbers.formatDecimal(l.valeurEcart, 1, 2) + ' Ar'}">-17 500 Ar</td>
+                    <td>
+                        <form th:if="${inventaire.statut == 'OUVERT'}" method="post"
+                              th:action="@{/inventaires/{id}/compter(id=${inventaire.id})}" class="d-flex flex-wrap gap-2">
+                            <input type="hidden" name="ligneId" th:value="${l.id}">
+                            <label class="visually-hidden" th:for="'qte-' + ${l.id}">Quantité comptée pour <span th:text="${l.article}"></span></label>
+                            <input class="form-control form-control-sm" style="max-width: 9rem" type="number" min="0" step="0.001"
+                                   name="quantite" th:id="'qte-' + ${l.id}" th:value="${l.comptee}" required>
+                            <label class="visually-hidden" th:for="'motif-' + ${l.id}">Motif ou note</label>
+                            <input class="form-control form-control-sm" style="max-width: 12rem" name="motif" th:id="'motif-' + ${l.id}"
+                                   th:value="${l.motif}" placeholder="Note (facultative)">
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Enregistrer</button>
+                        </form>
+                        <span th:if="${inventaire.statut != 'OUVERT'}" class="text-muted"
+                              th:text="${l.motif ?: 'Comptage clôturé'}">Comptage clôturé</span>
+                    </td>
+                </tr></tbody>
+            </table>
+        </div>
+        <p class="text-muted mt-3 mb-0" th:if="${#lists.isEmpty(lignes)}">Aucune ligne à compter.</p>
+    </section>
+</main>
+<script th:inline="javascript">
+(() => {
+    const inventoryId = /*[[${inventaire.id}]]*/ 0;
+    const source = new EventSource(`/inventaires/${inventoryId}/flux`);
+    const format = (value, fractionDigits) => new Intl.NumberFormat("fr-FR", {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits
+    }).format(Number(value));
+    source.addEventListener("comptage", event => {
+        const data = JSON.parse(event.data);
+        const row = document.querySelector(`[data-ligne="${data.ligneId}"]`);
+        if (row) {
+            row.querySelector("[data-comptee]").textContent = `${format(data.comptee, 3)} ${data.unite}`;
+            row.querySelector("[data-ecart]").textContent = `${format(data.ecart, 3)} ${data.unite}`;
+            row.querySelector("[data-valeur]").textContent = `${format(data.valeurEcart, 2)} Ar`;
+        }
+        document.getElementById("progression").textContent = `${data.lignesComptees} / ${data.totalLignes} articles comptés`;
+        document.getElementById("valeur-totale").textContent = `${format(data.valeurTotale, 2)} Ar`;
+    });
+    window.addEventListener("pagehide", () => source.close(), { once: true });
+})();
+</script>
+</body>
+</html>

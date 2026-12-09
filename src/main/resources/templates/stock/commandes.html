@@ -1,0 +1,71 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Commandes clients')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <header class="rh-entete"><div><p class="text-uppercase small fw-semibold mb-1">Ventes</p><h1>Commandes clients</h1>
+        <p class="rh-entete__sous-titre">Les quantités sont réservées dès la confirmation de la commande.</p></div>
+        <a class="btn btn-outline-primary" th:href="@{/devis}">Devis</a></header>
+    <div class="row g-4">
+        <section class="col-12 col-xl-8">
+            <div class="rh-panneau mb-4"><h2 class="h4">Nouvelle commande</h2>
+                <form method="post" th:action="@{/commandes}" class="row g-3">
+                    <div class="col-md-5"><label class="form-label" for="client-cmd">Client *</label>
+                        <select class="form-select" name="clientId" id="client-cmd" required><option value="">Choisir un client</option>
+                            <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.nom}"></option></select></div>
+                    <div class="col-12"><div class="d-flex justify-content-between align-items-center mb-2">
+                        <h3 class="h6 mb-0">Articles commandés</h3><button class="btn btn-sm btn-outline-secondary" type="button" data-ajouter-ligne>Ajouter un article</button></div>
+                        <div data-lignes><div class="row g-2 align-items-end mb-2" data-ligne>
+                            <div class="col-12 col-md-6"><label class="form-label">Article fini *</label>
+                                <select class="form-select" name="articleId" required><option value="">Choisir un article</option><option th:each="a : ${articles}" th:value="${a.id}" th:text="${a.code + ' — ' + a.libelle}"></option></select></div>
+                            <div class="col-5 col-md-2"><label class="form-label">Quantité *</label><input class="form-control" name="quantite" type="number" min="0.001" step="0.001" required></div>
+                            <div class="col-5 col-md-3"><label class="form-label">Prix unitaire (Ar) *</label><input class="form-control" name="prixUnitaire" type="number" min="0" step="0.01" required></div>
+                            <div class="col-2 col-md-1"><button class="btn btn-outline-danger w-100" type="button" data-retirer-ligne aria-label="Retirer cet article" disabled>×</button></div>
+                        </div></div>
+                    </div>
+                    <div class="col-12"><button class="btn btn-primary" type="submit">Enregistrer et réserver</button></div>
+                </form>
+            </div>
+            <section class="rh-panneau"><h2 class="h4">Commandes enregistrées</h2>
+                <div class="rh-tableau" th:unless="${#lists.isEmpty(commandes)}">
+                    <table class="table table-hover align-middle"><caption class="visually-hidden">Commandes de vente</caption>
+                        <thead><tr><th>Référence</th><th>Client</th><th>Date</th><th class="text-end">Total TTC</th><th>Quantité livrée</th><th>Statut</th></tr></thead>
+                        <tbody><tr th:each="c : ${commandes}">
+                            <th scope="row"><a th:href="@{/commandes/{id}(id=${c.id})}" th:text="${c.numero}">CMD001</a></th>
+                            <td th:text="${c.client}">Boulangerie A</td><td th:text="${#temporals.format(c.date, 'dd/MM/yyyy')}">09/12/2026</td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(c.total, 1, 2) + ' Ar'}">150 000 Ar</td>
+                            <td th:text="${#numbers.formatDecimal(c.quantiteLivree, 1, 3)}">10</td><td><span class="badge text-bg-light border" th:text="${c.statut}">CONFIRMEE</span></td>
+                        </tr></tbody>
+                    </table>
+                </div>
+                <p class="text-muted mb-0" th:if="${#lists.isEmpty(commandes)}">Aucune commande enregistrée.</p>
+            </section>
+        </section>
+        <aside class="col-12 col-xl-4">
+            <section class="rh-panneau"><h2 class="h4">Parcours de vente</h2>
+                <ol class="mb-3"><li>Devis client</li><li>Commande confirmée</li><li>Réservation du stock disponible</li><li>Livraison avec sortie FEFO</li><li>Facture et encaissement via M4</li></ol>
+                <a class="btn btn-outline-secondary" th:href="@{/livraisons}">Suivre les livraisons</a>
+                <p class="small text-muted mt-3 mb-0">La facturation et l’encaissement seront reliés au module M4 lorsqu’il sera disponible.</p>
+            </section>
+        </aside>
+    </div>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const list = document.querySelector("[data-lignes]");
+    const template = list?.querySelector("[data-ligne]");
+    if (!list || !template) return;
+    document.querySelector("[data-ajouter-ligne]")?.addEventListener("click", () => {
+        const row = template.cloneNode(true);
+        row.querySelectorAll("input, select").forEach(field => { field.value = ""; field.removeAttribute("id"); });
+        const remove = row.querySelector("[data-retirer-ligne]");
+        remove.disabled = false;
+        remove.addEventListener("click", () => row.remove());
+        list.append(row);
+    });
+});
+</script>
+</body>
+</html>
