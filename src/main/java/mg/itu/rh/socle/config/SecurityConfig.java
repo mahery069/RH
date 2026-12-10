@@ -31,6 +31,16 @@ public class SecurityConfig {
                         "/manifest.webmanifest", "/service-worker.js", "/error").permitAll()
                 .requestMatchers("/carrieres/**").permitAll()          // page publique du module 2
                 .requestMatchers("/approbation/email", "/approbation/email/**").permitAll() // WOW 1 : lien signe HMAC
+                .requestMatchers("/portail/**").permitAll()          // WOW 2 bis : portail fournisseur (jeton HMAC)
+                .requestMatchers("/fournisseurs/**")
+                    .hasAnyRole("ACHETEUR", "FINANCE", "CHEF_COMPTABLE", "DIRECTEUR_FINANCIER",
+                            "DIRECTION_GENERALE", "ADMIN")
+                .requestMatchers("/consultations/**", "/bons-commande/**")
+                    .hasAnyRole("ACHETEUR", "FINANCE", "CHEF_COMPTABLE", "DIRECTEUR_FINANCIER",
+                            "DIRECTION_GENERALE", "ADMIN")
+                .requestMatchers("/api/consultations/**")
+                    .hasAnyRole("ACHETEUR", "FINANCE", "CHEF_COMPTABLE", "DIRECTEUR_FINANCIER",
+                            "DIRECTION_GENERALE", "ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/journal/**").hasAnyRole("RH", "DIRECTION", "ADMIN")
                 .anyRequest().authenticated())

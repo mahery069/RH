@@ -251,3 +251,12 @@ Pipeline recommandé :
 L'architecture technique du système RH est moderne, robuste et évolutive. Elle respecte les meilleures pratiques du développement logiciel et facilite l'ajout des fonctionnalités WOW qui apporteront une valeur ajoutée significative aux utilisateurs.
 
 La séparation claire des responsabilités, l'utilisation de patterns éprouvés et l'adoption de technologies standards garantissent la maintenabilité et la pérennité du système.
+
+
+
+ALTER TABLE bon_commande DROP CONSTRAINT IF EXISTS bon_commande_statut_check;
+
+ALTER TABLE bon_commande DROP CONSTRAINT IF EXISTS bon_commande_statut_check;
+ALTER TABLE ligne_bon_commande DROP CONSTRAINT IF EXISTS ligne_bon_commande_statut_check;
+SELECT conname FROM pg_constraint WHERE conrelid = 'document'::regclass AND contype = 'c';
+-- puis DROP la contrainte trouvée sur document.type_document (valeurs TypeDocument)

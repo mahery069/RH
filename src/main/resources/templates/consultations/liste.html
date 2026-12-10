@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Consultations')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Consultations fournisseurs</h1>
+        <a class="btn btn-primary" th:href="@{/consultations/nouvelle}">Nouvelle consultation</a>
+    </header>
+
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr><th>Référence</th><th>DA</th><th>Lancée le</th><th>Date limite</th><th>Statut</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${page.content}">
+            <td th:text="${c.reference}"></td>
+            <td th:text="${c.idDa}"></td>
+            <td th:text="${c.dateLancement}"></td>
+            <td th:text="${c.dateLimiteReponse}"></td>
+            <td th:replace="~{fragments/composants :: statut(${c.statut})}"></td>
+            <td><a class="btn btn-sm btn-outline-primary" th:href="@{/consultations/{id}(id=${c.id})}">Ouvrir</a></td>
+        </tr>
+        <tr th:if="${page.empty}"><td colspan="6" class="text-muted">Aucune consultation.</td></tr>
+        </tbody>
+    </table>
+
+    <nav th:if="${page.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${page.hasPrevious()} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/consultations(page=${page.number - 1})}">Précédent</a>
+            </li>
+            <li class="page-item active"><span class="page-link"
+                th:text="${page.number + 1} + ' / ' + ${page.totalPages}"></span></li>
+            <li class="page-item" th:classappend="${page.hasNext()} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/consultations(page=${page.number + 1})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+</body>
+</html>

@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface CentreCoutRepository extends JpaRepository<CentreCout, Long> {
     boolean existsByCode(String code);
     Optional<CentreCout> findByCode(String code);
+    Optional<CentreCout> findFirstByDepartementIdOrderById(Long idDepartement);
 }

@@ -53,6 +53,31 @@ public class BonCommande extends AuditableEntity {
     @Column(name = "reference_avenant", length = 30)
     private String referenceAvenant;
 
+    @Column(name = "id_bc_origine")
+    private Long idBcOrigine;
+
+    @Column(name = "id_proforma")
+    private Long idProforma;
+
+    @Column(name = "delai_paiement_j")
+    private Integer delaiPaiementJ;
+
+    @Column(length = 2000)
+    private String conditions;
+
+    @Column(name = "montant_ht", precision = 14, scale = 2)
+    private BigDecimal montantHt;
+
+    @Column(name = "montant_tva", precision = 14, scale = 2)
+    private BigDecimal montantTva;
+
+    @Column(name = "montant_ttc", precision = 14, scale = 2)
+    private BigDecimal montantTtc;
+
+    // Version courante d'un BC. Une ancienne version reste en lecture seule.
+    @Column(name = "version_courante", nullable = false, columnDefinition = "boolean default true")
+    private boolean versionCourante = true;
+
     @OneToMany(mappedBy = "bonCommande", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LigneBonCommande> lignes = new ArrayList<>();
 

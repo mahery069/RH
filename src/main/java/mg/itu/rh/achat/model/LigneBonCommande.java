@@ -27,6 +27,15 @@ public class LigneBonCommande extends AuditableEntity {
     @JoinColumn(name = "id_ligne_demande_achat")
     private LigneDemandeAchat ligneDemandeAchat;
 
+    @Column(name = "id_article")
+    private Long idArticle;
+
+    @Column(name = "id_da_ligne")
+    private Long idDaLigne;
+
+    @Column(name = "taux_tva", precision = 5, scale = 2)
+    private BigDecimal tauxTva;
+
     @Column(nullable = false, length = 100)
     private String designation;
 

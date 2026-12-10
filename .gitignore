@@ -1,0 +1,18 @@
+
+# Build Maven
+/target/
+
+# Fichiers Java compiles
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+
+# Uploads locaux
+/uploads/

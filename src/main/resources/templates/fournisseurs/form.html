@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Fournisseur')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page container py-4" style="max-width: 760px">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <h1 th:text="${edition} ? 'Modifier le fournisseur' : 'Nouveau fournisseur'">Fournisseur</h1>
+
+    <form method="post" th:object="${form}"
+          th:action="${edition} ? @{/fournisseurs/{id}(id=${id})} : @{/fournisseurs}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Code</label>
+                <input class="form-control" th:field="*{code}" th:readonly="${edition}" required>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Raison sociale</label>
+                <input class="form-control" th:field="*{raisonSociale}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Adresse</label>
+                <input class="form-control" th:field="*{adresse}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Téléphone</label>
+                <input class="form-control" th:field="*{telephone}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" th:field="*{email}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">NIF</label>
+                <input class="form-control" th:field="*{nif}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">STAT</label>
+                <input class="form-control" th:field="*{stat}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">N° TVA</label>
+                <input class="form-control" th:field="*{numeroTva}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Registre de commerce</label>
+                <input class="form-control" th:field="*{numeroRegistreCommerce}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Délai livraison moyen (j)</label>
+                <input type="number" min="0" class="form-control" th:field="*{delaiLivraisonMoyenJours}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Délai paiement défaut (j, 0 = comptant)</label>
+                <input type="number" min="0" class="form-control" th:field="*{delaiPaiementDefautJ}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Note qualité (1 à 5)</label>
+                <input type="number" min="1" max="5" class="form-control" th:field="*{noteQualite}">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Commentaire</label>
+                <textarea class="form-control" th:field="*{commentaire}" rows="3"></textarea>
+            </div>
+        </div>
+        <div class="mt-3">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-outline-secondary" th:href="@{/fournisseurs}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
