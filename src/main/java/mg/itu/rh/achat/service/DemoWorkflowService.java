@@ -27,7 +27,7 @@ public class DemoWorkflowService {
     private final BonCommandeService bcService;
     private final BonReceptionService brService;
     private final FactureService factureService;
-    private final StockService stockService;
+    private final ReceptionStockService receptionStockService;
     
     private final DemandeAchatRepository daRepo;
     private final BonCommandeRepository bcRepo;
@@ -104,7 +104,7 @@ public class DemoWorkflowService {
 
             // Étape 12 : Mettre à jour le stock
             log.info("=== Étape 12 : Mise à jour Stock ===");
-            stockService.mettreAJourStockDepuisBR(br.getId());
+            receptionStockService.mettreAJourStockDepuisBR(br.getId());
             log.info("Stock mis à jour");
 
             // Étape 13 : Créer Facture

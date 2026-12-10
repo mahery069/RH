@@ -16,9 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Service
+@Service("receptionStockService")
 @RequiredArgsConstructor
-public class StockService {
+public class ReceptionStockService {
 
     private final MouvementStockRepository mouvementRepo;
     private final ArticleRepository articleRepo;
