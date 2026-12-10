@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface DemandeAchatRepository extends JpaRepository<DemandeAchat, Long>, JpaSpecificationExecutor<DemandeAchat> {
 
@@ -19,6 +20,8 @@ public interface DemandeAchatRepository extends JpaRepository<DemandeAchat, Long
     List<DemandeAchat> findByDateSoumissionBetween(LocalDate debut, LocalDate fin);
 
     List<DemandeAchat> findByDemandeur(Employe demandeur);
+
+    Optional<DemandeAchat> findByReference(String reference);
 
     @Query("SELECT COUNT(d) FROM DemandeAchat d WHERE d.statut = :statut")
     long countByStatut(StatutDemandeAchat statut);

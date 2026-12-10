@@ -25,6 +25,10 @@ public class BonLivraison {
     @Column(name = "id_fournisseur", nullable = false)
     private Long idFournisseur;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_fournisseur", insertable = false, updatable = false)
+    private mg.itu.rh.dossier.model.Fournisseur fournisseur;
+
     @Column(name = "date_livraison", nullable = false)
     private LocalDate dateLivraison;
 

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import mg.itu.rh.commun.AuditableEntity;
 import mg.itu.rh.dossier.model.Fournisseur;
 
@@ -17,6 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @Data
 @EqualsAndHashCode(callSuper = false)
+@Setter
 public class BonCommande extends AuditableEntity {
 
     @Id
