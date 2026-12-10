@@ -227,7 +227,8 @@ public class MobileReceptionController {
                         l.articleLibelle(),
                         l.qteCommandee(),
                         l.qteDejaRecue(),
-                        l.qteRestante()
+                        l.qteRestante(),
+                        l.qteRestante() // qteLivree = qteRestante par défaut
                 ));
             }
         }
@@ -400,7 +401,8 @@ public class MobileReceptionController {
                                String statut, List<LigneMobileDto> lignes) {}
 
     public record LigneMobileDto(Long idBcLigne, String article, BigDecimal qteCommandee,
-                                  BigDecimal qteDejaRecue, BigDecimal qteRestante) {}
+                                  BigDecimal qteDejaRecue, BigDecimal qteRestante,
+                                  BigDecimal qteLivree) {}
 
     public record DepotSimple(Long id, String code, String libelle) {}
 

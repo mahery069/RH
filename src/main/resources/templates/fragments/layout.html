@@ -363,7 +363,7 @@
                 <ul class="rh-nav" aria-labelledby="nav-achats">
                   <li>
                     <a class="rh-nav__lien" th:href="@{/da}">
-                      <i class="bi bi-cart3" aria-hidden="true"></i>Demandes d’achat
+                      <i class="bi bi-cart3" aria-hidden="true"></i>Demandes d'achat
                     </a>
                   </li>
                   <li>
@@ -374,6 +374,32 @@
                   <li>
                     <a class="rh-nav__lien" th:href="@{/da/validations}">
                       <i class="bi bi-patch-check" aria-hidden="true"></i>Validations achats
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <li class="rh-nav__groupe" th:if="${connecte and (roleCourant == 'ACHETEUR' or roleCourant == 'MAGASINIER' or roleCourant == 'CHEF_MAGASIN' or roleCourant == 'RESPONSABLE_ACHATS' or roleCourant == 'QUALITE' or roleCourant == 'ADMIN')}">
+                <div class="rh-nav__titre" id="nav-reception">Réception</div>
+                <ul class="rh-nav" aria-labelledby="nav-reception">
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/receptions}">
+                      <i class="bi bi-inbox" aria-hidden="true"></i>Réceptions
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/receptions/alertes-retard}">
+                      <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Alertes retard
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/receptions/rapprochement}">
+                      <i class="bi bi-diagram-3" aria-hidden="true"></i>Rapprochement 3 pièces
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/receptions/reclamations}">
+                      <i class="bi bi-flag" aria-hidden="true"></i>Réclamations
                     </a>
                   </li>
                 </ul>

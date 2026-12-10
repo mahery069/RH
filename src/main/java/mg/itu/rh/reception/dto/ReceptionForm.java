@@ -1,6 +1,9 @@
 package mg.itu.rh.reception.dto;
 
 import mg.itu.rh.reception.service.BonReceptionService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotEmpty;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -9,13 +12,23 @@ import java.util.List;
 /** Form backing object pour la création d'un Bon de Réception. */
 public class ReceptionForm {
 
+    @NotNull(message = "Le BC est obligatoire")
     private Long idBc;
+
+    // idBl devient optionnel : on peut créer un nouveau BL via numeroBlFournisseur
     private Long idBl;
+
+    @NotNull(message = "Le dépôt est obligatoire")
     private Long idDepot;
+
+    @NotNull(message = "La date de livraison est obligatoire")
     private LocalDate dateLivraison;
+
     private String livreurNom;
     private String numeroBlFournisseur;
 
+    @NotEmpty(message = "Au moins une ligne est requise")
+    @Valid
     private List<BrLigneForm> lignes = new ArrayList<>();
 
     // Getters and Setters

@@ -16,20 +16,23 @@
 
     <form th:action="@{/receptions/nouvelle(bc=${idBc})}" method="post" class="card">
         <div class="card-body">
+            <input type="hidden" name="idBc" th:value="${idBc}" />
             <!-- Étape 1 : Saisie BL Fournisseur -->
             <fieldset class="mb-4">
                 <legend class="h5 mb-3"><i class="bi bi-truck"></i> 1. Bon de livraison fournisseur</legend>
+                <div class="alert alert-info small mb-3">
+                    <i class="bi bi-info-circle"></i> Soit sélectionnez un BL existant, soit créez un nouveau BL en remplissant les champs ci-dessous.
+                </div>
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label" for="idBl">BL existant *</label>
-                        <select class="form-select" id="idBl" name="idBl" required>
-                            <option value="">-- Choisir un BL --</option>
+                        <label class="form-label" for="idBl">BL existant</label>
+                        <select class="form-select" id="idBl" name="idBl">
+                            <option value="">-- Choisir un BL existant --</option>
                             <option th:each="bl : ${bls}" th:value="${bl.id}" th:text="${bl.numeroBlFournisseur} + ' - BC ' + ${bl.idBc} + ' (' + ${bl.dateLivraison} + ')'"></option>
                         </select>
-                        <div class="form-text">Ou créer un nouveau BL ci-dessous</div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="numeroBlFournisseur">N° BL fournisseur</label>
+                        <label class="form-label" for="numeroBlFournisseur">N° BL fournisseur (nouveau)</label>
                         <input type="text" class="form-control" id="numeroBlFournisseur" name="numeroBlFournisseur" maxlength="60" />
                     </div>
                     <div class="col-md-2">
@@ -48,8 +51,8 @@
                 <legend class="h5 mb-3"><i class="bi bi-building"></i> 2. Dépôt de réception</legend>
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label" for="depot">Dépôt *</label>
-                        <select class="form-select" id="depot" name="depot" required>
+                        <label class="form-label" for="idDepot">Dépôt *</label>
+                        <select class="form-select" id="idDepot" name="idDepot" required>
                             <option value="">-- Choisir --</option>
                             <option th:each="d : ${depots}" th:value="${d.id}" th:text="${d.code} + ' - ' + ${d.libelle}"></option>
                         </select>
@@ -127,6 +130,59 @@
             row.querySelector('.qte-quarantaine').value = 0;
             row.querySelector('.qte-surplus').value = 0;
         });
+    });
+
+    /* Toggle validation BL : si BL existant sélectionné -> nouveaux champs optionnels, sinon requis */
+    const idBlSelect = document.getElementById('idBl');
+    const numeroBlInput = document.getElementById('numeroBlFournisseur');
+    const dateLivraisonInput = document.getElementById('dateLivraison');
+    const livreurNomInput = document.getElementById('livreurNom');
+
+    function updateBlValidation() {
+        const hasExistingBl = idBlSelect.value !== '';
+        // Si BL existant sélectionné, les champs nouveau BL ne sont pas requis
+        // Si pas de BL existant, le numéro BL et la date deviennent requis
+        numeroBlInput.required = !hasExistingBl;
+        dateLivraisonInput.required = !hasExistingBl || dateLivraisonInput.hasAttribute('required');
+        // Le livreur reste optionnel
+    }
+
+    idBlSelect.addEventListener('change', updateBlValidation);
+    numeroBlInput.addEventListener('input', updateBlValidation);
+
+    // Validation initiale
+    updateBlValidation();
+
+    /* Validation côté client avant soumission */
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const hasExistingBl = idBlSelect.value !== '';
+        const hasNewBl = numeroBlInput.value.trim() !== '';
+
+        if (!hasExistingBl && !hasNewBl) {
+            e.preventDefault();
+            alert('Veuillez soit sélectionner un BL existant, soit saisir un numéro de BL fournisseur pour en créer un nouveau.');
+            idBlSelect.focus();
+            return false;
+        }
+
+        if (!hasExistingBl && dateLivraisonInput.value === '') {
+            e.preventDefault();
+            alert('La date de livraison est obligatoire pour un nouveau BL.');
+            dateLivraisonInput.focus();
+            return false;
+        }
+
+        // Vérifier qu'au moins une ligne a une quantité livrée > 0
+        const qteLivreeInputs = document.querySelectorAll('input[name$="qteLivree"]');
+        let hasLigne = false;
+        qteLivreeInputs.forEach(input => {
+            if (parseFloat(input.value) > 0) hasLigne = true;
+        });
+        if (!hasLigne) {
+            e.preventDefault();
+            alert('Au moins une ligne doit avoir une quantité livrée > 0.');
+            return false;
+        }
     });
 </script>
 </body>
