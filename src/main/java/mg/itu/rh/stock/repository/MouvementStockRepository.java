@@ -7,18 +7,19 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface MouvementStockRepository extends JpaRepository<MouvementStock, Long>, JpaSpecificationExecutor<MouvementStock> {
 
     List<MouvementStock> findByType(TypeMouvementStock type);
 
-    List<MouvementStock> findByDateMouvementBetween(LocalDate debut, LocalDate fin);
+    List<MouvementStock> findByDateMouvementBetween(LocalDateTime debut, LocalDateTime fin);
 
     List<MouvementStock> findByArticleId(Long articleId);
 
     @Query("SELECT SUM(m.quantite) FROM MouvementStock m WHERE m.article.id = :articleId AND m.type = :type")
-    Integer sumQuantiteByArticleAndType(@Param("articleId") Long articleId, 
-                                        @Param("type") TypeMouvementStock type);
+    BigDecimal sumQuantiteByArticleAndType(@Param("articleId") Long articleId,
+                                           @Param("type") TypeMouvementStock type);
 }

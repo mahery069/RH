@@ -13,6 +13,8 @@ import java.util.Optional;
 
 public interface DemandeAchatRepository extends JpaRepository<DemandeAchat, Long>, JpaSpecificationExecutor<DemandeAchat> {
 
+    Optional<DemandeAchat> findByReference(String reference);
+
     List<DemandeAchat> findByStatut(StatutDemandeAchat statut);
 
     List<DemandeAchat> findByStatutIn(List<StatutDemandeAchat> statuts);

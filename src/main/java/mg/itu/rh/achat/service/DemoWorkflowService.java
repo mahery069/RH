@@ -26,8 +26,8 @@ public class DemoWorkflowService {
     private final DemandeAchatService daService;
     private final BonCommandeService bcService;
     private final BonReceptionService brService;
-    private final FactureService factureService;
     private final ReceptionStockService receptionStockService;
+    private final FactureService factureService;
     
     private final DemandeAchatRepository daRepo;
     private final BonCommandeRepository bcRepo;

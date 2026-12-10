@@ -1,129 +1,70 @@
 package mg.itu.rh.stock.service;
 
 import lombok.RequiredArgsConstructor;
-import mg.itu.rh.stock.model.Article;
-import mg.itu.rh.stock.model.MouvementStock;
-import mg.itu.rh.stock.model.TypeMouvementStock;
-import mg.itu.rh.stock.repository.ArticleRepository;
-import mg.itu.rh.stock.repository.MouvementStockRepository;
+import mg.itu.rh.commun.RegleMetierException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class QuarantaineService {
 
-    private final MouvementStockRepository mouvementRepo;
-    private final ArticleRepository articleRepo;
+    private final StockService stockService;
+    private final JdbcTemplate jdbc;
 
-    @Transactional
     public void mettreEnQuarantaine(Long idArticle, Integer quantite, String motif) {
-        Article article = articleRepo.findById(idArticle)
-                .orElseThrow(() -> new IllegalArgumentException("Article non trouvé"));
-
-        if (quantite <= 0) {
-            throw new IllegalArgumentException("La quantité doit être positive");
+        if (idArticle == null || quantite == null || quantite <= 0) {
+            throw new RegleMetierException("L'article et une quantité positive sont obligatoires");
         }
-
-        Integer stockDisponible = article.getStockDisponible();
-        if (quantite > stockDisponible) {
-            throw new IllegalStateException("Quantité insuffisante en stock disponible");
-        }
-
-        // Créer un mouvement de sortie du stock disponible
-        MouvementStock sortie = new MouvementStock();
-        sortie.setArticle(article);
-        sortie.setType(TypeMouvementStock.SORTIE);
-        sortie.setQuantite(quantite);
-        sortie.setDateMouvement(LocalDate.now());
-        sortie.setDocumentSource("QUARANTAINE");
-        sortie.setIdDocumentSource(null);
-        sortie.setMotif("Mise en quarantaine : " + motif);
-        mouvementRepo.save(sortie);
-
-        // Créer un mouvement d'entrée en quarantaine
-        MouvementStock entreeQuarantaine = new MouvementStock();
-        entreeQuarantaine.setArticle(article);
-        entreeQuarantaine.setType(TypeMouvementStock.TRANSFERT);
-        entreeQuarantaine.setQuantite(quantite);
-        entreeQuarantaine.setDateMouvement(LocalDate.now());
-        entreeQuarantaine.setDocumentSource("QUARANTAINE");
-        entreeQuarantaine.setIdDocumentSource(null);
-        entreeQuarantaine.setMotif("Entrée en quarantaine : " + motif);
-        mouvementRepo.save(entreeQuarantaine);
-
-        // Mettre à jour les stocks de l'article
-        article.setStockDisponible(stockDisponible - quantite);
-        article.setStockQuarantaine(article.getStockQuarantaine() + quantite);
-        articleRepo.save(article);
+        Long depotId = jdbc.query("""
+                SELECT id_depot FROM vue_stock_disponible
+                WHERE id_article = ? AND quantite_disponible >= ?
+                ORDER BY id_depot LIMIT 1
+                """, (rs, row) -> rs.getLong(1), idArticle, BigDecimal.valueOf(quantite))
+                .stream().findFirst()
+                .orElseThrow(() -> new RegleMetierException("Stock disponible insuffisant pour la mise en quarantaine"));
+        stockService.mettreEnQuarantaine(idArticle, depotId, BigDecimal.valueOf(quantite),
+                motif, "QUARANTAINE", null, null);
     }
 
-    @Transactional
     public void libererQuarantaine(Long idArticle, Integer quantite, String motif) {
-        Article article = articleRepo.findById(idArticle)
-                .orElseThrow(() -> new IllegalArgumentException("Article non trouvé"));
-
-        if (quantite <= 0) {
-            throw new IllegalArgumentException("La quantité doit être positive");
+        if (idArticle == null || quantite == null || quantite <= 0) {
+            throw new RegleMetierException("L'article et une quantité positive sont obligatoires");
         }
-
-        Integer stockQuarantaine = article.getStockQuarantaine();
-        if (quantite > stockQuarantaine) {
-            throw new IllegalStateException("Quantité insuffisante en quarantaine");
+        List<Long> ids = jdbc.query("""
+                SELECT id FROM quarantaine
+                WHERE id_article = ? AND statut = 'EN_QUARANTAINE' AND quantite = ?
+                ORDER BY id LIMIT 2
+                """, (rs, row) -> rs.getLong(1), idArticle, BigDecimal.valueOf(quantite));
+        if (ids.size() != 1) {
+            throw new RegleMetierException("Sélectionnez une ligne de quarantaine dont la quantité correspond exactement");
         }
-
-        // Créer un mouvement de sortie de quarantaine
-        MouvementStock sortieQuarantaine = new MouvementStock();
-        sortieQuarantaine.setArticle(article);
-        sortieQuarantaine.setType(TypeMouvementStock.LIBERATION_QUARANTAINE);
-        sortieQuarantaine.setQuantite(quantite);
-        sortieQuarantaine.setDateMouvement(LocalDate.now());
-        sortieQuarantaine.setDocumentSource("LIBERATION");
-        sortieQuarantaine.setIdDocumentSource(null);
-        sortieQuarantaine.setMotif("Libération de quarantaine : " + motif);
-        mouvementRepo.save(sortieQuarantaine);
-
-        // Créer un mouvement d'entrée dans le stock disponible
-        MouvementStock entreeDisponible = new MouvementStock();
-        entreeDisponible.setArticle(article);
-        entreeDisponible.setType(TypeMouvementStock.ENTREE);
-        entreeDisponible.setQuantite(quantite);
-        entreeDisponible.setDateMouvement(LocalDate.now());
-        entreeDisponible.setDocumentSource("LIBERATION");
-        entreeDisponible.setIdDocumentSource(null);
-        entreeDisponible.setMotif("Libération vers stock disponible : " + motif);
-        mouvementRepo.save(entreeDisponible);
-
-        // Mettre à jour les stocks de l'article
-        article.setStockQuarantaine(stockQuarantaine - quantite);
-        article.setStockDisponible(article.getStockDisponible() + quantite);
-        articleRepo.save(article);
+        stockService.deciderQuarantaine(ids.getFirst(), true, depotDestination(), motif);
     }
 
-    @Transactional
     public void libererUrgence(Long idArticle, Integer quantite, String motif) {
-        Article article = articleRepo.findById(idArticle)
-                .orElseThrow(() -> new IllegalArgumentException("Article non trouvé"));
-
-        if (quantite <= 0) {
-            throw new IllegalArgumentException("La quantité doit être positive");
-        }
-
-        Integer stockQuarantaine = article.getStockQuarantaine();
-        if (quantite > stockQuarantaine) {
-            throw new IllegalStateException("Quantité insuffisante en quarantaine");
-        }
-
-        // Libération d'urgence : même logique que libération normale mais avec motif spécifique
         libererQuarantaine(idArticle, quantite, "URGENCE : " + motif);
     }
 
-    public Integer getStockQuarantaine(Long idArticle) {
-        Article article = articleRepo.findById(idArticle)
-                .orElseThrow(() -> new IllegalArgumentException("Article non trouvé"));
-        return article.getStockQuarantaine();
+    @Transactional(readOnly = true)
+    public BigDecimal getStockQuarantaine(Long idArticle) {
+        if (idArticle == null) return BigDecimal.ZERO;
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(quantite_quarantaine), 0)
+                FROM vue_stock_disponible WHERE id_article = ?
+                """, BigDecimal.class, idArticle);
+    }
+
+    private Long depotDestination() {
+        return jdbc.query("""
+                SELECT id FROM depot WHERE actif = true AND type <> 'QUARANTAINE'
+                ORDER BY CASE type WHEN 'MAGASIN' THEN 0 ELSE 1 END, id LIMIT 1
+                """, (rs, row) -> rs.getLong(1)).stream().findFirst()
+                .orElseThrow(() -> new RegleMetierException("Aucun dépôt de destination actif n'est configuré"));
     }
 }
