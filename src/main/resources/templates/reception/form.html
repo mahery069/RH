@@ -24,7 +24,7 @@
                         <label class="form-label" for="idBl">BL existant *</label>
                         <select class="form-select" id="idBl" name="idBl" required>
                             <option value="">-- Choisir un BL --</option>
-                            <!-- TODO: Lister les BL du BC non encore utilisés -->
+                            <option th:each="bl : ${bls}" th:value="${bl.id}" th:text="${bl.numeroBlFournisseur} + ' - BC ' + ${bl.idBc} + ' (' + ${bl.dateLivraison} + ')'"></option>
                         </select>
                         <div class="form-text">Ou créer un nouveau BL ci-dessous</div>
                     </div>

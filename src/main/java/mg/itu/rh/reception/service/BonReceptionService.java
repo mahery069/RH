@@ -7,6 +7,7 @@ import mg.itu.rh.socle.JournalService;
 import mg.itu.rh.socle.NotificationService;
 import mg.itu.rh.socle.EmailService;
 import mg.itu.rh.socle.service.DocumentService;
+import mg.itu.rh.socle.service.SequenceNumerotationService;
 import mg.itu.rh.socle.model.Document;
 import mg.itu.rh.socle.model.TypeDocument;
 import mg.itu.rh.commun.RegleMetierException;
@@ -43,6 +44,7 @@ public class BonReceptionService {
     private final BonCommandeQueryPort bonCommandeQueryPort;
     private final MouvementStockService mouvementStockService;
     private final EmailService emailService;
+    private final SequenceNumerotationService sequenceService;
 
     @Value("${rh.parametres.accepter-surplus:true}")
     private boolean accepterSurplus;
@@ -115,6 +117,7 @@ public class BonReceptionService {
         br.setIdReceptionnaire(idReceptionnaire);
         br.setStatut(StatutBonReception.BROUILLON);
         br.setCreatedBy(idUtilisateur);
+        br.setNumero(sequenceService.genererNumero("BR"));
         br = brRepo.save(br);
 
         // Lignes du BR - pré-remplies depuis le BL
