@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Facture client')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 th:text="'Facture ' + ${facture.numero}"></h1>
+    <p>
+        Client ID : <span th:text="${facture.idClient}"></span> ·
+        Livraison : <span th:text="${facture.idLivraison ?: '-'}"></span> ·
+        Date : <span th:text="${facture.dateFacture}"></span> ·
+        Échéance : <span th:text="${facture.dateEcheance ?: '-'}"></span>
+    </p>
+    <p>
+        HT <strong th:text="${facture.montantHt}"></strong> ·
+        TVA <strong th:text="${facture.montantTva}"></strong> ·
+        TTC <strong th:text="${facture.montantTtc}"></strong>
+    </p>
+    <p>Payé : <strong th:text="${facture.montantPaye}"></strong> · Reste à payer : <strong th:text="${facture.resteAPayer}"></strong></p>
+    <p>Statut : 
+        <span class="badge"
+              th:classappend="${facture.statut == 'SOLDEE' ? 'bg-success' : (facture.statut == 'ANNULEE' ? 'bg-danger' : 'bg-secondary')}"
+              th:text="${facture.statut}"></span>
+    </p>
+    
+    <h3>Lignes</h3>
+    <table class="table table-sm">
+        <thead>
+        <tr>
+            <th>Désignation</th>
+            <th>Quantité</th>
+            <th>Prix HT</th>
+            <th>Montant HT</th>
+            <th>Montant TTC</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${lignes}">
+            <td th:text="${l.designation}"></td>
+            <td th:text="${l.quantite}"></td>
+            <td th:text="${l.prixUnitaireHt}"></td>
+            <td th:text="${l.montantHt}"></td>
+            <td th:text="${l.montantTtc}"></td>
+        </tr>
+        </tbody>
+    </table>
+    
+    <div th:if="${facture.statut == 'SAISIE'}">
+        <form th:action="@{/factures-client/{id}/valider(id=${facture.id})}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-success">Valider</button>
+        </form>
+        <form th:action="@{/factures-client/{id}/annuler(id=${facture.id})}" method="post" class="d-inline ms-2">
+            <input type="text" name="motif" class="form-control d-inline w-auto" placeholder="Motif" required/>
+            <button type="submit" class="btn btn-danger">Annuler</button>
+        </form>
+    </div>
+    
+    <a th:href="@{/factures-client}" class="btn btn-link">Retour</a>
+</main>
+</body>
+</html>

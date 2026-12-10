@@ -1,0 +1,81 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Réclamation')}">
+    <title>Réclamation [[${reclamation.numero}]] – Gestion RH</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<div th:replace="~{fragments/layout :: messages}"></div>
+
+<main id="contenu" class="rh-contenu">
+
+    <header class="rh-entete">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+                <div th:replace="~{fragments/composants :: entetePage('Réclamation ' + ${reclamation.numero}, 'BC #' + ${reclamation.idBc} + ' • Ligne #' + ${reclamation.idBcLigne})}"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-secondary" th:href="@{/receptions/reclamations}"><i class="bi bi-arrow-left"></i> Liste</a>
+                <form th:if="${peutEnvoyer}" th:action="@{/receptions/reclamations/{id}/envoyer(id=${reclamation.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-primary" onclick="return confirm('Envoyer cette réclamation au fournisseur par email ?')">
+                        <i class="bi bi-send"></i> Envoyer au fournisseur
+                    </button>
+                </form>
+                <form th:if="${peutCloturer}" th:action="@{/receptions/reclamations/{id}/cloturer(id=${reclamation.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-success" onclick="return confirm('Clôturer cette réclamation ?')">
+                        <i class="bi bi-check2-circle"></i> Clôturer
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-3"><strong>Type :</strong> <span th:replace="~{fragments/composants :: statut(${reclamation.type})}"></span></div>
+            <div class="col-md-3"><strong>Date :</strong> <span th:text="${#temporals.format(reclamation.dateReclamation, 'dd/MM/yyyy')}">15/01/2026</span></div>
+            <div class="col-md-3"><strong>Quantité concernée :</strong> <span th:text="${#numbers.formatDecimal(reclamation.quantiteConcernee, 1, 'COMMA', 3, 'POINT')}">10,000</span></div>
+            <div class="col-md-3"><strong>Statut :</strong> <span th:replace="~{fragments/composants :: statutGrand(${reclamation.statut})}"></span></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-12"><strong>Déclaré par :</strong> User #<span th:text="${reclamation.idReclamationPar}">5</span></div>
+        </div>
+    </header>
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Description</strong></div>
+        <div class="card-body">
+            <p class="mb-0" th:text="${reclamation.description}">Produits non conformes...</p>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${reclamation.idPhotos}">
+        <div class="card-header"><strong>Photos jointes</strong></div>
+        <div class="card-body">
+            <a th:href="@{/documents/{id}(id=${reclamation.idPhotos})}" target="_blank" class="btn btn-sm btn-outline-primary">Voir la photo</a>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${reclamation.statut == 'ENVOYEE' or reclamation.statut == 'REPONDUE' or reclamation.statut == 'CLOTUREE'}">
+        <div class="card-header"><strong>Réponse fournisseur</strong></div>
+        <div class="card-body">
+            <p th:if="${reclamation.reponseFournisseur}" th:text="${reclamation.reponseFournisseur}">Le fournisseur propose un avoir...</p>
+            <p th:unless="${reclamation.reponseFournisseur}" class="text-muted fst-italic">Aucune réponse pour le moment</p>
+        </div>
+    </div>
+
+    <div class="card" th:if="${reclamation.statut == 'REPONDUE'}">
+        <div class="card-header bg-warning"><strong>Action requise</strong></div>
+        <div class="card-body">
+            <p class="mb-2">Le fournisseur a répondu. Vérifiez la réponse puis :</p>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-primary" th:href="@{/avoirs-fournisseur/nouveau(reclamation=${reclamation.id})}"><i class="bi bi-file-earmark-minus"></i> Créer avoir</a>
+                <a class="btn btn-outline-secondary" th:href="@{/reclamations/{id}(id=${reclamation.id})}#reponse">Voir réponse complète</a>
+                <form th:action="@{/receptions/reclamations/{id}/cloturer(id=${reclamation.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-success">Clôturer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

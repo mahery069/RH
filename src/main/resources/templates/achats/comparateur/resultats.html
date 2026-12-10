@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Résultats Comparaison</title>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: entetePage('Résultats Comparaison', 'Classement des fournisseurs')}"></div>
+    
+    <div class="container mt-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>Résumé</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>Nombre de fournisseurs :</strong> <span th:text="${rapport.nombreFournisseurs}"></span></p>
+                <p><strong>Score moyen :</strong> <span th:text="${rapport.scoreMoyen}"></span>/10</p>
+                <p><strong>Écart type :</strong> <span th:text="${rapport.ecartType}"></span></p>
+                <div th:if="${rapport.meilleurFournisseur}">
+                    <p><strong>Meilleur fournisseur :</strong> <span th:text="${rapport.meilleurFournisseur.nomFournisseur}"></span> (Score: <span th:text="${#numbers.formatDecimal(rapport.meilleurFournisseur.scoreTotal, 1, 2)}"></span>/10)</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3>Classement</h3>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Rang</th>
+                            <th>Fournisseur</th>
+                            <th>Score Total</th>
+                            <th>Détails</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="resultat, stat : ${resultats}">
+                            <td th:text="${stat.count}"></td>
+                            <td th:text="${resultat.nomFournisseur}"></td>
+                            <td>
+                                <span th:text="${#numbers.formatDecimal(resultat.scoreTotal, 1, 2)}"></span>/10
+                                <span th:if="${stat.count == 1}" class="badge bg-success">Meilleur</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-info" data-bs-toggle="modal" 
+                                        th:data-bs-target="'#details-' + ${resultat.idFournisseur}">Voir détails</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Modals pour les détails -->
+        <div th:each="resultat : ${resultats}">
+            <div class="modal fade" th:id="'details-' + ${resultat.idFournisseur}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" th:text="${resultat.nomFournisseur}"></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <h6>Scores par critère</h6>
+                            <ul>
+                                <li th:each="score : ${resultat.scoresParCritere}">
+                                    <strong th:text="${score.key}"></strong>: <span th:text="${#numbers.formatDecimal(score.value, 1, 2)}"></span>/10
+                                </li>
+                            </ul>
+                            <p><strong>Score total :</strong> <span th:text="${#numbers.formatDecimal(resultat.scoreTotal, 1, 2)}"></span>/10</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <a th:href="@{/achats/comparateur}" class="btn btn-secondary">Nouvelle comparaison</a>
+        </div>
+    </div>
+</body>
+</html>

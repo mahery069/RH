@@ -17,4 +17,6 @@ public interface DepartementRepository extends JpaRepository<Departement, Long>,
     List<Departement> findAllByOrderByNomAsc();
 
     List<Departement> findByActifTrueOrderByNomAsc();
+
+    Departement findByCode(String code);
 }

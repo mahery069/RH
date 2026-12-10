@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Factures client')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Factures client</h1>
+        <a class="btn btn-primary" th:href="@{/factures-client/nouvelle}">Nouvelle facture</a>
+    </div>
+    <table class="table table-striped table-sm">
+        <thead>
+        <tr>
+            <th>Numéro</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Montant TTC</th>
+            <th>Payé</th>
+            <th>Reste</th>
+            <th>Statut</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${factures}">
+            <td th:text="${f.numero}"></td>
+            <td th:text="${f.idClient}"></td>
+            <td th:text="${f.dateFacture}"></td>
+            <td th:text="${f.montantTtc}"></td>
+            <td th:text="${f.montantPaye}"></td>
+            <td th:text="${f.resteAPayer}"></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${f.statut == 'SOLDEE' ? 'bg-success' : (f.statut == 'ANNULEE' ? 'bg-danger' : 'bg-secondary')}"
+                      th:text="${f.statut}"></span>
+            </td>
+            <td><a th:href="@{/factures-client/{id}(id=${f.id})}">Détail</a></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

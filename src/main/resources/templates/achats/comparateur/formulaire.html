@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Comparateur Fournisseurs</title>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: entetePage('Comparateur Fournisseurs', 'Comparaison multi-critères')}"></div>
+    
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-header">
+                <h3>Nouvelle Comparaison</h3>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/achats/comparateur/comparer}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Désignation de l'article (optionnel)</label>
+                        <input type="text" name="designation" class="form-control" placeholder="Ex: Ordinateur portable">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Critères Prix</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="text" name="prix_prix_unitaire" class="form-control mb-2" placeholder="Prix unitaire">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" name="prix_frais_livraison" class="form-control mb-2" placeholder="Frais livraison">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" name="prix_conditions_paiement" class="form-control mb-2" placeholder="Conditions paiement">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Critères Qualitatifs (0-100)</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="number" name="qualite_qualite_produit" class="form-control mb-2" placeholder="Qualité produit (0-100)" min="0" max="100">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="number" name="qualite_delai_livraison" class="form-control mb-2" placeholder="Délai livraison (0-100)" min="0" max="100">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="number" name="qualite_service_client" class="form-control mb-2" placeholder="Service client (0-100)" min="0" max="100">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Comparer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

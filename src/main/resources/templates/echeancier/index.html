@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Échéancier')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1>Échéancier — à payer d'ici le <span th:text="${finSemaine}"></span></h1>
+    <table class="table table-sm table-striped">
+        <thead>
+        <tr><th>Référence</th><th>Échéance</th><th class="text-end">Reste</th><th>Statut</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${factures}">
+            <td th:text="${f.reference}"></td>
+            <td th:text="${f.dateEcheance}"></td>
+            <td class="text-end" th:text="${f.resteAPayer}"></td>
+            <td th:text="${f.statut}"></td>
+            <td><a th:href="@{/factures-fournisseur/{id}(id=${f.id})}">Voir</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(factures)}"><td colspan="5" class="text-muted">Aucune facture</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Budgets')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main id="contenu" class="rh-page">
+    <div class="rh-entete">
+        <div class="rh-entete__titre">
+            <h1>Budgets annuels</h1>
+            <p class="rh-entete__sous-titre">Engagé : DA approuvées / BC ; consommé : factures. Disponible = alloué − engagé − consommé.</p>
+        </div>
+        <div class="rh-entete__actions">
+            <a class="btn btn-outline-secondary" th:href="@{/admin/centres-cout}">Centres de coût</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form class="rh-panneau rh-filtres" method="post" th:action="@{/admin/budgets}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label rh-requis" for="cc">Centre de coût</label>
+                <select id="cc" name="idCentreCout" class="form-select" required>
+                    <option th:each="c : ${centres}" th:value="${c.id}" th:text="${c.code + ' — ' + c.nom}">CC</option>
+                </select>
+            </div>
+            <div class="col-md-2"><label class="form-label rh-requis" for="annee">Année</label>
+                <input id="annee" name="annee" type="number" class="form-control" th:value="${anneeCourante}" required></div>
+            <div class="col-md-3"><label class="form-label rh-requis" for="mt">Montant alloué (Ar)</label>
+                <input id="mt" name="montantAlloue" type="number" step="0.01" min="0" class="form-control" required></div>
+            <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Enregistrer</button></div>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Si un budget existe déjà pour ce centre et cette année, son montant alloué est mis à jour.</p>
+    </form>
+
+    <div class="rh-panneau">
+        <div class="rh-tableau">
+            <table class="table align-middle">
+                <thead><tr><th>Année</th><th>Centre</th><th class="rh-num">Alloué</th><th class="rh-num">Engagé</th><th class="rh-num">Consommé</th><th class="rh-num">Disponible</th><th style="width:160px">Utilisation</th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${budgets}"
+                    th:with="util=${b.montantAlloue != null and b.montantAlloue.signum() > 0 ? (b.montantEngage.add(b.montantConsomme)).multiply(100).divide(b.montantAlloue, 0, T(java.math.RoundingMode).HALF_UP) : 0}">
+                    <td th:text="${b.annee}"></td>
+                    <td th:text="${b.centreCout.code}"></td>
+                    <td class="rh-num" th:text="${#numbers.formatDecimal(b.montantAlloue, 1, 'WHITESPACE', 0, 'COMMA')}"></td>
+                    <td class="rh-num" th:text="${#numbers.formatDecimal(b.montantEngage, 1, 'WHITESPACE', 0, 'COMMA')}"></td>
+                    <td class="rh-num" th:text="${#numbers.formatDecimal(b.montantConsomme, 1, 'WHITESPACE', 0, 'COMMA')}"></td>
+                    <td class="rh-num fw-bold" th:text="${#numbers.formatDecimal(b.montantDisponible, 1, 'WHITESPACE', 0, 'COMMA')}"></td>
+                    <td>
+                        <div class="progress" role="progressbar" th:attr="aria-valuenow=${util}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar" th:classappend="${util > 90 ? 'bg-danger' : (util > 70 ? 'bg-warning' : 'bg-success')}"
+                                 th:style="'width:' + ${util} + '%'" th:text="${util} + ' %'"></div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

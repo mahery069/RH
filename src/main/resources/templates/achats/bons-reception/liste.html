@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bons de réception</title>
+</head>
+<body>
+    <div th:replace="~{fragments/layout :: entetePage('Bons de réception', 'Gestion des bons de réception')}"></div>
+    
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1>Liste des bons de réception</h1>
+        </div>
+        
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Date réception</th>
+                    <th>Bon de commande</th>
+                    <th>Montant total</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="br : ${brs}">
+                    <td th:text="${br.reference}"></td>
+                    <td th:text="${#temporals.format(br.dateReception, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${br.bonCommande?.reference}"></td>
+                    <td th:text="${br.montantTotal} + ' Ar'"></td>
+                    <td>
+                        <span class="badge" 
+                              th:classappend="${br.statut.name() == 'RECEPTION_COMPLETE' ? 'bg-success' : 
+                                              br.statut.name() == 'RECEPTION_PARTIELLE' ? 'bg-info' : 
+                                              br.statut.name() == 'ANNULEE' || br.statut.name() == 'REJETEE' ? 'bg-danger' : 'bg-warning'}"
+                              th:text="${br.statut}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/achats/bons-reception/{id}(id=${br.id})}" class="btn btn-sm btn-info">Voir</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

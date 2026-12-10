@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Factures fournisseur')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Factures fournisseur</h1>
+        <a class="btn btn-primary" th:href="@{/factures-fournisseur/nouvelle}">Nouvelle facture</a>
+    </div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <table class="table table-striped table-sm">
+        <thead>
+        <tr>
+            <th>Référence</th>
+            <th>N° fournisseur</th>
+            <th>Date</th>
+            <th>Échéance</th>
+            <th class="text-end">TTC</th>
+            <th class="text-end">Reste</th>
+            <th>Statut</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${page.content}">
+            <td th:text="${f.reference}"></td>
+            <td th:text="${f.numeroFactureFournisseur}"></td>
+            <td th:text="${f.dateFacture}"></td>
+            <td th:text="${f.dateEcheance}"></td>
+            <td class="text-end" th:text="${f.montantTtc}"></td>
+            <td class="text-end" th:text="${f.resteAPayer}"></td>
+            <td><span class="badge bg-secondary" th:text="${f.statut}"></span></td>
+            <td><a th:href="@{/factures-fournisseur/{id}(id=${f.id})}">Détail</a></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
