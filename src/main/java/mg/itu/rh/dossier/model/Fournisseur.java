@@ -41,6 +41,15 @@ public class Fournisseur extends AuditableEntity {
     @Column(name = "numero_registre_commerce", length = 50)
     private String numeroRegistreCommerce;
 
+    @Column(length = 30)
+    private String nif;
+
+    @Column(length = 30)
+    private String stat;
+
+    @Column(name = "delai_paiement_defaut_j")
+    private Integer delaiPaiementDefautJ;
+
     @Column(name = "delai_livraison_moyen_jours")
     private Integer delaiLivraisonMoyenJours;
 

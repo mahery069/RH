@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Bon de commande</title>
+    <style>
+        body { font-family: sans-serif; font-size: 12px; color: #222; }
+        h1 { font-size: 18px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+        th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; }
+        th { background: #f0f0f0; }
+        .totaux { margin-top: 12px; }
+        .qr { float: right; }
+        .qr img { width: 90px; height: 90px; }
+    </style>
+</head>
+<body>
+<div class="qr"><img th:src="'qr-' + ${bc.id} + '.png'" alt="QR"></div>
+<h1>Bon de commande <span th:text="${bc.reference}"></span> — v<span th:text="${bc.version}"></span></h1>
+<p>
+    Fournisseur : <b th:text="${bc.fournisseur.raisonSociale}"></b><br>
+    Date de commande : <span th:text="${bc.dateCommande}"></span><br>
+    Livraison prévue : <span th:text="${bc.dateLivraisonPrevie}"></span> |
+    Paiement : <span th:text="${bc.delaiPaiementJ}"></span> jour(s)
+</p>
+<p th:if="${bc.conditions != null}">Conditions : <span th:text="${bc.conditions}"></span></p>
+
+<table>
+    <thead><tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>TVA %</th></tr></thead>
+    <tbody>
+    <tr th:each="l : ${bc.lignes}">
+        <td th:text="${l.designation}"></td>
+        <td th:text="${l.quantite}"></td>
+        <td th:text="${l.prixUnitaire}"></td>
+        <td th:text="${l.tauxTva}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<p class="totaux">
+    Montant HT : <span th:text="${bc.montantHt}"></span> Ar<br>
+    TVA : <span th:text="${bc.montantTva}"></span> Ar<br>
+    <b>TTC : <span th:text="${bc.montantTtc}"></span> Ar</b>
+</p>
+</body>
+</html>

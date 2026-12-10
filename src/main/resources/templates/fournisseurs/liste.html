@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Fournisseurs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <header class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Fournisseurs</h1>
+        <a class="btn btn-primary" th:href="@{/fournisseurs/nouveau}">Nouveau fournisseur</a>
+    </header>
+
+    <form class="row g-2 mb-3" method="get" th:action="@{/fournisseurs}">
+        <div class="col-md-5">
+            <input class="form-control" name="q" th:value="${q}" placeholder="Code, raison sociale, email">
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="actif">
+                <option value="">Tous</option>
+                <option value="true" th:selected="${actif == true}">Actifs</option>
+                <option value="false" th:selected="${actif == false}">Inactifs</option>
+            </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-outline-primary" type="submit">Filtrer</button></div>
+    </form>
+
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr><th>Code</th><th>Raison sociale</th><th>NIF</th><th>Paiement (j)</th><th>Livraison (j)</th><th>Note</th><th>Actif</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${page.content}">
+            <td th:text="${f.code}"></td>
+            <td th:text="${f.raisonSociale}"></td>
+            <td th:text="${f.nif}"></td>
+            <td th:text="${f.delaiPaiementDefautJ}"></td>
+            <td th:text="${f.delaiLivraisonMoyenJours}"></td>
+            <td th:text="${f.noteQualite}"></td>
+            <td th:text="${f.estActif} ? 'Oui' : 'Non'"></td>
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/fournisseurs/{id}/modifier(id=${f.id})}">Modifier</a>
+                <form th:if="${f.estActif}" method="post" class="d-inline"
+                      th:action="@{/fournisseurs/{id}/desactiver(id=${f.id})}">
+                    <input class="form-control form-control-sm d-inline w-auto" name="motif" placeholder="Motif" required>
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Désactiver</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${page.empty}"><td colspan="8" class="text-muted">Aucun fournisseur.</td></tr>
+        </tbody>
+    </table>
+
+    <nav th:if="${page.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${page.hasPrevious()} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/fournisseurs(page=${page.number - 1}, q=${q}, actif=${actif})}">Précédent</a>
+            </li>
+            <li class="page-item active"><span class="page-link"
+                th:text="${page.number + 1} + ' / ' + ${page.totalPages}"></span></li>
+            <li class="page-item" th:classappend="${page.hasNext()} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/fournisseurs(page=${page.number + 1}, q=${q}, actif=${actif})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+</body>
+</html>

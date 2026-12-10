@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Bon de commande')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <h1>Bon de commande <span th:text="${bc.reference()}"></span>
+        <span class="badge bg-secondary">v<span th:text="${bc.version()}"></span></span></h1>
+    <p>
+        Fournisseur : <b th:text="${bc.fournisseur()}"></b> |
+        Statut : <span th:replace="~{fragments/composants :: statut(${bc.statut()})}"></span>
+    </p>
+    <p>
+        Livraison prévue : <span th:text="${bc.dateLivraisonPrevue()}"></span> |
+        Paiement : <span th:text="${bc.delaiPaiementJ()}"></span> j
+    </p>
+    <p th:if="${bc.conditions() != null}">Conditions : <span th:text="${bc.conditions()}"></span></p>
+
+    <table class="table table-sm align-middle" style="max-width: 960px">
+        <thead><tr><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>TVA %</th><th>Reçue</th><th>Facturée</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${bc.lignes()}">
+            <td th:text="${l.designation()}"></td>
+            <td th:text="${l.quantite()}"></td>
+            <td th:text="${#numbers.formatDecimal(l.prixUnitaire(), 1, 'WHITESPACE', 2, 'COMMA')}"></td>
+            <td th:text="${l.tauxTva()}"></td>
+            <td th:text="${l.quantiteRecue()}"></td>
+            <td th:text="${l.quantiteFacturee()}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p>
+        HT : <span th:text="${#numbers.formatDecimal(bc.montantHt(), 1, 'WHITESPACE', 2, 'COMMA')}"></span> Ar |
+        TVA : <span th:text="${#numbers.formatDecimal(bc.montantTva(), 1, 'WHITESPACE', 2, 'COMMA')}"></span> Ar |
+        <b>TTC : <span th:text="${#numbers.formatDecimal(bc.montantTtc(), 1, 'WHITESPACE', 2, 'COMMA')}"></span> Ar</b>
+    </p>
+
+    <form th:if="${bc.statut().name() == 'APPROUVE'}" method="post"
+          th:action="@{/bons-commande/{id}/envoyer(id=${bc.id()})}">
+        <button class="btn btn-primary" type="submit">Marquer comme envoyé (Achat)</button>
+    </form>
+    <p><a th:href="@{/consultations}">Retour aux consultations</a></p>
+</main>
+</body>
+</html>

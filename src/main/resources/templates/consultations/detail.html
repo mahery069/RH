@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Consultation')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <h1>Consultation <span th:text="${vue.consultation().reference}"></span></h1>
+    <p>
+        DA : <b th:text="${vue.referenceDa()}"></b> |
+        Statut : <span th:replace="~{fragments/composants :: statut(${vue.consultation().statut})}"></span> |
+        Date limite : <span th:text="${vue.consultation().dateLimiteReponse}"></span>
+    </p>
+    <p><a th:href="@{/consultations}">Retour à la liste</a></p>
+
+    <h2 class="h5">Fournisseurs consultés</h2>
+    <table class="table table-sm" style="max-width: 720px">
+        <thead><tr><th>Fournisseur</th><th>A répondu</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${vue.invites()}">
+            <td th:text="${i.fournisseur()}"></td>
+            <td th:text="${i.aRepondu()} ? 'Oui' : 'Non'"></td>
+            <td>
+                <a class="btn btn-sm btn-outline-primary"
+                   th:if="${!i.aRepondu() and vue.consultation().statut.name() == 'OUVERTE'}"
+                   th:href="@{/consultations/{id}/proformas/nouveau(id=${vue.consultation().id}, fournisseur=${i.idFournisseur()})}">Saisir le pro-forma</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <form th:if="${vue.consultation().statut.name() == 'OUVERTE'}" method="post" class="d-flex gap-2 align-items-center mb-2"
+          th:action="@{/consultations/{id}/fournisseurs(id=${vue.consultation().id})}" style="max-width: 720px">
+        <select class="form-select" name="idFournisseur">
+            <option th:each="f : ${fournisseurs}" th:value="${f.id}" th:text="${f.code + ' - ' + f.raisonSociale}"></option>
+        </select>
+        <button class="btn btn-outline-primary" type="submit">Ajouter un fournisseur</button>
+    </form>
+
+    <details class="mb-3">
+        <summary>Exception « fournisseur unique » (Finance)</summary>
+        <form method="post" class="d-flex gap-2 mt-2"
+              th:action="@{/consultations/{id}/fournisseur-unique(id=${vue.consultation().id})}">
+            <input class="form-control" name="motif" placeholder="Motif" required>
+            <button class="btn btn-outline-warning" type="submit">Enregistrer l'exception</button>
+        </form>
+        <p th:if="${vue.consultation().motifExceptionFournisseurUnique != null}"
+           th:text="'Exception en place : ' + ${vue.consultation().motifExceptionFournisseurUnique}"></p>
+    </details>
+
+    <h2 class="h5">Pro-forma reçus</h2>
+    <table class="table table-sm align-middle" style="max-width: 960px">
+        <thead><tr><th>Fournisseur</th><th>HT</th><th>TTC</th><th>Livraison (j)</th><th>Paiement (j)</th><th>Valide jusqu'au</th><th>Statut</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${vue.proformas()}">
+            <td th:text="${p.fournisseur()}"></td>
+            <td th:text="${#numbers.formatDecimal(p.montantHt(), 1, 'WHITESPACE', 2, 'COMMA')}"></td>
+            <td th:text="${#numbers.formatDecimal(p.montantTtc(), 1, 'WHITESPACE', 2, 'COMMA')}"></td>
+            <td th:text="${p.delaiLivraisonJ()}"></td>
+            <td th:text="${p.delaiPaiementJ()}"></td>
+            <td th:text="${p.validiteJusquAu()}"
+                th:classappend="${p.expire()} ? 'text-danger fw-bold' : ''"></td>
+            <td th:text="${p.statut()}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(vue.proformas())}"><td colspan="7" class="text-muted">Aucun pro-forma reçu.</td></tr>
+        </tbody>
+    </table>
+
+    <h2 class="h5">Proposition du système</h2>
+    <p class="text-danger" th:if="${propositionErreur}" th:text="${propositionErreur}"></p>
+    <div th:if="${proposition != null}">
+        <p><b>Règle appliquée :</b> <span th:text="${proposition.mode()}"></span> -
+            <span th:text="${proposition.explication()}"></span></p>
+        <p class="text-warning fw-semibold" th:if="${proposition.arbitrageDgRequis()}">
+            Cas mixte : l'arbitrage de la Direction générale est nécessaire.</p>
+        <table class="table table-sm align-middle" style="max-width: 960px">
+            <thead><tr><th>Fournisseur</th><th>Score</th><th>Écart vs prix moyen (%)</th>
+                <th>Écart vs moins cher (Ar)</th><th>Retard livraison (j)</th><th>Lecture</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${proposition.classement()}"
+                th:classappend="${r.recommande()} ? 'table-success' : ''">
+                <td><span th:text="${r.offre().fournisseur()}"></span>
+                    <span class="badge bg-success" th:if="${r.recommande()}">Recommandé</span></td>
+                <td th:text="${r.score()}"></td>
+                <td th:text="${r.ecartPrixVsMoyennePct()}"></td>
+                <td th:text="${r.ecartPrixVsMoinsCherAr()}"></td>
+                <td th:text="${r.ecartLivraisonVsPlusRapideJ()}"></td>
+                <td th:text="${r.phrase()}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <form th:if="${vue.consultation().statut.name() == 'OUVERTE' and (choix == null or choix.statut.name() == 'DECIDEE')}"
+              method="post" th:action="@{/consultations/{id}/proposition(id=${vue.consultation().id})}">
+            <button class="btn btn-primary" type="submit">Soumettre la proposition à la Finance (Achat)</button>
+        </form>
+    </div>
+
+    <!-- WOW 2 : simulateur de priorités + radar -->
+    <div class="card mt-4" style="max-width: 960px" th:if="${proposition != null}">
+        <div class="card-header"><b>Simulateur de priorités</b> (déplacez les curseurs : le classement et la recommandation se recalculent)</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label">Prix <span id="wPrix"></span></label>
+                    <input type="range" class="form-range" id="poidsPrix" min="0" max="100" value="40">
+                    <label class="form-label">Livraison <span id="wLivraison"></span></label>
+                    <input type="range" class="form-range" id="poidsLivraison" min="0" max="100" value="30">
+                    <label class="form-label">Paiement <span id="wPaiement"></span></label>
+                    <input type="range" class="form-range" id="poidsPaiement" min="0" max="100" value="20">
+                    <label class="form-label">Qualité <span id="wQualite"></span></label>
+                    <input type="range" class="form-range" id="poidsQualite" min="0" max="100" value="10">
+                </div>
+                <div class="col-md-8">
+                    <canvas id="radar" height="260"></canvas>
+                    <table class="table table-sm mt-2" id="classementLive">
+                        <thead><tr><th>Fournisseur</th><th>Score</th><th>Lecture</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${choix != null}">
+        <h2 class="h5 mt-4">Circuit de décision
+            (<span th:replace="~{fragments/composants :: statut(${choix.statut})}"></span>)</h2>
+        <p>Avantages : <span th:text="${choix.avantages}"></span></p>
+        <p>Inconvénients : <span th:text="${choix.inconvenients}"></span></p>
+        <p th:if="${choix.avisFinance != null}">Avis Finance : <span th:text="${choix.avisFinance}"></span></p>
+        <p th:if="${choix.motifDg != null}">Motif DG : <span th:text="${choix.motifDg}"></span></p>
+
+        <form th:if="${choix.statut.name() == 'PROPOSEE'}" method="post" class="border rounded p-3 mb-3" style="max-width: 720px"
+              th:action="@{/consultations/{id}/propositions/{p}/avis-finance(id=${vue.consultation().id}, p=${choix.id})}">
+            <h3 class="h6">Avis de la Finance</h3>
+            <div class="d-flex gap-2 align-items-center">
+                <select class="form-select" name="favorable" style="max-width: 160px">
+                    <option value="true">Favorable</option>
+                    <option value="false">Défavorable</option>
+                </select>
+                <input class="form-control" name="commentaire" placeholder="Commentaire (obligatoire si défavorable)">
+                <button class="btn btn-outline-primary" type="submit">Donner l'avis</button>
+            </div>
+        </form>
+
+        <form th:if="${choix.statut.name() == 'AVIS_FINANCE_DONNE' or choix.statut.name() == 'EN_ATTENTE'}" method="post"
+              class="border rounded p-3" style="max-width: 720px"
+              th:action="@{/consultations/{id}/propositions/{p}/decision(id=${vue.consultation().id}, p=${choix.id})}">
+            <h3 class="h6">Décision de la Direction générale</h3>
+            <div class="mb-2">
+                <label class="form-label">Offre :</label>
+                <select class="form-select" name="idProformaChoisi">
+                    <option th:each="p : ${vue.proformas()}" th:value="${p.id()}" th:text="${p.fournisseur()}"
+                            th:selected="${p.id() == choix.idProformaPropose}"></option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Décision :</label>
+                <select class="form-select" name="decision" style="max-width: 240px">
+                    <option th:each="d : ${decisions}" th:value="${d}" th:text="${d}"></option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <input class="form-control" name="motif" style="max-width: 480px"
+                       placeholder="Motif (autre offre, URGENT sans budget, pas maintenant)">
+            </div>
+            <button class="btn btn-success" type="submit">Décider</button>
+        </form>
+    </div>
+</main>
+
+<th:block th:if="${proposition != null}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+(function () {
+    var CONS_ID = [[${vue.consultation().id}]];
+    var radar = new Chart(document.getElementById('radar'), {
+        type: 'radar',
+        data: { labels: [], datasets: [] },
+        options: { scales: { r: { min: 0, max: 100, ticks: { display: false } } } }
+    });
+
+    function refresh() {
+        var p = new URLSearchParams({
+            poidsPrix: document.getElementById('poidsPrix').value / 100,
+            poidsLivraison: document.getElementById('poidsLivraison').value / 100,
+            poidsPaiement: document.getElementById('poidsPaiement').value / 100,
+            poidsQualite: document.getElementById('poidsQualite').value / 100
+        });
+        ['Prix','Livraison','Paiement','Qualité'].forEach(function (n, i) {
+            var ids = ['poidsPrix','poidsLivraison','poidsPaiement','poidsQualite'];
+            document.getElementById('w' + n).textContent = '(' + document.getElementById(ids[i]).value + ')';
+        });
+        fetch('/api/consultations/' + CONS_ID + '/classement?' + p.toString())
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                var labels = ['Prix', 'Livraison', 'Paiement', 'Qualité'];
+                radar.data.labels = labels;
+                radar.data.datasets = data.map(function (r) {
+                    // normalise min-max par critère sur les offres, comme le moteur
+                    var minP = Math.min.apply(null, data.map(function (x) { return x.offre.prixTotal; }));
+                    var maxP = Math.max.apply(null, data.map(function (x) { return x.offre.prixTotal; }));
+                    var minL = Math.min.apply(null, data.map(function (x) { return x.offre.delaiLivraisonJ; }));
+                    var maxL = Math.max.apply(null, data.map(function (x) { return x.offre.delaiLivraisonJ; }));
+                    var minPay = Math.min.apply(null, data.map(function (x) { return x.offre.delaiPaiementJ; }));
+                    var maxPay = Math.max.apply(null, data.map(function (x) { return x.offre.delaiPaiementJ; }));
+                    var minQ = Math.min.apply(null, data.map(function (x) { return x.offre.qualite == null ? 0 : x.offre.qualite; }));
+                    var maxQ = Math.max.apply(null, data.map(function (x) { return x.offre.qualite == null ? 0 : x.offre.qualite; }));
+                    function nMin(v, mn, mx) { return mx === mn ? 100 : 100 - (v - mn) / (mx - mn) * 100; }
+                    function nMax(v, mn, mx) { return mx === mn ? 100 : (v - mn) / (mx - mn) * 100; }
+                    return {
+                        label: r.offre.fournisseur,
+                        data: [nMin(r.offre.prixTotal, minP, maxP), nMin(r.offre.delaiLivraisonJ, minL, maxL),
+                               nMax(r.offre.delaiPaiementJ, minPay, maxPay),
+                               nMax(r.offre.qualite == null ? 0 : r.offre.qualite, minQ, maxQ)],
+                        borderWidth: 2
+                    };
+                });
+                radar.update();
+                var tbody = document.querySelector('#classementLive tbody');
+                tbody.innerHTML = '';
+                data.forEach(function (r) {
+                    var tr = document.createElement('tr');
+                    if (r.recommande) tr.className = 'table-success';
+                    tr.innerHTML = '<td>' + r.offre.fournisseur + (r.recommande ? ' <span class="badge bg-success">Recommandé</span>' : '')
+                        + '</td><td>' + r.score + '</td><td>' + r.phrase + '</td>';
+                    tbody.appendChild(tr);
+                });
+            });
+    }
+    ['poidsPrix','poidsLivraison','poidsPaiement','poidsQualite'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', refresh);
+    });
+    refresh();
+})();
+</script>
+</th:block>
+</body>
+</html>
