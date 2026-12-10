@@ -203,6 +203,39 @@
                 </ul>
               </li>
 
+              <li class="rh-nav__groupe" th:if="${connecte}">
+                <div class="rh-nav__titre" id="nav-stock">Achats et stock</div>
+                <ul class="rh-nav" aria-labelledby="nav-stock">
+                  <li><a class="rh-nav__lien" th:href="@{/articles}">
+                    <i class="bi bi-box-seam" aria-hidden="true"></i>Articles et dépôts
+                  </a></li>
+                  <li><a class="rh-nav__lien" th:href="@{/stock}">
+                    <i class="bi bi-bar-chart-steps" aria-hidden="true"></i>Vue du stock
+                  </a></li>
+                  <li><a class="rh-nav__lien" th:href="@{/stock/mouvements}">
+                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i>Mouvements
+                  </a></li>
+                  <li><a class="rh-nav__lien" th:href="@{/stock/quarantaine}">
+                    <i class="bi bi-shield-exclamation" aria-hidden="true"></i>Quarantaine
+                  </a></li>
+                  <li><a class="rh-nav__lien" th:href="@{/stock/alertes}">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Alertes de rupture
+                  </a></li>
+                  <li><a class="rh-nav__lien" th:href="@{/inventaires}">
+                    <i class="bi bi-clipboard-check" aria-hidden="true"></i>Inventaires
+                  </a></li>
+                  <li><a class="rh-nav__lien" th:href="@{/devis}">
+                    <i class="bi bi-file-earmark-text" aria-hidden="true"></i>Devis clients
+                  </a></li>
+                  <li><a class="rh-nav__lien" th:href="@{/commandes}">
+                    <i class="bi bi-cart3" aria-hidden="true"></i>Commandes clients
+                  </a></li>
+                  <li><a class="rh-nav__lien" th:href="@{/livraisons}">
+                    <i class="bi bi-truck" aria-hidden="true"></i>Livraisons
+                  </a></li>
+                </ul>
+              </li>
+
               <li class="rh-nav__groupe" th:if="${gestion}">
                 <div class="rh-nav__titre" id="nav-personnel">Personnel</div>
                 <ul class="rh-nav" aria-labelledby="nav-personnel">
@@ -341,6 +374,47 @@
                   <li>
                     <a class="rh-nav__lien" th:href="@{/da/validations}">
                       <i class="bi bi-patch-check" aria-hidden="true"></i>Validations achats
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <li class="rh-nav__groupe" th:if="${gestion}">
+                <div class="rh-nav__titre" id="nav-finance">Finance</div>
+                <ul class="rh-nav" aria-labelledby="nav-finance">
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/factures-fournisseur}">
+                      <i class="bi bi-receipt" aria-hidden="true"></i>Factures fournisseur
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/factures-fournisseur/nouvelle}">
+                      <i class="bi bi-receipt-cutoff" aria-hidden="true"></i>Nouvelle facture
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/avoirs-fournisseur}">
+                      <i class="bi bi-arrow-return-left" aria-hidden="true"></i>Avoirs fournisseur
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/factures-client}">
+                      <i class="bi bi-file-earmark-text" aria-hidden="true"></i>Factures client
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/echeancier}">
+                      <i class="bi bi-calendar-check" aria-hidden="true"></i>Échéancier
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/paiements/nouveau}">
+                      <i class="bi bi-credit-card" aria-hidden="true"></i>Enregistrer paiement
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/tresorerie}">
+                      <i class="bi bi-graph-up" aria-hidden="true"></i>Trésorerie
                     </a>
                   </li>
                 </ul>

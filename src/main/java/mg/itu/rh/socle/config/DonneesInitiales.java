@@ -60,6 +60,14 @@ public class DonneesInitiales implements CommandLineRunner {
         creer("direction", "DIRECTION");
         creer("admin", "ADMIN");
         creer("manager2", "MANAGER");
+        // Module 3 AVS - Rôles Achat-Vente-Stock
+        creer("acheteur", "ACHETEUR");
+        creer("magasinier", "MAGASINIER");
+        creer("chefmagasin", "CHEF_MAGASIN");
+        creer("respachats", "RESPONSABLE_ACHATS");
+        creer("chefcptable", "CHEF_COMPTABLE");
+        creer("comptable", "COMPTABLE");
+        creer("qualite", "QUALITE");
         creerCompteEmployeTest();
         creerOffreTest();
         creerDonneesAchatVenteStock();
@@ -69,10 +77,17 @@ public class DonneesInitiales implements CommandLineRunner {
         if (utilisateurRepo.existsByLogin(login)) {
             return;
         }
+        // Créer le rôle s'il n'existe pas (pour les tests sans migrations)
+        var role = roleRepo.findByCode(codeRole).orElseGet(() -> {
+            var newRole = new mg.itu.rh.socle.model.Role();
+            newRole.setCode(codeRole);
+            newRole.setLibelle(codeRole.replace("_", " "));
+            return roleRepo.save(newRole);
+        });
         Utilisateur u = new Utilisateur();
         u.setLogin(login);
         u.setMotDePasseHash(encoder.encode(MOT_DE_PASSE_TEST));
-        u.setRole(roleRepo.findByCode(codeRole).orElseThrow());
+        u.setRole(role);
         u.setActif(true);
         utilisateurRepo.save(u);
         log.info("Utilisateur de test cree : {} ({})", login, codeRole);

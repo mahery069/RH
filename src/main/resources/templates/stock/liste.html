@@ -1,0 +1,75 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Stock')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <header class="rh-entete">
+        <div><p class="text-uppercase small fw-semibold mb-1">Gestion des stocks</p>
+            <h1>Vue du stock</h1>
+            <p class="rh-entete__sous-titre">Quantités physiques, réservations, quarantaine et valorisation CUMP.</p></div>
+        <a class="btn btn-primary" th:href="@{/stock/mouvements}">Nouveau mouvement</a>
+    </header>
+    <form class="rh-panneau rh-filtres mb-3" method="get" th:action="@{/stock}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5"><label class="form-label" for="filtre-article">Article</label>
+                <select class="form-select" name="articleId" id="filtre-article">
+                    <option value="">Tous les articles</option>
+                    <option th:each="a : ${articles}" th:value="${a.id}" th:text="${a.code + ' — ' + a.libelle}"
+                            th:selected="${a.id == articleId}"></option>
+                </select></div>
+            <div class="col-md-5"><label class="form-label" for="filtre-depot">Dépôt</label>
+                <select class="form-select" name="depotId" id="filtre-depot">
+                    <option value="">Tous les dépôts</option>
+                    <option th:each="d : ${depots}" th:value="${d.id}" th:text="${d.libelle}"
+                            th:selected="${d.id == depotId}"></option>
+                </select></div>
+            <div class="col-md-2 d-grid"><button class="btn btn-outline-secondary" type="submit">Filtrer</button></div>
+        </div>
+    </form>
+
+    <section class="rh-panneau">
+        <div class="rh-tableau" th:unless="${#lists.isEmpty(stocks)}">
+            <table class="table table-hover align-middle">
+                <caption class="visually-hidden">État du stock par article et dépôt</caption>
+                <thead><tr>
+                    <th scope="col">Article</th><th scope="col">Dépôt</th><th scope="col">Physique</th>
+                    <th scope="col">Réservé</th><th scope="col">Commandé*</th><th scope="col">Quarantaine</th>
+                    <th scope="col">Disponible</th><th scope="col">CUMP</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="s : ${stocks}">
+                    <th scope="row"><a class="text-decoration-none" th:href="@{/stock/{id}(id=${s.articleId},depotId=${s.depotId})}">
+                        <code class="rh-code" th:text="${s.code}">FAR001</code><br><span th:text="${s.article}">Farine T55</span></a></th>
+                    <td th:text="${s.depot}">Magasin</td>
+                    <td th:text="${#numbers.formatDecimal(s.physique, 1, 3) + ' ' + s.unite}">300 kg</td>
+                    <td th:text="${#numbers.formatDecimal(s.reserve, 1, 3) + ' ' + s.unite}">20 kg</td>
+                    <td><span aria-label="En attente de connexion au module achats M2">—</span></td>
+                    <td th:text="${#numbers.formatDecimal(s.quarantaine, 1, 3) + ' ' + s.unite}">30 kg</td>
+                    <td class="fw-semibold" th:text="${#numbers.formatDecimal(s.disponible, 1, 3) + ' ' + s.unite}">250 kg</td>
+                    <td th:text="${s.cump == null ? '—' : #numbers.formatDecimal(s.cump, 1, 2) + ' Ar'}">3 500 Ar</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="rh-vide" th:if="${#lists.isEmpty(stocks)}">
+            <i class="bi bi-box-seam" aria-hidden="true"></i><p class="mb-0">Aucune donnée de stock pour ces critères.</p>
+            <a th:href="@{/articles}">Gérer les articles</a>
+        </div>
+        <p class="small text-muted mb-0">* Les quantités commandées seront affichées lorsque le module achats M2 fournira ses bons de commande.</p>
+    </section>
+
+    <section class="rh-panneau mt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div><h2 class="h4 mb-1">Opérations</h2><p class="text-muted mb-0">Suivre les entrées, sorties et ajustements.</p></div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary" th:href="@{/stock/mouvements}">Mouvements</a>
+                <a class="btn btn-outline-primary" th:href="@{/stock/quarantaine}">Quarantaine</a>
+                <a class="btn btn-outline-primary" th:href="@{/inventaires}">Inventaires</a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

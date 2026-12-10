@@ -43,6 +43,8 @@ public class SecurityConfig {
                             "DIRECTION_GENERALE", "ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/journal/**").hasAnyRole("RH", "DIRECTION", "ADMIN")
+                .requestMatchers("/factures-fournisseur/**", "/paiements/**", "/echeancier/**")
+    .hasAnyRole("CHEF_COMPTABLE", "DIRECTEUR_FINANCIER", "CAISSIER", "ADMIN", "DIRECTION", "FINANCE")
                 .anyRequest().authenticated())
             .formLogin(f -> f
                 .loginPage("/login")
@@ -50,7 +52,7 @@ public class SecurityConfig {
                 .permitAll())
             .exceptionHandling(e -> e
                 .authenticationEntryPoint(new ApiAuthenticationEntryPoint()))
-            .csrf(c -> c.ignoringRequestMatchers("/temps/api/**"))
+            .csrf(c -> c.ignoringRequestMatchers("/temps/api/**", "/mobile/reception/**"))
             .logout(l -> l.logoutSuccessUrl("/login?logout"));
         return http.build();
     }

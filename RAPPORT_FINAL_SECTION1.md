@@ -130,7 +130,7 @@ Le système est organisé en plusieurs modules fonctionnels :
 
 **Facturation + Paiement**
 - FactureService avec validation et paiement
-- FactureController avec vues
+- FactureFournisseurController avec vues
 - Templates : liste, détail
 
 **Stock + Ventes**
