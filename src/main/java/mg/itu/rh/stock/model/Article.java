@@ -1,10 +1,17 @@
 package mg.itu.rh.stock.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import mg.itu.rh.commun.AuditableEntity;
+import org.hibernate.annotations.Formula;
 
 import java.math.BigDecimal;
 
@@ -22,48 +29,88 @@ public class Article extends AuditableEntity {
     @Column(nullable = false, unique = true, length = 50)
     private String code;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "libelle", nullable = false, length = 200)
     private String designation;
 
-    @Column(length = 50)
-    private String referenceFournisseur;
+    @Column(name = "code_barre", length = 100)
+    private String codeBarre;
 
-    @Column(name = "unite", length = 20)
+    @Column(length = 100)
+    private String categorie;
+
+    @Column(nullable = false, length = 30)
+    private String type;
+
+    @Column(nullable = false, length = 30)
     private String unite;
 
-    @Column(name = "seuil_minimum")
-    private Integer seuilMinimum;
+    @Column(name = "stock_min", precision = 14, scale = 3)
+    private BigDecimal seuilMinimum;
 
-    @Column(name = "seuil_maximum")
-    private Integer seuilMaximum;
+    @Column(name = "stock_max", precision = 14, scale = 3)
+    private BigDecimal seuilMaximum;
 
-    @Column(name = "est_matiere_premiere", nullable = false)
-    private boolean estMatierePremiere = false;
+    @Column(name = "prix_vente", precision = 14, scale = 2)
+    private BigDecimal prixVente;
 
-    @Column(name = "prix_unitaire_moyen", precision = 14, scale = 2)
+    @Column(name = "taux_tva", nullable = false, precision = 5, scale = 2)
+    private BigDecimal tauxTva = BigDecimal.ZERO;
+
+    @Column(nullable = false)
+    private boolean actif = true;
+
+    @Formula("(COALESCE((SELECT SUM(v.quantite_disponible) FROM vue_stock_disponible v WHERE v.id_article = id), 0))")
+    private BigDecimal stockDisponible;
+
+    @Formula("(COALESCE((SELECT SUM(v.quantite_quarantaine) FROM vue_stock_disponible v WHERE v.id_article = id), 0))")
+    private BigDecimal stockQuarantaine;
+
+    @Formula("(COALESCE((SELECT SUM(v.quantite_reservee) FROM vue_stock_disponible v WHERE v.id_article = id), 0))")
+    private BigDecimal stockReserve;
+
+    @Formula("(SELECT sv.cump FROM stock_valorisation sv WHERE sv.id_article = id)")
     private BigDecimal prixUnitaireMoyen;
-
-    @Column(name = "stock_disponible")
-    private Integer stockDisponible = 0;
-
-    @Column(name = "stock_quarantaine")
-    private Integer stockQuarantaine = 0;
-
-    @Column(name = "stock_reserve")
-    private Integer stockReserve = 0;
 
     public Article(String code, String designation, String unite, boolean estMatierePremiere) {
         this.code = code;
         this.designation = designation;
         this.unite = unite;
-        this.estMatierePremiere = estMatierePremiere;
+        setEstMatierePremiere(estMatierePremiere);
+        this.tauxTva = BigDecimal.ZERO;
+        this.actif = true;
     }
 
-    public Integer stockTotal() {
-        return stockDisponible + stockQuarantaine;
+    @Transient
+    public boolean isEstMatierePremiere() {
+        return "MATIERE_PREMIERE".equals(type);
+    }
+
+    public void setEstMatierePremiere(boolean estMatierePremiere) {
+        if (estMatierePremiere) {
+            type = "MATIERE_PREMIERE";
+        } else if (type == null || "MATIERE_PREMIERE".equals(type)) {
+            type = "FOURNITURE";
+        }
+    }
+
+    @Transient
+    public String getReferenceFournisseur() {
+        return codeBarre;
+    }
+
+    public void setReferenceFournisseur(String referenceFournisseur) {
+        this.codeBarre = referenceFournisseur;
+    }
+
+    public BigDecimal stockTotal() {
+        return valeurOuZero(stockDisponible).add(valeurOuZero(stockQuarantaine));
     }
 
     public boolean estEnRupture() {
-        return seuilMinimum != null && stockDisponible < seuilMinimum;
+        return seuilMinimum != null && valeurOuZero(stockDisponible).compareTo(seuilMinimum) < 0;
+    }
+
+    private static BigDecimal valeurOuZero(BigDecimal valeur) {
+        return valeur == null ? BigDecimal.ZERO : valeur;
     }
 }

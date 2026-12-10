@@ -1,54 +1,75 @@
 package mg.itu.rh.achat.port;
 
 import lombok.RequiredArgsConstructor;
-import mg.itu.rh.stock.model.Article;
-import mg.itu.rh.stock.repository.ArticleRepository;
+import mg.itu.rh.stock.service.StockService;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Stub M5 : en attendant le module Stock (Sandria), le disponible est lu dans article.stock_disponible
- * et le dispatch decremente ce stock. A remplacer par l'implementation M5 (supprimer ce @Component).
+ * Adaptateur du port achats vers le schéma M5 de stock.
  */
 @Component
 @RequiredArgsConstructor
 public class StockPortStub implements StockQueryPort, DispatchService {
 
-    private final ArticleRepository articleRepo;
+    private final JdbcTemplate jdbc;
+    private final StockService stockService;
 
     @Override
     public BigDecimal disponible(Long idArticle, Long idDepot) {
         if (idArticle == null) return BigDecimal.ZERO;
-        return articleRepo.findById(idArticle)
-                .map(a -> BigDecimal.valueOf(a.getStockDisponible() == null ? 0 : a.getStockDisponible()))
-                .orElse(BigDecimal.ZERO);
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(quantite_disponible), 0)
+                FROM vue_stock_disponible
+                WHERE id_article = ? AND (CAST(? AS BIGINT) IS NULL OR id_depot = ?)
+                """, BigDecimal.class, idArticle, idDepot, idDepot);
     }
 
     @Override
     public BigDecimal quantiteQuarantaine(Long idArticle) {
         if (idArticle == null) return BigDecimal.ZERO;
-        return articleRepo.findById(idArticle)
-                .map(a -> BigDecimal.valueOf(a.getStockQuarantaine() == null ? 0 : a.getStockQuarantaine()))
-                .orElse(BigDecimal.ZERO);
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(quantite_quarantaine), 0)
+                FROM vue_stock_disponible WHERE id_article = ?
+                """, BigDecimal.class, idArticle);
     }
 
     @Override
     @Transactional
     public void dispatcher(Long idDA, Map<Long, BigDecimal> quantitesParArticle) {
-        quantitesParArticle.forEach((idArticle, qte) -> {
-            Article a = articleRepo.findById(idArticle)
-                    .orElseThrow(() -> new IllegalArgumentException("Article introuvable : " + idArticle));
-            int sortie = qte.setScale(0, RoundingMode.UP).intValue();
-            int dispo = a.getStockDisponible() == null ? 0 : a.getStockDisponible();
-            if (sortie > dispo) {
-                throw new IllegalStateException("Stock insuffisant pour " + a.getDesignation());
+        quantitesParArticle.forEach((idArticle, quantite) -> {
+            if (idArticle == null || quantite == null || quantite.signum() <= 0) {
+                throw new IllegalArgumentException("Article et quantité positive obligatoires");
             }
-            a.setStockDisponible(dispo - sortie);
-            articleRepo.save(a);
+
+            List<DepotDisponible> depots = jdbc.query("""
+                    SELECT id_depot, quantite_disponible
+                    FROM vue_stock_disponible
+                    WHERE id_article = ? AND quantite_disponible > 0
+                    ORDER BY id_depot
+                    """, (rs, row) -> new DepotDisponible(rs.getLong("id_depot"),
+                    rs.getBigDecimal("quantite_disponible")), idArticle);
+            BigDecimal disponibleTotal = depots.stream().map(DepotDisponible::quantite)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            if (quantite.compareTo(disponibleTotal) > 0) {
+                throw new IllegalStateException("Stock insuffisant pour l'article " + idArticle);
+            }
+
+            BigDecimal restant = quantite;
+            for (DepotDisponible depot : depots) {
+                if (restant.signum() <= 0) break;
+                BigDecimal sortie = restant.min(depot.quantite());
+                stockService.dispatchDa(idDA, idArticle, depot.id(), sortie,
+                        "Distribution de la demande d'achat " + idDA);
+                restant = restant.subtract(sortie);
+            }
         });
     }
+
+    private record DepotDisponible(Long id, BigDecimal quantite) {}
 }

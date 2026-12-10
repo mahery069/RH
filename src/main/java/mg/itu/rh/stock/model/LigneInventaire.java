@@ -6,8 +6,10 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import mg.itu.rh.commun.AuditableEntity;
 
+import java.math.BigDecimal;
+
 @Entity
-@Table(name = "ligne_inventaire")
+@Table(name = "inventaire_ligne")
 @NoArgsConstructor
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -25,26 +27,21 @@ public class LigneInventaire extends AuditableEntity {
     @JoinColumn(name = "id_article", nullable = false)
     private Article article;
 
-    @Column(name = "stock_theorique", nullable = false)
-    private Integer stockTheorique;
+    @Column(name = "id_emplacement")
+    private Long idEmplacement;
 
-    @Column(name = "stock_compte", nullable = false)
-    private Integer stockCompte;
+    @Column(name = "qte_theorique", nullable = false, precision = 14, scale = 3)
+    private BigDecimal quantiteTheorique;
 
-    @Column(name = "ecart")
-    private Integer ecart;
+    @Column(name = "qte_comptee", precision = 14, scale = 3)
+    private BigDecimal quantiteComptee;
 
-    @Column(name = "est_valide")
-    private boolean estValide = false;
+    @Column(precision = 14, scale = 3)
+    private BigDecimal ecart;
 
-    @Column(name = "commentaire", columnDefinition = "TEXT")
-    private String commentaire;
+    @Column(name = "valeur_ecart", precision = 14, scale = 2)
+    private BigDecimal valeurEcart;
 
-    public LigneInventaire(Inventaire inventaire, Article article, Integer stockTheorique, Integer stockCompte) {
-        this.inventaire = inventaire;
-        this.article = article;
-        this.stockTheorique = stockTheorique;
-        this.stockCompte = stockCompte;
-        this.ecart = stockCompte - stockTheorique;
-    }
+    @Column(columnDefinition = "TEXT")
+    private String motif;
 }

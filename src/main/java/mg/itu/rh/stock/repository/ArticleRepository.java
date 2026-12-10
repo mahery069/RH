@@ -9,16 +9,31 @@ import java.util.List;
 
 public interface ArticleRepository extends JpaRepository<Article, Long>, JpaSpecificationExecutor<Article> {
 
+    @Query("SELECT a FROM Article a WHERE (:estMatierePremiere = true AND a.type = 'MATIERE_PREMIERE') "
+            + "OR (:estMatierePremiere = false AND a.type <> 'MATIERE_PREMIERE')")
     List<Article> findByEstMatierePremiere(boolean estMatierePremiere);
 
     Article findByDesignation(String designation);
 
-    @Query("SELECT a FROM Article a WHERE a.stockDisponible < a.seuilMinimum")
+    @Query(value = """
+            SELECT DISTINCT a.*
+            FROM article a
+            JOIN vue_stock_disponible v ON v.id_article = a.id
+            WHERE a.stock_min IS NOT NULL AND v.quantite_disponible < a.stock_min
+            """, nativeQuery = true)
     List<Article> findArticlesEnRupture();
 
-    @Query("SELECT SUM(a.stockDisponible * a.prixUnitaireMoyen) FROM Article a")
+    @Query(value = """
+            SELECT COALESCE(SUM(v.quantite_disponible * COALESCE(sv.cump, 0)), 0)
+            FROM vue_stock_disponible v
+            LEFT JOIN stock_valorisation sv ON sv.id_article = v.id_article
+            """, nativeQuery = true)
     java.math.BigDecimal sumValeurStockDisponible();
 
-    @Query("SELECT SUM(a.stockQuarantaine * a.prixUnitaireMoyen) FROM Article a")
+    @Query(value = """
+            SELECT COALESCE(SUM(v.quantite_quarantaine * COALESCE(sv.cump, 0)), 0)
+            FROM vue_stock_disponible v
+            LEFT JOIN stock_valorisation sv ON sv.id_article = v.id_article
+            """, nativeQuery = true)
     java.math.BigDecimal sumValeurStockQuarantaine();
 }

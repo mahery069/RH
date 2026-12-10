@@ -10,8 +10,6 @@ import mg.itu.rh.socle.repository.ParametreSystemeRepository;
 import mg.itu.rh.socle.repository.RegleApprobationRepository;
 import mg.itu.rh.socle.repository.RoleRepository;
 import mg.itu.rh.socle.repository.UtilisateurRepository;
-import mg.itu.rh.stock.model.Article;
-import mg.itu.rh.stock.repository.ArticleRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -42,7 +40,6 @@ public class AchatDonneesInitiales implements CommandLineRunner {
     private final UtilisateurRepository utilisateurRepo;
     private final ParametreSystemeRepository parametreRepo;
     private final RegleApprobationRepository regleRepo;
-    private final ArticleRepository articleRepo;
     private final PasswordEncoder encoder;
     private final JdbcTemplate jdbc;
 
@@ -150,15 +147,45 @@ public class AchatDonneesInitiales implements CommandLineRunner {
     }
 
     private void article(String code, String designation, String unite, boolean mp, String prix, int stock) {
-        if (articleRepo.findAll().stream().anyMatch(a -> code.equals(a.getCode()))) return;
-        Article a = new Article();
-        a.setCode(code);
-        a.setDesignation(designation);
-        a.setUnite(unite);
-        a.setEstMatierePremiere(mp);
-        a.setPrixUnitaireMoyen(new BigDecimal(prix));
-        a.setStockDisponible(stock);
-        a.setSeuilMinimum(0);
-        articleRepo.save(a);
+        Long articleId = jdbc.query("""
+                SELECT id FROM article WHERE code = ?
+                """, (rs, row) -> rs.getLong(1), code).stream().findFirst().orElse(null);
+        if (articleId == null) {
+            articleId = jdbc.queryForObject("""
+                    INSERT INTO article (code, libelle, type, unite, stock_min, prix_vente, taux_tva)
+                    VALUES (?, ?, ?, ?, 0, ?, 0) RETURNING id
+                    """, Long.class, code, designation, mp ? "MATIERE_PREMIERE" : "FOURNITURE",
+                    unite, new BigDecimal(prix));
+        }
+
+        Long depotId = depotPrincipalId();
+        Long utilisateurId = jdbc.queryForObject("""
+                SELECT id FROM utilisateur WHERE login = 'magasinier'
+                """, Long.class);
+        Integer mouvementsExistants = jdbc.queryForObject("""
+                SELECT count(*) FROM mouvement_stock WHERE id_article = ?
+                """, Integer.class, articleId);
+        if (stock > 0 && mouvementsExistants != null && mouvementsExistants == 0) {
+            jdbc.update("""
+                    INSERT INTO mouvement_stock
+                        (id_article, id_depot, sens, type, quantite, cout_unitaire,
+                         document_type, document_id, id_utilisateur)
+                    VALUES (?, ?, 'ENTREE', 'AJUSTEMENT', ?, ?, 'INITIALISATION', ?, ?)
+                    """, articleId, depotId, BigDecimal.valueOf(stock), new BigDecimal(prix),
+                    articleId, utilisateurId);
+            jdbc.update("""
+                    INSERT INTO stock_valorisation (id_article, cump)
+                    VALUES (?, ?) ON CONFLICT (id_article) DO NOTHING
+                    """, articleId, new BigDecimal(prix));
+        }
+    }
+
+    private Long depotPrincipalId() {
+        jdbc.update("""
+                INSERT INTO depot (code, libelle, type)
+                VALUES ('DEP01', 'Magasin Principal', 'MAGASIN')
+                ON CONFLICT (code) DO NOTHING
+                """);
+        return jdbc.queryForObject("SELECT id FROM depot WHERE code = 'DEP01'", Long.class);
     }
 }

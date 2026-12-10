@@ -5,8 +5,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import mg.itu.rh.commun.AuditableEntity;
+import mg.itu.rh.socle.model.Utilisateur;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,42 +22,48 @@ public class Inventaire extends AuditableEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 30)
-    private String reference;
+    @Column(nullable = false, unique = true, length = 50)
+    private String numero;
 
     @Column(name = "date_inventaire", nullable = false)
-    private LocalDate dateInventaire;
+    private LocalDateTime dateInventaire;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_depot", nullable = false)
+    private Depot depot;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TypeInventaire type;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatutInventaire statut;
 
-    @Column(name = "date_debut")
-    private LocalDate dateDebut;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_ouvert_par", nullable = false)
+    private Utilisateur ouvertPar;
 
-    @Column(name = "date_fin")
-    private LocalDate dateFin;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_approbateur")
+    private Utilisateur approbateur;
 
-    @Column(name = "date_validation")
-    private LocalDate dateValidation;
-
-    @Column(name = "commentaire", columnDefinition = "TEXT")
-    private String commentaire;
+    @Column(name = "date_approbation")
+    private LocalDateTime dateApprobation;
 
     @OneToMany(mappedBy = "inventaire", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LigneInventaire> lignes = new ArrayList<>();
 
-    public Inventaire(String reference, LocalDate dateInventaire, StatutInventaire statut) {
-        this.reference = reference;
-        this.dateInventaire = dateInventaire;
-        this.statut = statut;
+    public enum TypeInventaire {
+        TOTAL,
+        TOURNANT
     }
 
     public enum StatutInventaire {
-        BROUILLON,
-        EN_COURS,
-        TERMINE,
-        VALIDE,
-        ANNULE
+        OUVERT,
+        COMPTE,
+        RAPPROCHE,
+        APPROUVE,
+        CLOTURE
     }
 }

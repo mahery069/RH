@@ -1,12 +1,14 @@
 package mg.itu.rh.stock.model;
 
 public enum TypeMouvementStock {
-    ENTREE,
-    SORTIE,
+    RECEPTION,
+    SORTIE_SERVICE,
     TRANSFERT,
-    RETOUR,
+    RETOUR_FOURNISSEUR,
+    RETOUR_CLIENT,
     REBUT,
     AJUSTEMENT,
-    RESERVATION,
-    LIBERATION_QUARANTAINE
+    QUARANTAINE,
+    LIBERATION_QUARANTAINE,
+    LIVRAISON_CLIENT
 }

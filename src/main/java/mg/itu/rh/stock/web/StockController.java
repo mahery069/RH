@@ -438,7 +438,8 @@ public class StockController {
 
     private String messageErreur(Exception e) {
         return e instanceof RegleMetierException ? e.getMessage()
-                : "Enregistrement impossible : vérifiez que le code et la référence ne sont pas déjà utilisés.";
+                : "Enregistrement impossible : une contrainte de la base de données a été violée. "
+                        + "Vérifiez les données saisies et consultez les journaux pour le détail.";
     }
 
     public record DepotForm(String code, String libelle, String type) {}
