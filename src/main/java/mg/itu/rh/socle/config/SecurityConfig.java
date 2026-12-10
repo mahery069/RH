@@ -30,14 +30,17 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/css/**", "/js/**", "/icons/**",
                         "/manifest.webmanifest", "/service-worker.js", "/error").permitAll()
                 .requestMatchers("/carrieres/**").permitAll()          // page publique du module 2
-                // AVS Module 3 - Mobile reception (PWA) - accessible via token
-                .requestMatchers("/mobile/reception/**").permitAll()
-                // AVS Module 1-5 - Rôles ACHETEUR, MAGASINIER, CHEF_MAGASIN, etc.
-                .requestMatchers("/receptions/**").hasAnyRole("ACHETEUR", "MAGASINIER", "CHEF_MAGASIN", "RESPONSABLE_ACHATS", "CHEF_COMPTABLE", "DIRECTION", "ADMIN")
-                .requestMatchers("/bon-livraison/**").hasAnyRole("MAGASINIER", "CHEF_MAGASIN", "ACHETEUR", "RESPONSABLE_ACHATS", "ADMIN")
-                .requestMatchers("/bon-retour/**").hasAnyRole("MAGASINIER", "CHEF_MAGASIN", "ACHETEUR", "RESPONSABLE_ACHATS", "CHEF_COMPTABLE", "ADMIN")
-                .requestMatchers("/reclamations/**").hasAnyRole("ACHETEUR", "MAGASINIER", "CHEF_MAGASIN", "RESPONSABLE_ACHATS", "CHEF_COMPTABLE", "QUALITE", "DIRECTION", "ADMIN")
-                .requestMatchers("/rapprochement/**").hasAnyRole("CHEF_COMPTABLE", "COMPTABLE", "ACHETEUR", "RESPONSABLE_ACHATS", "DIRECTION", "ADMIN")
+                .requestMatchers("/approbation/email", "/approbation/email/**").permitAll() // WOW 1 : lien signe HMAC
+                .requestMatchers("/portail/**").permitAll()          // WOW 2 bis : portail fournisseur (jeton HMAC)
+                .requestMatchers("/fournisseurs/**")
+                    .hasAnyRole("ACHETEUR", "FINANCE", "CHEF_COMPTABLE", "DIRECTEUR_FINANCIER",
+                            "DIRECTION_GENERALE", "ADMIN")
+                .requestMatchers("/consultations/**", "/bons-commande/**")
+                    .hasAnyRole("ACHETEUR", "FINANCE", "CHEF_COMPTABLE", "DIRECTEUR_FINANCIER",
+                            "DIRECTION_GENERALE", "ADMIN")
+                .requestMatchers("/api/consultations/**")
+                    .hasAnyRole("ACHETEUR", "FINANCE", "CHEF_COMPTABLE", "DIRECTEUR_FINANCIER",
+                            "DIRECTION_GENERALE", "ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/journal/**").hasAnyRole("RH", "DIRECTION", "ADMIN")
                 .requestMatchers("/factures-fournisseur/**", "/paiements/**", "/echeancier/**")

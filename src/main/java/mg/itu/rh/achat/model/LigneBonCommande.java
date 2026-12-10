@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import mg.itu.rh.commun.AuditableEntity;
 
 import java.math.BigDecimal;
@@ -13,6 +14,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Data
 @EqualsAndHashCode(callSuper = false)
+@Setter
 public class LigneBonCommande extends AuditableEntity {
 
     @Id
@@ -26,6 +28,15 @@ public class LigneBonCommande extends AuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_ligne_demande_achat")
     private LigneDemandeAchat ligneDemandeAchat;
+
+    @Column(name = "id_article")
+    private Long idArticle;
+
+    @Column(name = "id_da_ligne")
+    private Long idDaLigne;
+
+    @Column(name = "taux_tva", precision = 5, scale = 2)
+    private BigDecimal tauxTva;
 
     @Column(nullable = false, length = 100)
     private String designation;

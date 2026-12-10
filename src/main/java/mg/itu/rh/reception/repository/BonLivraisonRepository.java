@@ -22,6 +22,8 @@ public interface BonLivraisonRepository extends JpaRepository<BonLivraison, Long
 
     List<BonLivraison> findByStatut(StatutBonLivraison statut);
 
+    List<BonLivraison> findByIdBcAndStatut(Long idBc, StatutBonLivraison statut);
+
     @Query("SELECT bl FROM BonLivraison bl WHERE (:idBc IS NULL OR bl.idBc = :idBc) " +
            "AND (:idFournisseur IS NULL OR bl.idFournisseur = :idFournisseur) " +
            "AND (:statut IS NULL OR bl.statut = :statut) " +

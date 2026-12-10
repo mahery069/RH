@@ -74,6 +74,61 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    @Override
+    public void envoyerHtmlAvecPiecesJointes(String destinataire, String sujet, String html,
+                                             java.util.List<PieceJointe> pieces) {
+        if (destinataire == null || destinataire.isBlank()) {
+            log.warn("E-mail non envoye (destinataire vide) : {}", sujet);
+            return;
+        }
+        if (!actif) {
+            log.info("[MAIL DESACTIVE] a={} sujet={} ({} PJ)\n{}", destinataire, sujet,
+                    pieces == null ? 0 : pieces.size(), html);
+            return;
+        }
+        Runnable envoi = () -> expedierHtmlAvecPiecesJointes(destinataire, sujet, html, pieces);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    envoi.run();
+                }
+            });
+        } else {
+            envoi.run();
+        }
+    }
+
+    private void expedierHtmlAvecPiecesJointes(String destinataire, String sujet, String html,
+                                               java.util.List<PieceJointe> pieces) {
+        JavaMailSender sender = mailSender.getIfAvailable();
+        if (sender == null) {
+            log.warn("Aucun serveur SMTP configure (spring.mail.host) : e-mail a {} non envoye", destinataire);
+            return;
+        }
+        try {
+            jakarta.mail.internet.MimeMessage mime = sender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper helper =
+                    new org.springframework.mail.javamail.MimeMessageHelper(mime, true, "UTF-8");
+            if (!expediteur.isBlank()) {
+                helper.setFrom(expediteur);
+            }
+            helper.setTo(destinataire.trim());
+            helper.setSubject(sujet);
+            helper.setText(html, true);
+            if (pieces != null) {
+                for (PieceJointe p : pieces) {
+                    helper.addAttachment(p.nomFichier(),
+                            new org.springframework.core.io.ByteArrayResource(p.contenu()), p.typeMime());
+                }
+            }
+            sender.send(mime);
+            log.info("E-mail HTML avec PJ envoye a {} : {}", destinataire, sujet);
+        } catch (Exception e) {
+            log.error("Echec de l'envoi de l'e-mail a {} ({}) : {}", destinataire, sujet, e.getMessage());
+        }
+    }
+
     private void expedierHtml(String destinataire, String sujet, String html) {
         JavaMailSender sender = mailSender.getIfAvailable();
         if (sender == null) {

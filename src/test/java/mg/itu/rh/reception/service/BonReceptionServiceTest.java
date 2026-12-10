@@ -13,6 +13,7 @@ import mg.itu.rh.socle.JournalService;
 import mg.itu.rh.socle.NotificationService;
 import mg.itu.rh.socle.EmailService;
 import mg.itu.rh.socle.service.DocumentService;
+import mg.itu.rh.socle.service.SequenceNumerotationService;
 import mg.itu.rh.socle.model.TypeDocument;
 import mg.itu.rh.commun.RegleMetierException;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +48,7 @@ class BonReceptionServiceTest {
     @Mock DocumentService documentService;
     @Mock BonCommandeQueryPort bonCommandeQueryPort;
     @Mock MouvementStockService mouvementStockService;
+    @Mock SequenceNumerotationService sequenceService;
 
     BonReceptionService service;
 
@@ -56,7 +58,8 @@ class BonReceptionServiceTest {
                 blRepo, blLigneRepo, brRepo, brLigneRepo,
                 retourRepo, retourLigneRepo, reclamationRepo,
                 journal, notification, documentService,
-                bonCommandeQueryPort, mouvementStockService, emailService
+                bonCommandeQueryPort, mouvementStockService, emailService,
+                sequenceService
         );
         // Config via reflection pour les @Value
         setField(service, "accepterSurplus", true);
@@ -65,6 +68,7 @@ class BonReceptionServiceTest {
         setField(service, "tokenValidityHours", 48);
         setField(service, "qualitePenalite", 5);
         setField(service, "baseUrl", "http://localhost:8080");
+        lenient().when(sequenceService.genererNumero("BR")).thenReturn("BR-26-000001");
     }
 
     // ===== TESTS CRÉATION BL =====

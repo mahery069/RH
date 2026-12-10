@@ -3,6 +3,8 @@ package mg.itu.rh.reception.controller;
 import mg.itu.rh.reception.model.*;
 import mg.itu.rh.reception.service.BonReceptionService;
 import mg.itu.rh.reception.repository.*;
+import mg.itu.rh.reception.dto.ReceptionForm;
+import mg.itu.rh.stock.repository.DepotRepository;
 import mg.itu.rh.socle.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -35,6 +37,7 @@ public class ReceptionController {
     private final ReceptionBonRetourRepository retourRepo;
     private final BonRetourLigneRepository retourLigneRepo;
     private final ReclamationRepository reclamationRepo;
+    private final DepotRepository depotRepo;
     @Qualifier("bonReceptionServiceReception")
     private final BonReceptionService service;
     private final UtilisateurCourant utilisateur;
@@ -69,31 +72,37 @@ public class ReceptionController {
         if (idBc == null) {
             // Si pas de BC fourni, afficher un formulaire pour choisir le BC
             model.addAttribute("choisirBc", true);
-            model.addAttribute("depots", getDepotsDepuisM5());
-            model.addAttribute("bls", getBlsMock()); // MOCK
+            // Charger les BLs en attente de réception (statut SAISI) et les dépôts actifs
+            List<BonLivraison> bls = blRepo.findByStatut(StatutBonLivraison.SAISI);
+            model.addAttribute("bls", bls);
+            model.addAttribute("depots", depotRepo.findByActifTrue());
             return "reception/form";
         }
         // TODO: Récupérer les lignes du BC depuis M2 (BonCommandeQueryPort)
         // Pour l'instant on simule
         List<LigneBcPourReception> lignesBc = getLignesBcDepuisM2(idBc);
 
+        // BLs liés à ce BC et encore en SAISI
+        List<BonLivraison> bls = blRepo.findByIdBcAndStatut(idBc, StatutBonLivraison.SAISI);
         model.addAttribute("idBc", idBc);
         model.addAttribute("lignesBc", lignesBc);
-        model.addAttribute("depots", getDepotsDepuisM5()); // TODO: M5
-        model.addAttribute("bls", getBlsMock()); // MOCK
+        model.addAttribute("bls", bls);
+        model.addAttribute("depots", depotRepo.findByActifTrue());
 
         return "reception/form";
     }
 
     @PostMapping("/nouvelle")
-    public String nouvelleReception(@RequestParam("bc") Long idBc,
-                                     @RequestParam("depot") Long idDepot,
-                                     @RequestParam("idBl") Long idBl, // BL saisi à l'étape précédente
-                                     @RequestParam("lignes") List<BonReceptionService.BrLigneInput> lignes,
+    public String nouvelleReception(@ModelAttribute ReceptionForm form, BindingResult bindingResult,
                                      RedirectAttributes ra) {
 
+        if (bindingResult.hasErrors()) {
+            ra.addFlashAttribute("error", "Données invalides");
+            return "redirect:/receptions/nouvelle?bc=" + form.getIdBc();
+        }
+
         Long idUtilisateur = utilisateur.getId();
-        BonReception br = service.creerBonReception(idBl, idDepot, idUtilisateur, lignes, idUtilisateur);
+        BonReception br = service.creerBonReception(form.getIdBl(), form.getIdDepot(), idUtilisateur, form.toBrLigneInputs(), idUtilisateur);
 
         ra.addFlashAttribute("success", "Bon de réception créé en brouillon : " + br.getNumero());
         return "redirect:/receptions/" + br.getId() + "/br";
