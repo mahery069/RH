@@ -35,6 +35,16 @@ public class LigneFacture extends AuditableEntity {
     @Column(name = "taux_tva", precision = 5, scale = 2)
     private BigDecimal tauxTva;
 
+    @Column(name = "id_ligne_bon_commande")
+    private Long idLigneBonCommande;
+
+    @Column(name = "id_ligne_bon_reception")
+    private Long idLigneBonReception;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "resultat_match", length = 30)
+    private ResultatMatch resultatMatch;
+
     public LigneFacture(String designation, Integer quantite, BigDecimal prixUnitaireHt, BigDecimal tauxTva) {
         this.designation = designation;
         this.quantite = quantite;

@@ -13,10 +13,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.util.List;
 
-@Controller
+@Controller("achatFactureFournisseurController")
 @RequiredArgsConstructor
 @RequestMapping("/achats/factures")
-public class FactureController {
+public class FactureFournisseurController {
 
     private final FactureService service;
 

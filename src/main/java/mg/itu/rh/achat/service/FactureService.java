@@ -26,6 +26,7 @@ public class FactureService {
 
     @Qualifier("factureAchatRepository")
     private final FactureRepository repository;
+    @Qualifier("achatLigneFactureRepository")
     private final LigneFactureRepository ligneRepository;
     private final BonCommandeRepository bcRepo;
     private final BonReceptionRepository brRepo;

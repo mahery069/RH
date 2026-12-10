@@ -40,6 +40,8 @@ public class SecurityConfig {
                 .requestMatchers("/rapprochement/**").hasAnyRole("CHEF_COMPTABLE", "COMPTABLE", "ACHETEUR", "RESPONSABLE_ACHATS", "DIRECTION", "ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/journal/**").hasAnyRole("RH", "DIRECTION", "ADMIN")
+                .requestMatchers("/factures-fournisseur/**", "/paiements/**", "/echeancier/**")
+    .hasAnyRole("CHEF_COMPTABLE", "DIRECTEUR_FINANCIER", "CAISSIER", "ADMIN", "DIRECTION", "FINANCE")
                 .anyRequest().authenticated())
             .formLogin(f -> f
                 .loginPage("/login")
