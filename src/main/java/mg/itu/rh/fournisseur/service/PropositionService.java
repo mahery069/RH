@@ -20,6 +20,7 @@ public class PropositionService {
     private final ConsultationRepository consultationRepo;
     private final ProformaRepository proformaRepo;
     private final MoteurPropositionService moteur;
+    private final CriterePrioriteService criteres;
 
     @Transactional(readOnly = true)
     public List<OffreProforma> offres(Long idConsultation) {
@@ -42,6 +43,9 @@ public class PropositionService {
             throw new RegleMetierException("La consultation est annulée.");
         }
         boolean exception = c.getMotifExceptionFournisseurUnique() != null;
-        return moteur.proposer(offres(idConsultation), exception);
+        // Poids enregistrés via critere_priorite s'ils existent, sinon défauts paramètres
+        return criteres.poidsCourants(idConsultation)
+                .map(poids -> moteur.proposer(offres(idConsultation), exception, poids))
+                .orElseGet(() -> moteur.proposer(offres(idConsultation), exception));
     }
 }
