@@ -16,7 +16,61 @@
         Livraison prévue : <span th:text="${bc.dateLivraisonPrevue()}"></span> |
         Paiement : <span th:text="${bc.delaiPaiementJ()}"></span> j
     </p>
+    <p th:if="${bc.referenceAvenant() != null}" class="text-muted">
+        Avenant de <a th:href="@{/bons-commande/{id}(id=${bc.idBcOrigine()})}"
+                     th:text="${bc.referenceAvenant()}"></a>
+    </p>
     <p th:if="${bc.conditions() != null}">Conditions : <span th:text="${bc.conditions()}"></span></p>
+
+    <!-- Comparaison avec la version d'origine (Should spec §2) -->
+    <div th:if="${origine != null}" class="card border-warning mb-3" style="max-width: 1100px">
+        <div class="card-header bg-warning-subtle">
+            Comparaison avec la version précédente
+            (<a th:href="@{/bons-commande/{id}(id=${origine.id()})}" th:text="${origine.reference()}"></a>)
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Désignation</th><th>Qté v<span th:text="${origine.version()}"></span></th>
+                    <th>PU v<span th:text="${origine.version()}"></span></th>
+                    <th>Qté v<span th:text="${bc.version()}"></span></th>
+                    <th>PU v<span th:text="${bc.version()}"></span></th>
+                    <th>Écart PU</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${bc.lignes()}">
+                    <td th:text="${l.designation()}"></td>
+                    <td th:with="o=${origine.lignes().?[idDaLigne == l.idDaLigne()]}">
+                        <span th:if="${!#lists.isEmpty(o)}" th:text="${o[0].quantite()}"></span>
+                        <span th:if="${#lists.isEmpty(o)}" class="text-muted">-</span>
+                    </td>
+                    <td th:with="o=${origine.lignes().?[idDaLigne == l.idDaLigne()]}">
+                        <span th:if="${!#lists.isEmpty(o)}"
+                              th:text="${#numbers.formatDecimal(o[0].prixUnitaire(), 1, 'WHITESPACE', 2, 'COMMA')}"></span>
+                        <span th:if="${#lists.isEmpty(o)}" class="text-muted">-</span>
+                    </td>
+                    <td th:text="${l.quantite()}"></td>
+                    <td th:text="${#numbers.formatDecimal(l.prixUnitaire(), 1, 'WHITESPACE', 2, 'COMMA')}"></td>
+                    <td th:with="o=${origine.lignes().?[idDaLigne == l.idDaLigne()]}">
+                        <span th:if="${!#lists.isEmpty(o)}"
+                              th:classappend="${l.prixUnitaire().compareTo(o[0].prixUnitaire()) != 0} ? 'text-danger fw-bold' : ''"
+                              th:text="${#numbers.formatDecimal(l.prixUnitaire().subtract(o[0].prixUnitaire()), 1, 'WHITESPACE', 2, 'COMMA')}"></span>
+                        <span th:if="${#lists.isEmpty(o)}" class="text-muted">-</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(avenants)}" class="mb-3">
+        <h2 class="h6">Avenants</h2>
+        <ul>
+            <li th:each="a : ${avenants}">
+                <a th:href="@{/bons-commande/{id}(id=${a.id()})}" th:text="${a.reference()}"></a>
+                — v<span th:text="${a.version()}"></span>,
+                <span th:replace="~{fragments/composants :: statut(${a.statut()})}"></span>
+            </li>
+        </ul>
+    </div>
 
     <table class="table table-sm align-middle" style="max-width: 960px">
         <thead><tr><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>TVA %</th><th>Reçue</th><th>Facturée</th></tr></thead>

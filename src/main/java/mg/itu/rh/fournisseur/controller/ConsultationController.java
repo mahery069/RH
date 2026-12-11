@@ -4,11 +4,14 @@ import lombok.RequiredArgsConstructor;
 import mg.itu.rh.commun.RegleMetierException;
 import mg.itu.rh.fournisseur.dto.ConsultationDetailVue;
 import mg.itu.rh.fournisseur.dto.ProformaForm;
+import mg.itu.rh.fournisseur.dto.PoidsCriteres;
 import mg.itu.rh.fournisseur.model.Consultation;
 import mg.itu.rh.fournisseur.model.DecisionDg;
+import mg.itu.rh.fournisseur.model.DefiniPar;
 import mg.itu.rh.fournisseur.port.DemandeAchatQueryPort;
 import mg.itu.rh.fournisseur.repository.PropositionChoixRepository;
 import mg.itu.rh.fournisseur.service.*;
+import mg.itu.rh.socle.UtilisateurCourant;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -34,6 +37,8 @@ public class ConsultationController {
     private final FournisseurService fournisseurService;
     private final DemandeAchatQueryPort daPort;
     private final PropositionChoixRepository choixRepo;
+    private final CriterePrioriteService criteresService;
+    private final UtilisateurCourant user;
 
     // ---------- liste et lancement ----------
     @GetMapping
@@ -167,6 +172,28 @@ public class ConsultationController {
                 return "redirect:/bons-commande/" + r.idBonCommande();
             }
             ra.addFlashAttribute("succes", "Consultation mise en attente.");
+        } catch (RegleMetierException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/consultations/" + id;
+    }
+
+    /** Enregistre les poids des critères (critere_priorite) — utilisé ensuite par le moteur. */
+    @PostMapping("/{id}/criteres")
+    public String criteres(@PathVariable Long id,
+                           @RequestParam double poidsPrix, @RequestParam double poidsLivraison,
+                           @RequestParam double poidsPaiement, @RequestParam double poidsQualite,
+                           RedirectAttributes ra) {
+        String role = user.getRole() == null ? "" : user.getRole();
+        DefiniPar par = switch (role) {
+            case "ACHAT" -> DefiniPar.ACHAT;
+            case "FINANCE", "CHEF_COMPTABLE", "DIRECTEUR_FINANCIER" -> DefiniPar.FINANCE;
+            case "DIRECTION_GENERALE", "DIRECTION" -> DefiniPar.DG;
+            default -> DefiniPar.DEMANDEUR;
+        };
+        try {
+            criteresService.enregistrer(id, new PoidsCriteres(poidsPrix, poidsLivraison, poidsPaiement, poidsQualite), par);
+            ra.addFlashAttribute("succes", "Critères de priorité enregistrés (" + par + ").");
         } catch (RegleMetierException e) {
             ra.addFlashAttribute("erreur", e.getMessage());
         }

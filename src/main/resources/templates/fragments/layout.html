@@ -43,6 +43,9 @@
       th:fragment="navbar"
       th:with="connecte=${roleCourant != null},
                gestion=${roleCourant == 'RH' or roleCourant == 'DIRECTION' or roleCourant == 'ADMIN'},
+               achat=${roleCourant == 'ACHETEUR' or roleCourant == 'FINANCE'
+                      or roleCourant == 'CHEF_COMPTABLE' or roleCourant == 'DIRECTEUR_FINANCIER'
+                      or roleCourant == 'DIRECTION_GENERALE' or roleCourant == 'ADMIN' or roleCourant == 'DIRECTION'},
                admin=${roleCourant == 'ADMIN'}"
     >
       <a class="rh-skip" href="#contenu">Aller au contenu</a>
@@ -374,6 +377,16 @@
                   <li>
                     <a class="rh-nav__lien" th:href="@{/da/validations}">
                       <i class="bi bi-patch-check" aria-hidden="true"></i>Validations achats
+                    </a>
+                  </li>
+                  <li th:if="${achat}">
+                    <a class="rh-nav__lien" th:href="@{/consultations}">
+                      <i class="bi bi-search" aria-hidden="true"></i>Consultations
+                    </a>
+                  </li>
+                  <li th:if="${achat}">
+                    <a class="rh-nav__lien" th:href="@{/fournisseurs}">
+                      <i class="bi bi-truck" aria-hidden="true"></i>Fournisseurs
                     </a>
                   </li>
                 </ul>

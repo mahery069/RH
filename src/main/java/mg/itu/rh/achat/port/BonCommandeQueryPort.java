@@ -15,10 +15,14 @@ public interface BonCommandeQueryPort {
     /** BC en version courante, au statut ENVOYE ou PARTIELLEMENT_RECU : ceux sur lesquels on peut réceptionner. */
     List<BcVue> receptionnables();
 
+    /** Avenants (versions suivantes) d'un BC. */
+    List<BcVue> avenants(Long idBc);
+
     record BcVue(Long id, String reference, int version, StatutBonCommande statut,
                  Long idFournisseur, String fournisseur, Long idProforma,
                  LocalDate dateLivraisonPrevue, Integer delaiPaiementJ, String conditions,
                  BigDecimal montantHt, BigDecimal montantTva, BigDecimal montantTtc,
+                 Long idBcOrigine, String referenceAvenant,
                  List<LigneBcVue> lignes) {}
 
     record LigneBcVue(Long idLigne, Long idArticle, Long idDaLigne, String designation,

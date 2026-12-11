@@ -9,6 +9,7 @@ import mg.itu.rh.commun.RegleMetierException;
 import mg.itu.rh.dossier.model.Fournisseur;
 import mg.itu.rh.dossier.repository.FournisseurRepository;
 import mg.itu.rh.fournisseur.port.DemandeAchatQueryPort;
+import mg.itu.rh.fournisseur.repository.FournisseurArticleRepository;
 import mg.itu.rh.fournisseur.repository.ProformaRepository;
 import mg.itu.rh.socle.EmailService;
 import mg.itu.rh.socle.JournalService;
@@ -40,6 +41,7 @@ class BonCommandeServiceTest {
     @Mock DemandeAchatRepository daRepo;
     @Mock FournisseurRepository fournisseurRepo;
     @Mock ProformaRepository proformaRepo;
+    @Mock FournisseurArticleRepository fournisseurArticleRepo;
     @Mock DemandeAchatQueryPort daPort;
     @Mock EntityManager em;
     @Mock SequenceNumerotationService numerotation;

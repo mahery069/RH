@@ -23,8 +23,6 @@ public interface DemandeAchatRepository extends JpaRepository<DemandeAchat, Long
 
     List<DemandeAchat> findByDemandeur(Employe demandeur);
 
-    Optional<DemandeAchat> findByReference(String reference);
-
     @Query("SELECT COUNT(d) FROM DemandeAchat d WHERE d.statut = :statut")
     long countByStatut(StatutDemandeAchat statut);
 

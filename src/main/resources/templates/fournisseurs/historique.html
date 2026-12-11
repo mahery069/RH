@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Historique prix')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main id="contenu" class="rh-page container py-4">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <h1>Historique des prix — <span th:text="${fournisseur.raisonSociale}"></span></h1>
+    <p class="text-muted">Dernier prix convenu par article (mis à jour à chaque bon de commande).</p>
+    <p><a th:href="@{/fournisseurs}">Retour aux fournisseurs</a></p>
+
+    <table class="table table-striped align-middle" style="max-width: 720px">
+        <thead><tr><th>Article</th><th>Dernier prix unitaire (Ar HT)</th><th>Délai livraison moyen (j)</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${articles}">
+            <td th:text="${a.idArticle}"></td>
+            <td th:text="${#numbers.formatDecimal(a.dernierPrix, 1, 'WHITESPACE', 2, 'COMMA')}"></td>
+            <td th:text="${a.delaiLivraisonMoyenJ}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(articles)}">
+            <td colspan="3" class="text-muted">
+                Aucun historique. Il se remplit à la création des bons de commande
+                (nécessite un identifiant d'article — en attente du module articles).
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

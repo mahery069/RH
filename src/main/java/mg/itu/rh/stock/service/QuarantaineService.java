@@ -44,7 +44,7 @@ public class QuarantaineService {
         if (ids.size() != 1) {
             throw new RegleMetierException("Sélectionnez une ligne de quarantaine dont la quantité correspond exactement");
         }
-        stockService.deciderQuarantaine(ids.getFirst(), true, depotDestination(), motif);
+        stockService.deciderQuarantaine(ids.get(0), true, depotDestination(), motif);
     }
 
     public void libererUrgence(Long idArticle, Integer quantite, String motif) {

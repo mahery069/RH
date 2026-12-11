@@ -44,6 +44,13 @@ public class MoteurPropositionService {
         return moteur.proposer(offres, p);
     }
 
+    /** Variante avec des poids de critères fournis (critere_priorite ou curseurs DG). */
+    public Proposition proposer(List<OffreProforma> offres, boolean fournisseurUniqueAutorise, PoidsCriteres poids) {
+        ParametresMoteur p = parametres();
+        int min = fournisseurUniqueAutorise ? 1 : p.nbFournisseursMin();
+        return moteur.proposer(offres, new ParametresMoteur(min, p.seuilEcartPrixPct(), p.seuilEcartLivraisonJ(), poids));
+    }
+
     public List<ResultatOffre> classer(List<OffreProforma> offres, PoidsCriteres poids) {
         return moteur.classer(offres, poids);
     }

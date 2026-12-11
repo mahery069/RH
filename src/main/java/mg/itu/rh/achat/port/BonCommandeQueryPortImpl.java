@@ -30,11 +30,16 @@ public class BonCommandeQueryPortImpl implements BonCommandeQueryPort {
                 .stream().map(this::vue).toList();
     }
 
+    @Override public List<BcVue> avenants(Long idBc) {
+        return repo.findByIdBcOrigine(idBc).stream().map(this::vue).toList();
+    }
+
     private BcVue vue(BonCommande b) {
         return new BcVue(b.getId(), b.getReference(), b.getVersion(), b.getStatut(),
                 b.getFournisseur().getId(), b.getFournisseur().getRaisonSociale(), b.getIdProforma(),
                 b.getDateLivraisonPrevie(), b.getDelaiPaiementJ(), b.getConditions(),
                 b.getMontantHt(), b.getMontantTva(), b.getMontantTtc(),
+                b.getIdBcOrigine(), b.getReferenceAvenant(),
                 b.getLignes().stream().map(this::ligne).toList());
     }
 
