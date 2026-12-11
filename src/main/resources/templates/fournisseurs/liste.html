@@ -39,6 +39,7 @@
             <td th:text="${f.noteQualite}"></td>
             <td th:text="${f.estActif} ? 'Oui' : 'Non'"></td>
             <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-info" th:href="@{/fournisseurs/{id}/articles(id=${f.id})}">Historique</a>
                 <a class="btn btn-sm btn-outline-secondary" th:href="@{/fournisseurs/{id}/modifier(id=${f.id})}">Modifier</a>
                 <form th:if="${f.estActif}" method="post" class="d-inline"
                       th:action="@{/fournisseurs/{id}/desactiver(id=${f.id})}">

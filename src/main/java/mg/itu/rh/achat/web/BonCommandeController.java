@@ -21,6 +21,11 @@ public class BonCommandeController {
     public String detail(@PathVariable Long id, Model model, RedirectAttributes ra) {
         return port.trouver(id).map(bc -> {
             model.addAttribute("bc", bc);
+            // Should spec §2 : comparaison avec la version d'origine et liste des avenants
+            if (bc.idBcOrigine() != null) {
+                model.addAttribute("origine", port.trouver(bc.idBcOrigine()).orElse(null));
+            }
+            model.addAttribute("avenants", port.avenants(bc.id()));
             return "bons-commande/detail";
         }).orElseGet(() -> {
             ra.addFlashAttribute("erreur", "Bon de commande introuvable.");

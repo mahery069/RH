@@ -15,6 +15,8 @@ import mg.itu.rh.fournisseur.model.StatutProforma;
 import mg.itu.rh.fournisseur.port.DemandeAchatQueryPort;
 import mg.itu.rh.fournisseur.port.DemandeAchatQueryPort.DaApprouvee;
 import mg.itu.rh.fournisseur.port.DemandeAchatQueryPort.LigneDa;
+import mg.itu.rh.fournisseur.model.FournisseurArticle;
+import mg.itu.rh.fournisseur.repository.FournisseurArticleRepository;
 import mg.itu.rh.fournisseur.repository.ProformaRepository;
 import mg.itu.rh.dossier.repository.FournisseurRepository;
 import mg.itu.rh.socle.EmailService;
@@ -55,6 +57,7 @@ public class BonCommandeService {
     private final UtilisateurCourant user;
     private final BonCommandePdfService pdfService;
     private final EmailService emailService;
+    private final FournisseurArticleRepository fournisseurArticleRepo;
 
     /** Un BC est créé APPROUVE par la décision de la DG. Il ne crée aucun stock. */
     @Transactional
@@ -103,6 +106,7 @@ public class BonCommandeService {
         }
         calculerTotaux(bc);
         bc = bcRepo.save(bc);
+        mettreAJourHistoriquePrix(bc, p);
 
         demande.setStatut(StatutDemandeAchat.CONVERTIE_EN_BC);
         journal.enregistrer("BON_COMMANDE", bc.getId(), "CREATION", null, "APPROUVE",
@@ -111,6 +115,24 @@ public class BonCommandeService {
                 "Le BC " + bc.getReference() + " est approuvé et prêt à être envoyé.",
                 "/bons-commande/" + bc.getId());
         return bc;
+    }
+
+    /** Historique des prix par article et par fournisseur (Should spec §2). Sans effet tant que idArticle est null (M5). */
+    private void mettreAJourHistoriquePrix(BonCommande bc, Proforma p) {
+        for (LigneBonCommande l : bc.getLignes()) {
+            if (l.getIdArticle() == null) continue;
+            FournisseurArticle fa = fournisseurArticleRepo
+                    .findByFournisseurIdAndIdArticle(bc.getFournisseur().getId(), l.getIdArticle())
+                    .orElseGet(() -> {
+                        FournisseurArticle n = new FournisseurArticle();
+                        n.setFournisseur(bc.getFournisseur());
+                        n.setIdArticle(l.getIdArticle());
+                        return n;
+                    });
+            fa.setDernierPrix(l.getPrixUnitaire());
+            fa.setDelaiLivraisonMoyenJ(p.getDelaiLivraisonJ());
+            fournisseurArticleRepo.save(fa);
+        }
     }
 
     @Transactional

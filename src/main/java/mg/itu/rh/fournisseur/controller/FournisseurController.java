@@ -5,6 +5,8 @@ import mg.itu.rh.commun.RegleMetierException;
 import mg.itu.rh.dossier.model.Fournisseur;
 import mg.itu.rh.dossier.repository.FournisseurRepository;
 import mg.itu.rh.fournisseur.dto.FournisseurForm;
+import mg.itu.rh.fournisseur.model.FournisseurArticle;
+import mg.itu.rh.fournisseur.repository.FournisseurArticleRepository;
 import mg.itu.rh.fournisseur.service.FournisseurService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -20,6 +22,7 @@ public class FournisseurController {
 
     private final FournisseurService service;
     private final FournisseurRepository repo;
+    private final FournisseurArticleRepository articleRepo;
 
     @GetMapping
     public String liste(@RequestParam(required = false) String q,
@@ -77,6 +80,19 @@ public class FournisseurController {
             model.addAttribute("id", id);
             return "fournisseurs/form";
         }
+    }
+
+    /** Historique des prix par article pour ce fournisseur (Should spec §2). */
+    @GetMapping("/{id}/articles")
+    public String historiquePrix(@PathVariable Long id, Model model, RedirectAttributes ra) {
+        return repo.findById(id).map(f -> {
+            model.addAttribute("fournisseur", f);
+            model.addAttribute("articles", articleRepo.findByFournisseurId(id));
+            return "fournisseurs/historique";
+        }).orElseGet(() -> {
+            ra.addFlashAttribute("erreur", "Fournisseur introuvable.");
+            return "redirect:/fournisseurs";
+        });
     }
 
     @PostMapping("/{id}/desactiver")
