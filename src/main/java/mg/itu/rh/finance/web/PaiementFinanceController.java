@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import mg.itu.rh.commun.RegleMetierException;
 import mg.itu.rh.finance.dto.PaiementForm;
 import mg.itu.rh.finance.model.Paiement;
+import mg.itu.rh.finance.repository.PaiementRepository;
 import mg.itu.rh.finance.service.PaiementFinanceService;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,6 +21,13 @@ import jakarta.validation.Valid;
 public class PaiementFinanceController {
 
     private final PaiementFinanceService service;
+    private final PaiementRepository paiementRepo;
+
+    @GetMapping
+    public String liste(Model model) {
+        model.addAttribute("paiements", paiementRepo.findAll(Sort.by(Sort.Direction.DESC, "id")));
+        return "paiements/liste";
+    }
 
     @GetMapping("/nouveau")
     public String form(@RequestParam(required = false) Long facture, Model model) {

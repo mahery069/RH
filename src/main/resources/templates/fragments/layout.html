@@ -389,6 +389,11 @@
                       <i class="bi bi-truck" aria-hidden="true"></i>Fournisseurs
                     </a>
                   </li>
+                  <li th:if="${achat}">
+                    <a class="rh-nav__lien" th:href="@{/bons-commande}">
+                      <i class="bi bi-file-earmark-check" aria-hidden="true"></i>Bons de commande
+                    </a>
+                  </li>
                 </ul>
               </li>
 
@@ -421,8 +426,18 @@
                     </a>
                   </li>
                   <li>
+                    <a class="rh-nav__lien" th:href="@{/paiements}">
+                      <i class="bi bi-credit-card" aria-hidden="true"></i>Paiements
+                    </a>
+                  </li>
+                  <li>
                     <a class="rh-nav__lien" th:href="@{/paiements/nouveau}">
-                      <i class="bi bi-credit-card" aria-hidden="true"></i>Enregistrer paiement
+                      <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>Enregistrer paiement
+                    </a>
+                  </li>
+                  <li>
+                    <a class="rh-nav__lien" th:href="@{/encaissements}">
+                      <i class="bi bi-cash-coin" aria-hidden="true"></i>Encaissements
                     </a>
                   </li>
                   <li>

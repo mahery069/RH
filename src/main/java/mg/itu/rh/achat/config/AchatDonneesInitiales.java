@@ -152,8 +152,8 @@ public class AchatDonneesInitiales implements CommandLineRunner {
                 """, (rs, row) -> rs.getLong(1), code).stream().findFirst().orElse(null);
         if (articleId == null) {
             articleId = jdbc.queryForObject("""
-                    INSERT INTO article (code, libelle, type, unite, stock_min, prix_vente, taux_tva)
-                    VALUES (?, ?, ?, ?, 0, ?, 0) RETURNING id
+                    INSERT INTO article (code, libelle, type, unite, stock_min, prix_vente, taux_tva, actif, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, 0, ?, 0, true, now(), now()) RETURNING id
                     """, Long.class, code, designation, mp ? "MATIERE_PREMIERE" : "FOURNITURE",
                     unite, new BigDecimal(prix));
         }
@@ -169,8 +169,8 @@ public class AchatDonneesInitiales implements CommandLineRunner {
             jdbc.update("""
                     INSERT INTO mouvement_stock
                         (id_article, id_depot, sens, type, quantite, cout_unitaire,
-                         document_type, document_id, id_utilisateur)
-                    VALUES (?, ?, 'ENTREE', 'AJUSTEMENT', ?, ?, 'INITIALISATION', ?, ?)
+                         document_type, document_id, id_utilisateur, date_mouvement)
+                    VALUES (?, ?, 'ENTREE', 'AJUSTEMENT', ?, ?, 'INITIALISATION', ?, ?, now())
                     """, articleId, depotId, BigDecimal.valueOf(stock), new BigDecimal(prix),
                     articleId, utilisateurId);
             jdbc.update("""
@@ -182,8 +182,8 @@ public class AchatDonneesInitiales implements CommandLineRunner {
 
     private Long depotPrincipalId() {
         jdbc.update("""
-                INSERT INTO depot (code, libelle, type)
-                VALUES ('DEP01', 'Magasin Principal', 'MAGASIN')
+                INSERT INTO depot (code, libelle, type, actif, created_at, updated_at)
+                VALUES ('DEP01', 'Magasin Principal', 'MAGASIN', true, now(), now())
                 ON CONFLICT (code) DO NOTHING
                 """);
         return jdbc.queryForObject("SELECT id FROM depot WHERE code = 'DEP01'", Long.class);

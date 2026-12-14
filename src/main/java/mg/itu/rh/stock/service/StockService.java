@@ -156,8 +156,8 @@ public class StockService {
         if (form.id() == null) {
             Long id = jdbc.queryForObject("""
                     INSERT INTO article (code, code_barre, libelle, categorie, type, unite,
-                                         stock_min, stock_max, prix_vente, taux_tva)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                                         stock_min, stock_max, prix_vente, taux_tva, actif, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, true, now(), now()) RETURNING id
                     """, Long.class, code, form.codeBarre(), libelle, form.categorie(), type,
                     unite, form.stockMin(), form.stockMax(), form.prixVente(), form.tauxTva());
             journal.enregistrer("ARTICLE", id, "CREER", null, code, null);
@@ -189,7 +189,8 @@ public class StockService {
         libelle = texteObligatoire(libelle, 150, "Le libellé");
         type = valeurParmi(type, "MAGASIN", "PRODUCTION", "QUARANTAINE");
         Long id = jdbc.queryForObject("""
-                INSERT INTO depot (code, libelle, type) VALUES (?, ?, ?) RETURNING id
+                INSERT INTO depot (code, libelle, type, actif, created_at, updated_at)
+                VALUES (?, ?, ?, true, now(), now()) RETURNING id
                 """, Long.class, code, libelle, type);
         journal.enregistrer("DEPOT", id, "CREER", null, code, null);
         return id;
@@ -437,12 +438,12 @@ public class StockService {
                 """, (rs, row) -> rs.getLong(1), depotId).stream().findFirst().orElse(null);
         if (ouvert != null) throw new RegleMetierException("Un inventaire est déjà ouvert pour ce dépôt");
         Long id = jdbc.queryForObject("""
-                INSERT INTO inventaire (numero, id_depot, type, id_ouvert_par)
-                VALUES (?, ?, ?, ?) RETURNING id
+                INSERT INTO inventaire (numero, id_depot, type, id_ouvert_par, date_inventaire, statut, created_at, updated_at)
+                VALUES (?, ?, ?, ?, CURRENT_DATE, 'OUVERT', now(), now()) RETURNING id
                 """, Long.class, reference, depotId, type, utilisateur.getId());
         jdbc.update("""
-                INSERT INTO inventaire_ligne (id_inventaire, id_article, qte_theorique)
-                SELECT ?, a.id, COALESCE(v.quantite_physique, 0)
+                INSERT INTO inventaire_ligne (id_inventaire, id_article, qte_theorique, created_at, updated_at)
+                SELECT ?, a.id, COALESCE(v.quantite_physique, 0), now(), now()
                 FROM article a
                 LEFT JOIN vue_stock_disponible v ON v.id_article = a.id AND v.id_depot = ?
                 WHERE a.actif = true AND (? = 'TOTAL' OR COALESCE(v.quantite_physique, 0) > 0)
@@ -728,8 +729,9 @@ public class StockService {
         }
         Long id = jdbc.queryForObject("""
                 INSERT INTO mouvement_stock (id_article, id_depot, sens, type, quantite, cout_unitaire,
-                                             document_type, document_id, ligne_id, lot, id_utilisateur)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                                             document_type, document_id, ligne_id, lot, id_utilisateur,
+                                             date_mouvement)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now()) RETURNING id
                 """, Long.class, articleId, depotId, sens, type, quantite, cout, documentType,
                 documentId, ligneId, lot == null || lot.isBlank() ? null : lot.trim(), utilisateur.getId());
         if ("ENTREE".equals(sens) && cout != null) {

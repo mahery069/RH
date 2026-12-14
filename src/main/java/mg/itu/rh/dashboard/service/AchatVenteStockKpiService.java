@@ -218,7 +218,7 @@ public class AchatVenteStockKpiService {
 
     private long rupturesStock() {
         try {
-            return articleRepository.findArticlesEnRupture().size();
+            return articleRepository.findIdsArticlesEnRupture().size();
         } catch (Exception e) {
             return 0L;
         }

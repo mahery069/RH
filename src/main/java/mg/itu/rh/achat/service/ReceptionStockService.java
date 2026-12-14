@@ -60,8 +60,8 @@ public class ReceptionStockService {
 
         String code = "BR-" + UUID.randomUUID().toString().replace("-", "").substring(0, 20);
         return jdbc.queryForObject("""
-                INSERT INTO article (code, libelle, type, unite, taux_tva)
-                VALUES (?, ?, 'FOURNITURE', 'U', 0) RETURNING id
+                INSERT INTO article (code, libelle, type, unite, taux_tva, actif, created_at, updated_at)
+                VALUES (?, ?, 'FOURNITURE', 'U', 0, true, now(), now()) RETURNING id
                 """, Long.class, code, designation);
     }
 

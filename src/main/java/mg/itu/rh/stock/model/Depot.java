@@ -26,7 +26,7 @@ public class Depot extends AuditableEntity {
     @Column(nullable = false, length = 20)
     private String type = "MAGASIN";
 
-    @Column(name = "est_actif", nullable = false)
+    @Column(nullable = false)
     private boolean actif = true;
 
     public Depot(String code, String libelle, String type) {

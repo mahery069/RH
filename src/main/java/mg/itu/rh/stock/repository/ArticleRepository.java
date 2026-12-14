@@ -16,12 +16,12 @@ public interface ArticleRepository extends JpaRepository<Article, Long>, JpaSpec
     Article findByDesignation(String designation);
 
     @Query(value = """
-            SELECT DISTINCT a.*
+            SELECT DISTINCT a.id
             FROM article a
             JOIN vue_stock_disponible v ON v.id_article = a.id
             WHERE a.stock_min IS NOT NULL AND v.quantite_disponible < a.stock_min
             """, nativeQuery = true)
-    List<Article> findArticlesEnRupture();
+    List<Long> findIdsArticlesEnRupture();
 
     @Query(value = """
             SELECT COALESCE(SUM(v.quantite_disponible * COALESCE(sv.cump, 0)), 0)

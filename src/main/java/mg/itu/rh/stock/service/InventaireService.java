@@ -73,7 +73,7 @@ public class InventaireService {
 
     @Transactional(readOnly = true)
     public List<Article> getArticlesEnRupture() {
-        return articleRepo.findArticlesEnRupture();
+        return articleRepo.findAllById(articleRepo.findIdsArticlesEnRupture());
     }
 
     private Long depotAjustement() {
