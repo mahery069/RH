@@ -246,7 +246,7 @@
   --rh-ease-lineaire: var(--rh-curve-linear);
 
   /* Largeurs de page */
-  --rh-page-form: var(--rh-dim-720);
+  --rh-page-form: var(--rh-dim-1280);
   --rh-page-fiche: var(--rh-dim-960);
   --rh-page-liste: var(--rh-dim-1280);
 }
@@ -2180,9 +2180,8 @@ body:has(.rh-shell) { overflow-x: clip; }
 }
 
 .rh-page--form .rh-fieldset {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rh-space-4);
+  display: block;
+  /* Removed grid to allow flexbox row layout with proper spacing */
 }
 
 .rh-page--form .rh-fieldset > legend {

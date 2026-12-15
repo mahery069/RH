@@ -76,7 +76,7 @@ public class AchatDonneesInitiales implements CommandLineRunner {
 
         // Regles DA cumulatives : <= 100 000 -> 1 niveau ; <= 1 M -> 2 niveaux ; au-dela -> 3 niveaux
         if (regleRepo.findByTypeDocumentOrderByNiveau("DA").isEmpty()) {
-            regle("DA", 1, "0", null, "MANAGER");                       // chef hierarchique du demandeur
+            regle("DA", 1, "0", null, "CHEF_DEPARTEMENT");              // chef hierarchique du demandeur
             regle("DA", 2, "100000.01", null, "DIRECTEUR_FINANCIER");   // au-dela de SEUIL_N1
             regle("DA", 3, "1000000.01", null, "DIRECTION_GENERALE");   // au-dela de SEUIL_N2
             log.info("Regles d'approbation DA initialisees");

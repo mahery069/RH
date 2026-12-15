@@ -3,37 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <title>Nouvelle demande d'achat</title>
+    <style>
+        .container-xl {
+            max-width: 1400px;
+        }
+        .form-label {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .form-control, .form-select {
+            font-size: 1rem;
+            padding: 0.6rem 0.75rem;
+        }
+        .ligne-demande {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        h3 {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        .btn {
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+        }
+    </style>
 </head>
 <body>
     <div th:replace="~{fragments/layout :: entetePage('Nouvelle demande d\'achat', 'Créer une nouvelle demande')}"></div>
-    
-    <div class="container mt-4">
+
+    <div class="container-xl mt-4">
         <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-        
+
         <form th:action="@{/achats/demandes/nouvelle}" th:object="${demande}" method="post">
-            <div class="mb-3">
+            <div class="mb-4">
                 <label for="centreCout" class="form-label">Centre de coût</label>
                 <select class="form-select" id="centreCout" th:field="*{centreCout}" required>
                     <option value="">Sélectionner...</option>
-                    <option th:each="cc : ${centresCout}" 
-                            th:value="${cc.id}" 
+                    <option th:each="cc : ${centresCout}"
+                            th:value="${cc.id}"
                             th:text="${cc.nom}"></option>
                 </select>
             </div>
-            
-            <div class="mb-3">
+
+            <div class="mb-4">
                 <label for="motif" class="form-label">Motif</label>
-                <textarea class="form-control" id="motif" th:field="*{motif}" rows="3" required></textarea>
+                <textarea class="form-control" id="motif" th:field="*{motif}" rows="4" required></textarea>
             </div>
-            
-            <div class="mb-3">
+
+            <div class="mb-4">
                 <label for="idDemandeur" class="form-label">Demandeur ID</label>
                 <input type="number" class="form-control" id="idDemandeur" th:field="*{idDemandeur}" required>
             </div>
-            
-            <h3 class="mt-4">Lignes de demande</h3>
+
+            <h3 class="mt-5">Lignes de demande</h3>
             <div id="lignes-container">
-                <div class="ligne-demande mb-3 p-3 border">
+                <div class="ligne-demande mb-4 p-4 border">
                     <div class="row">
                         <div class="col-md-4">
                             <label class="form-label">Description</label>
@@ -54,12 +81,12 @@
                     </div>
                 </div>
             </div>
-            
-            <button type="button" class="btn btn-secondary mt-2" onclick="ajouterLigne()">Ajouter une ligne</button>
-            
-            <div class="mt-4">
-                <button type="submit" class="btn btn-primary">Créer la demande</button>
-                <a th:href="@{/achats/demandes}" class="btn btn-secondary">Annuler</a>
+
+            <button type="button" class="btn btn-secondary mt-3" onclick="ajouterLigne()">Ajouter une ligne</button>
+
+            <div class="mt-5">
+                <button type="submit" class="btn btn-primary btn-lg">Créer la demande</button>
+                <a th:href="@{/achats/demandes}" class="btn btn-secondary btn-lg">Annuler</a>
             </div>
         </form>
     </div>
@@ -69,7 +96,7 @@
         function ajouterLigne() {
             const container = document.getElementById('lignes-container');
             const nouvelleLigne = document.createElement('div');
-            nouvelleLigne.className = 'ligne-demande mb-3 p-3 border';
+            nouvelleLigne.className = 'ligne-demande mb-4 p-4 border';
             nouvelleLigne.innerHTML = `
                 <div class="row">
                     <div class="col-md-4">

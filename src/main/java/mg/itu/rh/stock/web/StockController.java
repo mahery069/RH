@@ -178,6 +178,17 @@ public class StockController {
         return "stock/alertes";
     }
 
+    @PostMapping("/stock/alertes/declencher")
+    public String declencherDAAutomatiques(RedirectAttributes ra) {
+        try {
+            alertService.creerDemandesAutomatiques();
+            ra.addFlashAttribute("succes", "Demandes d'achat automatiques créées pour les articles sous le seuil.");
+        } catch (Exception e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/stock/alertes";
+    }
+
     @GetMapping("/stock/{articleId}")
     public String ficheStock(@PathVariable Long articleId,
                              @RequestParam(required = false) Long depotId, Model model) {
